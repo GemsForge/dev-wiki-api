@@ -1,0 +1,38 @@
+# Commit policy enforcement
+
+New commit subjects and proposed squash-merge PR titles use:
+
+```text
+type(scope): #issue short imperative description
+```
+
+Approved types are `feat`, `fix`, `refactor`, `test`, `docs`, and `chore`. Keep the type and scope lowercase, use a positive issue number, and start the description with a lowercase imperative word. The validator checks syntax and type; it does not verify that the referenced issue exists.
+
+`Scripts/commit-policy.json` contains the approved types and the full SHA of this repository’s imported-history baseline. Commits already in that baseline are grandfathered; new commits are checked. The policy does not rewrite commits.
+
+## Local push protection
+
+Install the repository-local pre-push hook once per clone:
+
+```sh
+node Scripts/install-git-hooks.mjs
+```
+
+It installs a self-contained policy snapshot in this repository’s Git hooks directory. It does not change global Git settings. It preserves and chains an existing active pre-push hook. Reinstall after policy updates. The hook checks every new commit being pushed and blocks the push on invalid subjects.
+
+## GitHub checks
+
+The **Commit policy** workflow independently checks branch pushes and PR ranges, including the PR title proposed for a squash merge. It uses read-only permissions. A workflow can report a failure only after GitHub receives a push. To enforce it before merge, protect the default branch (`master` in the current repository settings) and require the **Commit policy** status check in repository settings. Installing the workflow does not configure branch protection.
+
+The **Label policy** workflow also checks that the PR title matches the linked issue and that the type label is present. The label catalog is in `.github/labels.json`; run **Sync repository labels** after creating the GitHub repository and whenever the catalog changes.
+
+## Validate locally
+
+```sh
+node --test Scripts/commit-policy.test.mjs
+printf '%s\n' 'chore(ci): #123 enforce commit policy' | node Scripts/commit-policy.mjs subject
+```
+
+## History and merge commits
+
+The current baseline is the project history before these CI policies were added. Only commits after it are validated. Standard Git merge commits with multiple parents are exempt from the single-issue subject format; ordinary commits and PR titles remain strict. Prefer a compliant PR title for squash merges. Never amend or rewrite pushed history just to satisfy this check without coordinating the change.
