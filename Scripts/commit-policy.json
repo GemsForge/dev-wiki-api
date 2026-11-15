@@ -9,5 +9,5 @@
   ],
   "format": "type(scope): #issue short imperative description",
   "example": "chore(ci): #123 enforce commit message policy",
-  "legacyBase": "b1465f0572cd89be780960bebae5d0e8f1eba97d"
+  "legacyBase": "e8bb37271131acfe5ccf4303f40847db46f18837"
 }
