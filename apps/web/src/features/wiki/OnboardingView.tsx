@@ -1,8 +1,8 @@
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
-import { fetchTopic } from './contentSlice';
-import { setProjectType, setScreen, toggleStack } from './wikiSlice';
+import { fetchConcepts, fetchTopic } from './contentSlice';
+import { clearStack, setProjectType, setScreen, toggleStack } from './wikiSlice';
 
-const stackOptions = ['C#', '.NET', 'React', 'TypeScript', 'Redux', 'Dapper', 'SQLite', 'PostgreSQL', 'React Native'];
+const stackOptions = ['Swift', 'C#', '.NET', 'React', 'TypeScript', 'Redux', 'Dapper', 'SQLite', 'PostgreSQL', 'React Native'];
 
 export function OnboardingView() {
   const dispatch = useAppDispatch();
@@ -11,7 +11,13 @@ export function OnboardingView() {
 
   function begin() {
     dispatch(setScreen('map'));
-    dispatch(fetchTopic('program-entry-point'));
+    dispatch(fetchTopic(stack.includes('Swift') ? 'swift-api-entry-point' : 'program-entry-point'));
+  }
+
+  function browseAll() {
+    dispatch(clearStack());
+    dispatch(setScreen('map'));
+    dispatch(fetchConcepts());
   }
 
   return (
@@ -46,7 +52,10 @@ export function OnboardingView() {
         </fieldset>
         <div className="setup-footer">
           <span>{stack.length} technologies selected</span>
-          <button className="primary-button" type="button" onClick={begin} disabled={status === 'loading' || stack.length === 0}>{status === 'loading' ? 'Preparing your wiki…' : 'Build my wiki'} <span aria-hidden="true">→</span></button>
+          <div className="setup-actions">
+            <button className="text-button" type="button" onClick={browseAll}>Browse all concepts</button>
+            <button className="primary-button" type="button" onClick={begin} disabled={status === 'loading' || stack.length === 0}>{status === 'loading' ? 'Preparing your wiki…' : 'Build my wiki'} <span aria-hidden="true">→</span></button>
+          </div>
         </div>
         {error && <p role="alert" className="inline-error">{error}</p>}
       </section>

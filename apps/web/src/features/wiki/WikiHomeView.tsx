@@ -1,28 +1,35 @@
+import { useEffect } from 'react';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
-import { fetchTopic } from './contentSlice';
+import { fetchConcept, fetchConcepts } from './contentSlice';
 import { WikiCardGrid } from './WikiCardGrid';
-import { setScreen } from './wikiSlice';
+import { openConcept } from './wikiSlice';
 
 export function WikiHomeView() {
   const dispatch = useAppDispatch();
   const { stack, projectType } = useAppSelector((state) => state.wiki);
-  const { status, error, topic } = useAppSelector((state) => state.content);
-  const stackLabel = stack.length ? stack.join(' · ') : 'Choose your stack';
+  const { concepts, conceptsStatus, conceptsError } = useAppSelector((state) => state.content);
+  const stackLabel = stack.length ? stack.join(' · ') : 'All stacks';
+
+  useEffect(() => {
+    if (conceptsStatus === 'idle') dispatch(fetchConcepts());
+  }, [conceptsStatus, dispatch]);
 
   return (
     <main className="page-content">
-      <div className="page-kicker"><span>YOUR STACK</span><span className="kicker-line" /><span>{projectType === 'api' ? 'WEB API' : projectType.toUpperCase()}</span></div>
-      <div className="page-heading-row"><div><h1>Build a .NET API</h1><p className="page-lede">A practical map of the pieces in your project, with a guide to help you start.</p></div><div className="stack-label"><span className="stack-dot" />{stackLabel}</div></div>
+      <div className="page-kicker"><span>{stack.length ? 'YOUR STACK' : 'STACK-NEUTRAL BROWSE'}</span><span className="kicker-line" /><span>{projectType === 'api' ? 'WEB API' : projectType.toUpperCase()}</span></div>
+      <div className="page-heading-row"><div><h1>Explore project concepts</h1><p className="page-lede">Browse the building blocks first, then choose an implementation that fits your stack.</p></div><div className="stack-label"><span className="stack-dot" />{stackLabel}</div></div>
       <section className="map-section" aria-labelledby="map-title">
-        <div className="section-heading"><div><p className="eyebrow">PROJECT MAP</p><h2 id="map-title">Explore the building blocks</h2></div><span className="section-aside">01 — 06</span></div>
-        <WikiCardGrid />
+        <div className="section-heading"><div><p className="eyebrow">PROJECT MAP</p><h2 id="map-title">Explore the building blocks</h2></div><span className="section-aside">{concepts.length ? `01 — ${String(concepts.length).padStart(2, '0')}` : 'CONCEPTS'}</span></div>
+        {conceptsStatus === 'loading' && <p className="page-lede" role="status">Loading concepts…</p>}
+        {conceptsStatus === 'failed' && conceptsError && <div className="api-notice" role="alert"><span>{conceptsError}</span><button className="text-button" onClick={() => dispatch(fetchConcepts())}>Retry</button></div>}
+        {conceptsStatus === 'succeeded' && concepts.length === 0 && <p className="empty-state">No concepts are available yet.</p>}
+        {concepts.length > 0 && <WikiCardGrid concepts={concepts} />}
       </section>
       <section className="continue-panel">
         <div className="continue-mark">↗</div>
-        <div><p className="eyebrow">A GOOD PLACE TO START</p><h2>{topic?.title ?? 'Your first .NET guide'}</h2><p>{topic?.summary ?? 'Learn what belongs in Program.cs and how your ASP.NET Core app is assembled.'}</p></div>
-        <button className="text-button" onClick={() => { dispatch(fetchTopic('program-entry-point')); dispatch(setScreen('learning')); }}>Open learning hub <span aria-hidden="true">→</span></button>
+        <div><p className="eyebrow">A GOOD PLACE TO START</p><h2>Entry point</h2><p>See how an API starts, with examples for more than one technology stack.</p></div>
+        <button className="text-button" onClick={() => { dispatch(openConcept('entry-point')); dispatch(fetchConcept('entry-point')); }}>Read entry-point concept <span aria-hidden="true">→</span></button>
       </section>
-      {status === 'failed' && error && <div className="api-notice" role="status"><span>{error}</span><button className="text-button" onClick={() => dispatch(fetchTopic('program-entry-point'))}>Retry</button></div>}
     </main>
   );
 }
