@@ -195,6 +195,20 @@ button:disabled { cursor: not-allowed; }
 .related-concepts { margin:28px 0 12px; padding-top:18px; border-top:1px solid var(--line); }
 .related-concepts > div { display:flex; flex-wrap:wrap; gap:8px; }
 .concept-back { margin-top:12px; }
+.translation-panel { margin-top:24px; padding:18px; background:#f0eee7; border:1px solid var(--line); }
+.translation-panel h2 { margin:0; font:500 20px var(--serif); }
+.translation-context,.translation-message,.translation-config { color:#626c64; font-size:11px; line-height:1.6; }
+.translation-context { margin:8px 0 14px; }
+.translation-context strong,.translation-config strong { color:#38493d; font-weight:600; }
+.translation-picker { width:max-content; margin-bottom:12px; }
+.translation-message { margin:10px 0; }
+.translation-review { margin-top:14px; padding-top:12px; border-top:1px solid var(--line); }
+.translation-scenario { margin:0 0 12px; color:#59635c; font-size:11px; }
+.translation-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.translation-columns h3 { margin:0; font:500 13px var(--serif); }
+.translation-columns .code-sample { height:calc(100% - 21px); min-height:130px; margin-bottom:0; }
+.translation-config { margin:14px 0; }
+.translation-actions { display:flex; justify-content:flex-end; gap:8px; }
 
 @media (max-width: 900px) {
   .onboarding-layout { padding:7vh 6vw; gap:44px; }
@@ -232,6 +246,7 @@ button:disabled { cursor: not-allowed; }
   .app-footer span:last-child { text-align:right; }
   .learning-title { align-items:start; }
   .example-heading { align-items:flex-start; flex-direction:column; }
+  .translation-columns { grid-template-columns:1fr; }
   .learning-title h1 { font-size:40px; }
   .learning-tabs { gap:16px; }
   .learning-tab { gap:5px; font-size:8px; }

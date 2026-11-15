@@ -73,3 +73,9 @@ export interface WikiConcept {
   examples: ConceptExample[];
   relatedConcepts: string[];
 }
+
+export interface StackOption {
+  key: string;
+  label: string;
+  category: string;
+}
