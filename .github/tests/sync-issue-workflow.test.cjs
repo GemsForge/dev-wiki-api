@@ -22,7 +22,7 @@ function fixture() {
   const writes = [], notices = [], parents = new Map(), dependencies = new Map();
   let projects = [], statusWrites = 0, failures = 0;
   const openPulls = [], branches = [], statuses = [];
-  const options = ["Backlog", "In progress", "QA", "In review", "Merged", "Done"].map((name) => ({id: name, name}));
+  const options = ["Backlog", "Ready", "In progress", "In review", "Approved", "Done"].map((name) => ({id: name, name}));
   const request = async (route, args) => {
     if (route.startsWith("GET ") && route.endsWith("/parent")) {
       const parent = parents.get(args.issue_number);
@@ -155,7 +155,7 @@ test("issue opened events maintain project membership with no PR", async () => {
   assert.equal(f.projects.length, 1);
   assert.equal(f.writes.length, 0);
 });
-test("PR metadata sync puts both issue and PR in QA", async () => {
+test("PR metadata sync puts both issue and PR in In review", async () => {
   const f = fixture();
   f.projects.push({ id: "I170", content: { __typename: "Issue", number: 170,
     repository: { nameWithOwner: "GemsForge/dev-wiki-api" } }, fieldValues: { nodes: [
@@ -166,7 +166,7 @@ test("PR metadata sync puts both issue and PR in QA", async () => {
   assert.deepEqual(f.writes.map((x) => x.method),
     ["setLabels", "removeAssignees", "addAssignees", "update"]);
   assert.equal(f.statusWrites(), 2);
-  assert.deepEqual(f.statuses.map((value) => value.status), ["QA", "QA"]);
+  assert.deepEqual(f.statuses.map((value) => value.status), ["In review", "In review"]);
   assert.equal(f.projects.length, 2);
   assert.equal(f.failures(), 0);
 });
@@ -181,15 +181,15 @@ test("creating a numbered development branch moves the issue to In progress", as
   await f.run({}, { ref_type: "branch", ref: "fix/170-example" });
   assert.equal(f.statuses[0].status, "In progress");
 });
-test("a delayed branch event preserves QA when an open PR exists", async () => {
+test("a delayed branch event preserves In review when an open PR exists", async () => {
   const f = fixture(); f.openPulls.push(f.pr);
   await f.run({}, { ref_type: "branch", ref: "fix/170-example" });
-  assert.equal(f.statuses[0].status, "QA");
+  assert.equal(f.statuses[0].status, "In review");
 });
-test("draft PRs put issue and PR in QA without closing the issue", async () => {
+test("draft PRs put issue and PR in In review without closing the issue", async () => {
   const f = fixture(); f.pr.draft = true;
   await f.run({ PR_NUMBER: "169" });
-  assert.deepEqual(f.statuses.map((value) => value.status), ["QA", "QA"]);
+  assert.deepEqual(f.statuses.map((value) => value.status), ["In review", "In review"]);
   assert.equal(f.issues.get(170).state, "open");
 });
 test("a merged closing PR closes the issue on main and marks delivery", async () => {
@@ -197,7 +197,7 @@ test("a merged closing PR closes the issue on main and marks delivery", async ()
   f.pr.body = "CLOSES: #170";
   await f.run({ PR_NUMBER: "169" });
   assert.equal(f.issues.get(170).state, "closed");
-  assert.deepEqual(f.statuses.map((value) => value.status), ["Merged", "Done"]);
+  assert.deepEqual(f.statuses.map((value) => value.status), ["Done", "Done"]);
 });
 test("a closing reference on an unmerged PR does not close the issue", async () => {
   const f = fixture(); f.pr.state = "closed";
@@ -210,20 +210,20 @@ test("a merge to a nondefault branch or a plain mention cannot close the issue",
     const f = fixture(); Object.assign(f.pr, { merged: true, state: "closed" }, changes);
     await f.run({ PR_NUMBER: "169" });
     assert.equal(f.issues.get(170).state, "open");
-    assert.equal(f.statuses[0].status, changes.base ? "In progress" : "Merged");
+    assert.equal(f.statuses[0].status, "In progress");
     assert.equal(f.statuses[1].status, "Done");
   }
 });
-test("approved review moves an open PR from QA to In review", async () => {
+test("approved review moves an open PR from In review to Approved", async () => {
   const f = fixture();
   await f.run({}, { pull_request: f.pr, review: { state: "approved" } });
-  assert.deepEqual(f.statuses.map((value) => value.status), ["In review", "In review"]);
+  assert.deepEqual(f.statuses.map((value) => value.status), ["Approved", "Approved"]);
 });
-test("closing one PR keeps QA status when another related PR is open", async () => {
+test("closing one PR keeps In review status when another related PR is open", async () => {
   const f = fixture(); f.pr.state = "closed";
   f.openPulls.push({ ...f.pr, number: 999, state: "open" });
   await f.run({ PR_NUMBER: "169" });
-  assert.equal(f.statuses[0].status, "QA");
+  assert.equal(f.statuses[0].status, "In review");
 });
 test("closed issues stay Done even when an old branch event arrives", async () => {
   const f = fixture(); f.issues.get(170).state = "closed";
