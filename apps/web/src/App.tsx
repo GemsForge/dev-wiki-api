@@ -7,7 +7,7 @@ import { ConceptReaderView } from './features/wiki/ConceptReaderView';
 import { OnboardingView } from './features/wiki/OnboardingView';
 import { WikiHomeView } from './features/wiki/WikiHomeView';
 import { fetchConcept, fetchTopic } from './features/wiki/contentSlice';
-import { openConcept, setScreen, type WikiScreen } from './features/wiki/wikiSlice';
+import { openConcept, openTopic, setScreen, type WikiScreen } from './features/wiki/wikiSlice';
 
 export function App() {
   const dispatch = useAppDispatch();
@@ -16,6 +16,7 @@ export function App() {
   const { concepts, concept, conceptStatus, topic, status } = useAppSelector((state) => state.content);
   const viewKey = screen === 'concept' || screen === 'learning' || screen === 'topic' ? `${screen}:${activeTopic}` : screen;
   const previousViewKey = useRef(viewKey);
+  const lastFocusedHeading = useRef<HTMLElement | null>(null);
   const viewReady = screen === 'concept'
     ? conceptStatus === 'failed' || (conceptStatus === 'succeeded' && concept?.id === activeTopic)
     : screen === 'learning' || screen === 'topic'
@@ -27,11 +28,15 @@ export function App() {
     if (heading) {
       heading.tabIndex = -1;
       heading.focus();
+      lastFocusedHeading.current = heading;
     }
   }
 
   useEffect(() => {
-    if (!viewReady || previousViewKey.current === viewKey) return;
+    if (!viewReady) return;
+    const focusedHeadingWasRemoved = lastFocusedHeading.current && !lastFocusedHeading.current.isConnected
+      && document.activeElement === document.body;
+    if (previousViewKey.current === viewKey && !focusedHeadingWasRemoved) return;
     focusMainHeading();
     previousViewKey.current = viewKey;
   }, [viewKey, viewReady]);
@@ -39,10 +44,10 @@ export function App() {
   useEffect(() => {
     const viewTitle = screen === 'setup' ? 'Set up your field guide'
       : screen === 'map' ? 'Project concepts'
-        : screen === 'concept' ? (concept?.id === activeTopic ? concept.title : 'Concept reader')
-          : (topic?.slug === activeTopic ? topic.title : 'Learning hub');
+        : screen === 'concept' ? (conceptStatus === 'succeeded' && concept?.id === activeTopic ? concept.title : 'Concept reader')
+          : (status === 'succeeded' && topic?.slug === activeTopic ? topic.title : 'Learning hub');
     document.title = `${viewTitle} — Dev Wiki`;
-  }, [screen, activeTopic, concept, topic]);
+  }, [screen, activeTopic, concept, conceptStatus, topic, status]);
 
   useEffect(() => {
     const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
@@ -67,8 +72,9 @@ export function App() {
 
   const activeNav: WikiScreen = screen === 'learning' || screen === 'topic' ? 'learning' : 'map';
   const openLearningHub = () => {
-    dispatch(fetchTopic(stack.includes('Swift') ? 'swift-api-entry-point' : 'program-entry-point'));
-    dispatch(setScreen('learning'));
+    const slug = stack.includes('Swift') ? 'swift-api-entry-point' : 'program-entry-point';
+    dispatch(openTopic(slug));
+    dispatch(fetchTopic(slug));
   };
   return (
     <div className="app-shell">
