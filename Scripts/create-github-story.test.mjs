@@ -12,17 +12,22 @@ test("infers the type and scope labels while preserving explicit labels", () => 
   assert.deepEqual(inferLabels("fix(database): repair migration", []), ["fix", "database"]);
   assert.deepEqual(inferLabels("refactor(web): simplify controls", []), ["refactor", "web"]);
   assert.deepEqual(inferLabels("test(database): verify migration", []), ["testing", "database"]);
-  assert.deepEqual(inferLabels("docs(web): document edit states", ["feature"]),
+  const repoLabels = new Set(["feature", "documentation", "web", "readme", "ci"]);
+  assert.deepEqual(inferLabels("docs(web): document edit states", ["feature"], repoLabels),
     ["documentation", "web", "feature"]);
-  assert.deepEqual(inferLabels("docs(readme): document policy", []), ["documentation", "readme"]);
+  assert.deepEqual(inferLabels("docs(readme): document policy", [], repoLabels), ["documentation", "readme"]);
+  assert.deepEqual(inferLabels("docs(ci): document workflows", [], repoLabels), ["documentation", "ci"]);
   assert.deepEqual(inferLabels("chore(ci): update workflow", []), ["chore", "ci"]);
+  assert.deepEqual(inferLabels("ci(api): validate migrations", []), ["ci", "api"]);
+  assert.deepEqual(inferLabels("ci(ci): adopt shared workflows", []), ["ci"]);
 });
 
 test("rejects malformed titles and unknown scopes", () => {
   assert.throws(() => inferLabels("feature(api): missing supported type"), /type\(scope\)/);
   assert.throws(() => inferLabels("feat(unknown): add support"), /Unknown story scope/);
-  assert.throws(() => inferLabels("docs(runbook): document operations"), /Unknown story scope/);
-  assert.throws(() => inferLabels("ci(api): invalid"), /type\(scope\)/);
+  assert.throws(() => inferLabels("docs(runbook): document operations", [], new Set(["readme"])), /Unknown story scope/);
+  assert.throws(() => inferLabels("docs(feature): document a type label", [], new Set(["feature"])), /Unknown story scope/);
+  assert.throws(() => inferLabels("build(api): invalid"), /type\(scope\)/);
 });
 
 test("rejects the unsupported --project option instead of silently ignoring it", () => {
@@ -38,6 +43,7 @@ const fakeGh = ({ dispatchError } = {}) => {
   const calls = [];
   const run = (args, options = {}) => {
     calls.push({ args, options });
+    if (args[0] === "api" && args[1].endsWith("/labels")) return "documentation\nreadme\nweb";
     if (args[0] === "workflow") {
       if (dispatchError) throw new Error(dispatchError);
       return "https://github.com/o/r/actions/runs/1";
@@ -70,6 +76,14 @@ test("replaces a guessed story number with the assigned one", () => {
 
   assert.equal(fieldValue(gh.calls[0].args, "title"), "title=feat(api): add pages");
   assert.equal(result.title, "feat(api): #42 add pages");
+});
+
+test("validates docs scopes against the repository's labels", () => {
+  const gh = fakeGh();
+  const result = createStory(storyOptions("docs(readme): document policy"), gh.run);
+  assert.deepEqual(gh.calls[0].args.slice(0, 2), ["api", "repos/o/r/labels"]);
+  assert.equal(result.title, "docs(readme): #42 document policy");
+  assert.throws(() => createStory(storyOptions("docs(runbook): document operations"), fakeGh().run), /Unknown story scope/);
 });
 
 test("reads the workflow dispatch as text and keeps the created issue when it fails", () => {
