@@ -8,7 +8,7 @@ export function LearningHubView() {
   const { topic, status, error } = useAppSelector((state) => state.content);
   const wiki = useAppSelector((state) => state.wiki);
 
-  if (status === 'loading' || !topic) {
+  if (status !== 'succeeded' || topic?.slug !== wiki.activeTopic) {
     return <main className="page-content"><p className="eyebrow">LEARNING HUB</p><h1>Getting your learning session ready</h1><p className="page-lede">Loading the guide and practice exercise.</p>{error && <div className="api-notice" role="alert">{error}<button className="text-button" onClick={() => dispatch(fetchTopic(wiki.activeTopic))}>Try again</button></div>}</main>;
   }
 

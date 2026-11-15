@@ -26,11 +26,11 @@ export function OnboardingView() {
         <p className="eyebrow">A field guide for the work you want to build</p>
         <h1>So, you want<br />to be a developer.</h1>
         <p className="intro-copy">Choose what you’re making and the tools you’re learning. Your wiki will connect practical project guides with learning sessions grounded in real code.</p>
-        <div className="promise-list">
-          <span><i>01</i> A map of the parts in your project</span>
-          <span><i>02</i> Guides written for your stack</span>
-          <span><i>03</i> Quizzes and practice that use the code</span>
-        </div>
+        <ol className="promise-list">
+          <li><i>01</i> A map of the parts in your project</li>
+          <li><i>02</i> Guides written for your stack</li>
+          <li><i>03</i> Quizzes and practice that use the code</li>
+        </ol>
       </section>
       <section className="setup-panel" aria-labelledby="setup-title">
         <div className="setup-heading"><span className="step-index">SET UP YOUR FIELD GUIDE · 01</span><h2 id="setup-title">What are you building?</h2><p>You can change this context as your project evolves.</p></div>
