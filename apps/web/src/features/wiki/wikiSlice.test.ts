@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { completeReflection, openTopic, selectOption, submitQuiz, toggleStack, wikiReducer } from './wikiSlice';
+import { clearStack, completeReflection, openConcept, openTopic, selectOption, submitQuiz, toggleStack, wikiReducer } from './wikiSlice';
 
 describe('wiki workflow', () => {
   it('keeps the selected stack in sync with onboarding toggles', () => {
@@ -8,6 +8,15 @@ describe('wiki workflow', () => {
     expect(removed.stack).not.toContain('.NET');
     const restored = wikiReducer(removed, toggleStack('.NET'));
     expect(restored.stack).toContain('.NET');
+  });
+
+  it('clears stack context for browsing and opens a stack-neutral concept', () => {
+    const initial = wikiReducer(undefined, { type: 'init' });
+    const browsing = wikiReducer(initial, clearStack());
+    expect(browsing.stack).toEqual([]);
+    const concept = wikiReducer(browsing, openConcept('entry-point'));
+    expect(concept.activeTopic).toBe('entry-point');
+    expect(concept.screen).toBe('concept');
   });
 
   it('does not submit an unanswered quiz and locks an answer after submission', () => {

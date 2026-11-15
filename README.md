@@ -19,11 +19,14 @@ This repository contains the first web-first vertical slice for a C#/.NET API. T
 - Stack and project setup for Web app, API, and Mobile app contexts.
 - Project map for a .NET API, including the entry point, endpoints, data models, DTOs, data access, and testing.
 - A curated `Program.cs` lesson delivered by the .NET API.
+- Stack catalog and curated Swift API entry-point lesson with quiz and practice exercise.
 - A code-contextual quiz with answer feedback.
 - A guided exercise with starter code, an optional hint, and a reflection step.
 - Dapper and SQLite persistence for curated topic content.
+- Versioned JSON concept documents, with shared explanations and stack-tagged examples.
+- A concept catalog and reader that can be browsed without choosing a stack.
 
-Other component guides and stack variants are shown as planned content. PostgreSQL persistence and the React Native app are follow-up work, not included in this first slice.
+All six project concepts have stack-neutral overviews. Code examples are available for the entry-point concept in C#/.NET and Swift/Vapor; more stack examples and activities can be added without duplicating the shared concept. PostgreSQL persistence and the React Native app are follow-up work, not included in this first slice.
 
 ## Architecture
 
@@ -69,19 +72,21 @@ Open the Vite URL shown in the terminal (normally `http://localhost:5173`). The 
 | GET | `/api/v1/stacks` | Supported stack catalog |
 | GET | `/api/v1/topics?stack=csharp-dotnet` | Topic summaries, optionally filtered by stack |
 | GET | `/api/v1/topics/{slug}` | Full lesson, quiz, and practice content |
+| GET | `/api/v1/concepts` | Stack-neutral concept catalog and example availability |
+| GET | `/api/v1/concepts/{id}` | Versioned concept document with stack-specific examples |
 
 ## Roadmap
 
-The initial MVP milestone and implementation stories are documented in [docs/roadmap/MVP-Milestone.md](docs/roadmap/MVP-Milestone.md). GitHub issue [#1](https://github.com/GemsForge/dev-wiki-api/issues/1) tracks the repository contribution and CI policies. The GitHub milestone and remaining implementation issues have not yet been created.
+The initial MVP milestone and implementation stories are documented in [docs/roadmap/MVP-Milestone.md](docs/roadmap/MVP-Milestone.md). They are tracked on GitHub in the [MVP: Stack-aware developer wiki](https://github.com/GemsForge/dev-wiki-api/milestone/1) milestone as issues #1 and #3–#7.
 
 ## Contribution and CI policies
 
 - [Commit policy](docs/Commit-Policy.md) defines issue-linked commit subjects and the local pre-push hook.
 - [Issue and PR workflow](.github/ISSUE_WORKFLOW.md) documents story creation, required labels, branch naming, and metadata synchronization.
-- Run `npm run policy:test` for the policy, story-helper, and metadata-workflow tests. Run `npm run policy:install-hook` to install the local pre-push hook.
+- Run `npm run policy:test` for the policy, story-helper, and metadata-workflow tests. Run `npm run policy:install-hook` to install the local pre-push hook, and rerun it after `Scripts/commit-policy.mjs` or `Scripts/commit-policy.json` changes.
 - GitHub Actions includes commit-title/history checks, PR title and type-label checks, branch policy, label catalog synchronization, and issue/PR metadata synchronization.
 - Project status synchronization is optional and requires repository variable `PROJECT_NUMBER` plus secret `PROJECTS_TOKEN`.
 
 ## Repository setup status
 
-The private GitHub repository is [GemsForge/dev-wiki-api](https://github.com/GemsForge/dev-wiki-api). Its current default branch is `master`. The policy work and initial project snapshot have been published on the issue branch `chore/1-repository-contribution-policies`. The local GitHub CLI is not authenticated, so repository writes from this session use the connected GitHub integration.
+The private GitHub repository is [GemsForge/dev-wiki-api](https://github.com/GemsForge/dev-wiki-api). Its default branch is `master`. The contribution and CI policies from issue [#1](https://github.com/GemsForge/dev-wiki-api/issues/1) were merged in [PR #2](https://github.com/GemsForge/dev-wiki-api/pull/2), and the repository labels are synchronized from `.github/labels.json`. Branch protection and required status checks are not configured yet.
