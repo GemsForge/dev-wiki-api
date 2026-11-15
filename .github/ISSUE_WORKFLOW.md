@@ -5,7 +5,7 @@ GitHub issues are the system of record for story scope, labels, assignees, miles
 ## Create a story
 
 1. Confirm the story belongs to this repository and inspect its current milestones before choosing `--milestone`.
-2. Ensure the required labels exist. On a newly created repository, run **Sync repository labels** first; its catalog is `.github/labels.json`.
+2. Ensure the required labels exist. On a newly created repository, run **Sync repository labels** first. The authoritative catalog is `labels.json` in [GemsForge/.github](https://github.com/GemsForge/.github); `.github/labels.json` here is a local copy used by the story helper to infer labels.
 3. Create the issue with the helper so it receives the assigned issue number, inferred type/scope labels, and an idempotent metadata workflow dispatch:
 
 ```sh
@@ -28,7 +28,7 @@ Omit `--milestone` when there is no matching GitHub milestone. Use `--parent-iss
 
 ## Metadata and lifecycle sync
 
-`.github/workflows/sync-issue-metadata.yml` handles issue/PR metadata, native parent/dependency relationships, lifecycle status, manual repair, and safe same-repository source-branch cleanup after merge. It is idempotent for existing relationships and refuses conflicting parents or invalid targets.
+`.github/workflows/sync-issue-metadata.yml` is a caller for the shared workflow in [GemsForge/.github](https://github.com/GemsForge/.github) (`@v1`). It handles issue/PR metadata, native parent/dependency relationships, lifecycle status, manual repair, and safe same-repository source-branch cleanup after merge. It is idempotent for existing relationships and refuses conflicting parents or invalid targets.
 
 Project membership/status synchronization is optional. To enable it, add a positive integer repository variable `PROJECT_NUMBER` and an Actions secret `PROJECTS_TOKEN` with access to that user-owned Project. Without `PROJECT_NUMBER`, issue/PR metadata and relationships still synchronize, and Project actions are skipped. The Project must already have Status options named `Backlog`, `Ready`, `In progress`, `In review`, `Approved`, and `Done`; the workflow reports missing options rather than creating duplicates.
 
@@ -50,7 +50,6 @@ The workflow needs `GITHUB_TOKEN` permissions for `issues: write`, `pull-request
 ```sh
 node --test Scripts/commit-policy.test.mjs
 node --test Scripts/create-github-story.test.mjs
-node --test .github/tests/sync-issue-workflow.test.cjs
 ```
 
-The metadata test executes the workflow's inline JavaScript with mocked GitHub APIs and no credentials/network. Live GitHub behavior still needs a repository, configured permissions/secrets, and workflow runs.
+The shared workflows and their tests live in GemsForge/.github; change them there, not in this repository. The caller files here are managed copies and should not be edited. Live GitHub behavior still needs a repository, configured permissions/secrets, and workflow runs.
