@@ -1,7 +1,4 @@
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 
 const usage = `Usage: node Scripts/create-github-story.mjs --title "type(scope): description" [options]
 
@@ -43,28 +40,25 @@ const typeLabels = new Map([
   ["test", "testing"],
   ["docs", "documentation"],
   ["chore", "chore"],
+  ["ci", "ci"],
 ]);
 
 const engineeringScopes = new Set(["api", "web", "learning", "content", "database", "mobile", "accessibility", "security"]);
 const choreScopes = new Set(["ci", "deps", "build", "infrastructure", "testing"]);
-const labelCatalog = JSON.parse(readFileSync(
-  join(dirname(fileURLToPath(import.meta.url)), "..", ".github", "labels.json"), "utf8",
-));
-const typeLabelNames = new Set(typeLabels.values());
-const catalogScopes = new Set(labelCatalog.labels
-  .map(({ name }) => name)
-  .filter((name) => !typeLabelNames.has(name)));
+// "ci" is both a type label and a scope label, so it stays a valid docs scope.
+const typeOnlyLabels = new Set(["feature", "fix", "refactor", "testing", "documentation", "chore"]);
 
-export function inferLabels(title, explicitLabels = []) {
-  const match = /^(feat|fix|refactor|test|docs|chore)\(([a-z0-9-]+)\):\s+/.exec(title);
+// docs(scope) accepts any scope label that exists in the repository. Labels are
+// synchronized from the shared catalog in GemsForge/.github, so the repository
+// (not a local copy of the catalog) is the source for docs scopes.
+export function inferLabels(title, explicitLabels = [], repositoryLabels = new Set()) {
+  const match = /^(feat|fix|refactor|test|docs|chore|ci)\(([a-z0-9-]+)\):\s+/.exec(title);
   if (!match) throw new Error("Title must use type(scope): short imperative description.");
   const [, type, scope] = match;
-  if (!typeLabels.has(type)) {
-    throw new Error(`No active label is configured for story type '${type}'.`);
-  }
   const scopeIsValid = type === "docs"
-    ? catalogScopes.has(scope)
-    : type === "chore" ? choreScopes.has(scope) : engineeringScopes.has(scope);
+    ? repositoryLabels.has(scope) && !typeOnlyLabels.has(scope)
+    : type === "chore" || type === "ci" ? choreScopes.has(scope) || (type === "ci" && engineeringScopes.has(scope))
+      : engineeringScopes.has(scope);
   if (!scopeIsValid) {
     throw new Error(`Unknown story scope '${scope}'. Use an existing scope label.`);
   }
@@ -113,8 +107,14 @@ export function numberedStoryTitle(title, issueNumber) {
   return title.replace(storyNumberPrefix, `$1: #${issueNumber} `);
 }
 
+const repositoryLabels = (repo, run) => new Set(
+  run(["api", `repos/${repo}/labels`, "--paginate", "--jq", ".[].name"], { json: false })
+    .split("\n").map((name) => name.trim()).filter(Boolean),
+);
+
 export function createStory(options, run = runGh) {
-  const labels = inferLabels(options.title, options.labels);
+  const isDocs = /^docs\(/.test(options.title);
+  const labels = inferLabels(options.title, options.labels, isDocs ? repositoryLabels(options.repo, run) : undefined);
   const draftTitle = options.title.replace(storyNumberPrefix, "$1: ");
   const issueArgs = ["api", `repos/${options.repo}/issues`, "--method", "POST", "-f", `title=${draftTitle}`];
   if (options.body) issueArgs.push("-f", `body=${options.body}`);
