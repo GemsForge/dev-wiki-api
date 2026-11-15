@@ -5,12 +5,14 @@ interface ContentState {
   topic: WikiTopic | null;
   status: 'idle' | 'loading' | 'succeeded' | 'failed';
   error: string | null;
+  latestTopicRequestId: string | null;
   concepts: WikiConceptSummary[];
   conceptsStatus: 'idle' | 'loading' | 'succeeded' | 'failed';
   conceptsError: string | null;
   concept: WikiConcept | null;
   conceptStatus: 'idle' | 'loading' | 'succeeded' | 'failed';
   conceptError: string | null;
+  latestConceptRequestId: string | null;
   stacks: StackOption[];
   stacksStatus: 'idle' | 'loading' | 'succeeded' | 'failed';
   stacksError: string | null;
@@ -20,12 +22,14 @@ const initialState: ContentState = {
   topic: null,
   status: 'idle',
   error: null,
+  latestTopicRequestId: null,
   concepts: [],
   conceptsStatus: 'idle',
   conceptsError: null,
   concept: null,
   conceptStatus: 'idle',
   conceptError: null,
+  latestConceptRequestId: null,
   stacks: [],
   stacksStatus: 'idle',
   stacksError: null,
@@ -93,15 +97,18 @@ const contentSlice = createSlice({
   reducers: {},
   extraReducers: (builder) => {
     builder
-      .addCase(fetchTopic.pending, (state) => {
+      .addCase(fetchTopic.pending, (state, action) => {
+        state.latestTopicRequestId = action.meta.requestId;
         state.status = 'loading';
         state.error = null;
       })
       .addCase(fetchTopic.fulfilled, (state, action) => {
+        if (state.latestTopicRequestId !== action.meta.requestId) return;
         state.status = 'succeeded';
         state.topic = action.payload;
       })
       .addCase(fetchTopic.rejected, (state, action) => {
+        if (state.latestTopicRequestId !== action.meta.requestId) return;
         state.status = 'failed';
         state.error = action.payload ?? 'The learning topic could not be loaded.';
       })
@@ -117,15 +124,18 @@ const contentSlice = createSlice({
         state.conceptsStatus = 'failed';
         state.conceptsError = action.payload ?? 'The concept catalog could not be loaded.';
       })
-      .addCase(fetchConcept.pending, (state) => {
+      .addCase(fetchConcept.pending, (state, action) => {
+        state.latestConceptRequestId = action.meta.requestId;
         state.conceptStatus = 'loading';
         state.conceptError = null;
       })
       .addCase(fetchConcept.fulfilled, (state, action) => {
+        if (state.latestConceptRequestId !== action.meta.requestId) return;
         state.conceptStatus = 'succeeded';
         state.concept = action.payload;
       })
       .addCase(fetchConcept.rejected, (state, action) => {
+        if (state.latestConceptRequestId !== action.meta.requestId) return;
         state.conceptStatus = 'failed';
         state.conceptError = action.payload ?? 'The concept could not be loaded.';
       })

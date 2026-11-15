@@ -26,7 +26,7 @@ export function WikiHomeView() {
         {concepts.length > 0 && <WikiCardGrid concepts={concepts} />}
       </section>
       <section className="continue-panel">
-        <div className="continue-mark">↗</div>
+        <div className="continue-mark" aria-hidden="true">↗</div>
         <div><p className="eyebrow">A GOOD PLACE TO START</p><h2>Entry point</h2><p>See how an API starts, with examples for more than one technology stack.</p></div>
         <button className="text-button" onClick={() => { dispatch(openConcept('entry-point')); dispatch(fetchConcept('entry-point')); }}>Read entry-point concept <span aria-hidden="true">→</span></button>
       </section>
