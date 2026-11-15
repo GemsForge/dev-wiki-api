@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clearStack, completeReflection, openConcept, openTopic, selectOption, submitQuiz, toggleStack, wikiReducer } from './wikiSlice';
+import { clearStack, completeReflection, openConcept, openTopic, selectOption, setStack, submitQuiz, toggleStack, wikiReducer } from './wikiSlice';
 
 describe('wiki workflow', () => {
   it('keeps the selected stack in sync with onboarding toggles', () => {
@@ -17,6 +17,13 @@ describe('wiki workflow', () => {
     const concept = wikiReducer(browsing, openConcept('entry-point'));
     expect(concept.activeTopic).toBe('entry-point');
     expect(concept.screen).toBe('concept');
+  });
+
+  it('updates stack choices without changing the project type', () => {
+    const initial = { ...wikiReducer(undefined, { type: 'init' }), projectType: 'api' };
+    const translated = wikiReducer(initial, setStack(['SQLite', 'Swift']));
+    expect(translated.stack).toEqual(['SQLite', 'Swift']);
+    expect(translated.projectType).toBe('api');
   });
 
   it('does not submit an unanswered quiz and locks an answer after submission', () => {
