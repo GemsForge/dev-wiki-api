@@ -30,7 +30,7 @@ Omit `--milestone` when there is no matching GitHub milestone. Use `--parent-iss
 
 `.github/workflows/sync-issue-metadata.yml` handles issue/PR metadata, native parent/dependency relationships, lifecycle status, manual repair, and safe same-repository source-branch cleanup after merge. It is idempotent for existing relationships and refuses conflicting parents or invalid targets.
 
-Project membership/status synchronization is optional. To enable it, add a positive integer repository variable `PROJECT_NUMBER` and an Actions secret `PROJECTS_TOKEN` with access to that user-owned Project. Without `PROJECT_NUMBER`, issue/PR metadata and relationships still synchronize, and Project actions are skipped. The Project must already have Status options named `Backlog`, `Ready`, `In progress`, `In review`, `Approved`, and `Done`; the workflow reports missing options rather than creating duplicates.
+Project membership/status synchronization is optional. For step-by-step setup, token handling, and known pitfalls, see [`docs/runbooks/github-project-board-automation.md`](../docs/runbooks/github-project-board-automation.md). To enable it, add a positive integer repository variable `PROJECT_NUMBER` and an Actions secret `PROJECTS_TOKEN` with access to that user-owned Project. Without `PROJECT_NUMBER`, issue/PR metadata and relationships still synchronize, and Project actions are skipped. The Project must already have Status options named `Backlog`, `Ready`, `In progress`, `In review`, `Approved`, and `Done`; the workflow reports missing options rather than creating duplicates.
 
 | Status | Set by |
 | --- | --- |
