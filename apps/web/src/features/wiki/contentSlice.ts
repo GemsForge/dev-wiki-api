@@ -1,19 +1,57 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
-import type { WikiTopic } from './types';
+import type { WikiConcept, WikiConceptSummary, WikiTopic } from './types';
 
 interface ContentState {
   topic: WikiTopic | null;
   status: 'idle' | 'loading' | 'succeeded' | 'failed';
   error: string | null;
+  concepts: WikiConceptSummary[];
+  conceptsStatus: 'idle' | 'loading' | 'succeeded' | 'failed';
+  conceptsError: string | null;
+  concept: WikiConcept | null;
+  conceptStatus: 'idle' | 'loading' | 'succeeded' | 'failed';
+  conceptError: string | null;
 }
 
 const initialState: ContentState = {
   topic: null,
   status: 'idle',
   error: null,
+  concepts: [],
+  conceptsStatus: 'idle',
+  conceptsError: null,
+  concept: null,
+  conceptStatus: 'idle',
+  conceptError: null,
 };
 
 const apiBaseUrl = import.meta.env.VITE_API_URL ?? 'http://localhost:5110';
+
+export const fetchConcepts = createAsyncThunk<WikiConceptSummary[], void, { rejectValue: string }>(
+  'content/fetchConcepts',
+  async (_, { rejectWithValue }) => {
+    try {
+      const response = await fetch(`${apiBaseUrl}/api/v1/concepts`);
+      if (!response.ok) return rejectWithValue('The concept catalog could not be loaded.');
+      return (await response.json()) as WikiConceptSummary[];
+    } catch {
+      return rejectWithValue('Could not reach the wiki API. Start the .NET service and try again.');
+    }
+  },
+);
+
+export const fetchConcept = createAsyncThunk<WikiConcept, string, { rejectValue: string }>(
+  'content/fetchConcept',
+  async (id, { rejectWithValue }) => {
+    try {
+      const response = await fetch(`${apiBaseUrl}/api/v1/concepts/${encodeURIComponent(id)}`);
+      if (!response.ok) return rejectWithValue(response.status === 404 ? 'That concept is not available.' : 'The concept could not be loaded.');
+      return (await response.json()) as WikiConcept;
+    } catch {
+      return rejectWithValue('Could not reach the wiki API. Start the .NET service and try again.');
+    }
+  },
+);
 
 export const fetchTopic = createAsyncThunk<WikiTopic, string, { rejectValue: string }>(
   'content/fetchTopic',
@@ -47,6 +85,30 @@ const contentSlice = createSlice({
       .addCase(fetchTopic.rejected, (state, action) => {
         state.status = 'failed';
         state.error = action.payload ?? 'The learning topic could not be loaded.';
+      })
+      .addCase(fetchConcepts.pending, (state) => {
+        state.conceptsStatus = 'loading';
+        state.conceptsError = null;
+      })
+      .addCase(fetchConcepts.fulfilled, (state, action) => {
+        state.conceptsStatus = 'succeeded';
+        state.concepts = action.payload;
+      })
+      .addCase(fetchConcepts.rejected, (state, action) => {
+        state.conceptsStatus = 'failed';
+        state.conceptsError = action.payload ?? 'The concept catalog could not be loaded.';
+      })
+      .addCase(fetchConcept.pending, (state) => {
+        state.conceptStatus = 'loading';
+        state.conceptError = null;
+      })
+      .addCase(fetchConcept.fulfilled, (state, action) => {
+        state.conceptStatus = 'succeeded';
+        state.concept = action.payload;
+      })
+      .addCase(fetchConcept.rejected, (state, action) => {
+        state.conceptStatus = 'failed';
+        state.conceptError = action.payload ?? 'The concept could not be loaded.';
       });
   },
 });
