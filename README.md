@@ -72,7 +72,7 @@ Open the Vite URL shown in the terminal (normally `http://localhost:5173`). The 
 
 ## Roadmap
 
-The initial MVP milestone and implementation stories are documented in [docs/roadmap/MVP-Milestone.md](docs/roadmap/MVP-Milestone.md). They are ready to create as GitHub issues once the remote repository and milestone are available.
+The initial MVP milestone and implementation stories are documented in [docs/roadmap/MVP-Milestone.md](docs/roadmap/MVP-Milestone.md). GitHub issue [#1](https://github.com/GemsForge/dev-wiki-api/issues/1) tracks the repository contribution and CI policies. The GitHub milestone and remaining implementation issues have not yet been created.
 
 ## Contribution and CI policies
 
@@ -84,4 +84,4 @@ The initial MVP milestone and implementation stories are documented in [docs/roa
 
 ## Repository setup status
 
-This project has been initialized as a local Git repository. The GitHub integration available to this session does not expose repository or milestone creation, and the local `gh` CLI is not authenticated. Therefore, this repository has **not** been created on GitHub, made private, or populated with remote milestone/issues yet.
+The private GitHub repository is [GemsForge/dev-wiki-api](https://github.com/GemsForge/dev-wiki-api). Its current default branch is `master`. The policy work and initial project snapshot have been published on the issue branch `chore/1-repository-contribution-policies`. The local GitHub CLI is not authenticated, so repository writes from this session use the connected GitHub integration.
