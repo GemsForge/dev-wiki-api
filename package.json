@@ -10,7 +10,7 @@
     "dev": "npm run dev --workspace @dev-wiki/web",
     "build": "npm run build --workspace @dev-wiki/web",
     "test": "npm run test --workspace @dev-wiki/web",
-    "policy:test": "node --test Scripts/commit-policy.test.mjs Scripts/create-github-story.test.mjs .github/tests/sync-issue-workflow.test.cjs",
+    "policy:test": "node --test Scripts/commit-policy.test.mjs Scripts/create-github-story.test.mjs",
     "policy:install-hook": "node Scripts/install-git-hooks.mjs",
     "story": "node Scripts/create-github-story.mjs"
   }

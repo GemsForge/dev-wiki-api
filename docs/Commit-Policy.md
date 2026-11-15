@@ -24,7 +24,7 @@ It installs a self-contained policy snapshot in this repository’s Git hooks di
 
 The **Commit policy** workflow independently checks branch pushes and PR ranges, including the PR title proposed for a squash merge. It uses read-only permissions. A workflow can report a failure only after GitHub receives a push. To enforce it before merge, protect the default branch (`master` in the current repository settings) and require the **Commit policy** status check in repository settings. Installing the workflow does not configure branch protection.
 
-The **Label policy** workflow also checks that the PR title matches the linked issue and that the type label is present. The label catalog is in `.github/labels.json`; run **Sync repository labels** after creating the GitHub repository and whenever the catalog changes.
+The **GemsForge policy** workflow (shared from GemsForge/.github) also checks that the PR title matches the linked issue and that the type label is present. The label catalog is `labels.json` in GemsForge/.github; run **Sync repository labels** after creating the GitHub repository and whenever the catalog changes.
 
 ## Validate locally
 
