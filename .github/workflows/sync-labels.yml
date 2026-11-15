@@ -1,46 +1,16 @@
+# Managed by GemsForge/.github — do not edit here. The label catalog is
+# labels.json in https://github.com/GemsForge/.github
 name: Sync repository labels
 
 on:
   workflow_dispatch:
-  push:
-    branches: [master]
-    paths: [.github/labels.json, .github/workflows/sync-labels.yml]
+  schedule:
+    - cron: "17 6 * * 1"
 
 permissions:
   contents: read
   issues: write
 
 jobs:
-  sync-labels:
-    name: Create or update repository labels
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - uses: actions/github-script@v8
-        with:
-          script: |
-            const fs = require("node:fs");
-            const catalog = JSON.parse(fs.readFileSync(".github/labels.json", "utf8"));
-            const labels = await github.paginate(github.rest.issues.listLabelsForRepo, {
-              ...context.repo, per_page: 100,
-            });
-            const existing = new Map(labels.map((label) => [label.name, label]));
-            for (const label of catalog.labels) {
-              const current = existing.get(label.name);
-              if (current) {
-                if (current.color !== label.color || current.description !== label.description) {
-                  await github.rest.issues.updateLabel({
-                    ...context.repo, name: label.name,
-                    color: label.color, description: label.description,
-                  });
-                }
-              } else {
-                await github.rest.issues.createLabel({
-                  ...context.repo, name: label.name,
-                  color: label.color, description: label.description,
-                });
-              }
-              core.notice(`Synchronized label: ${label.name}`);
-            }
+  labels:
+    uses: GemsForge/.github/.github/workflows/sync-labels.yml@v1
