@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
-import type { WikiConcept, WikiConceptSummary, WikiTopic } from './types';
+import type { StackOption, WikiConcept, WikiConceptSummary, WikiTopic } from './types';
 
 interface ContentState {
   topic: WikiTopic | null;
@@ -11,6 +11,9 @@ interface ContentState {
   concept: WikiConcept | null;
   conceptStatus: 'idle' | 'loading' | 'succeeded' | 'failed';
   conceptError: string | null;
+  stacks: StackOption[];
+  stacksStatus: 'idle' | 'loading' | 'succeeded' | 'failed';
+  stacksError: string | null;
 }
 
 const initialState: ContentState = {
@@ -23,9 +26,25 @@ const initialState: ContentState = {
   concept: null,
   conceptStatus: 'idle',
   conceptError: null,
+  stacks: [],
+  stacksStatus: 'idle',
+  stacksError: null,
 };
 
 const apiBaseUrl = import.meta.env.VITE_API_URL ?? 'http://localhost:5110';
+
+export const fetchStacks = createAsyncThunk<StackOption[], void, { rejectValue: string }>(
+  'content/fetchStacks',
+  async (_, { rejectWithValue }) => {
+    try {
+      const response = await fetch(`${apiBaseUrl}/api/v1/stacks`);
+      if (!response.ok) return rejectWithValue('The technology stack catalog could not be loaded.');
+      return (await response.json()) as StackOption[];
+    } catch {
+      return rejectWithValue('Could not reach the wiki API. Start the .NET service and try again.');
+    }
+  },
+);
 
 export const fetchConcepts = createAsyncThunk<WikiConceptSummary[], void, { rejectValue: string }>(
   'content/fetchConcepts',
@@ -109,6 +128,18 @@ const contentSlice = createSlice({
       .addCase(fetchConcept.rejected, (state, action) => {
         state.conceptStatus = 'failed';
         state.conceptError = action.payload ?? 'The concept could not be loaded.';
+      })
+      .addCase(fetchStacks.pending, (state) => {
+        state.stacksStatus = 'loading';
+        state.stacksError = null;
+      })
+      .addCase(fetchStacks.fulfilled, (state, action) => {
+        state.stacksStatus = 'succeeded';
+        state.stacks = action.payload;
+      })
+      .addCase(fetchStacks.rejected, (state, action) => {
+        state.stacksStatus = 'failed';
+        state.stacksError = action.payload ?? 'The technology stack catalog could not be loaded.';
       });
   },
 });
