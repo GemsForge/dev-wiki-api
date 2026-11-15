@@ -32,5 +32,36 @@ app.MapGet("/api/v1/topics/{slug}", async (string slug, CancellationToken cancel
     var topic = await repository.GetTopicAsync(slug, cancellationToken);
     return topic is null ? Results.NotFound(new { message = "Learning topic not found." }) : Results.Ok(topic);
 });
+app.MapGet("/api/v1/concepts", async (CancellationToken cancellationToken) =>
+{
+    try
+    {
+        return Results.Ok(await repository.GetConceptsAsync(cancellationToken));
+    }
+    catch (UnsupportedContentVersionException exception)
+    {
+        return Results.UnprocessableEntity(new { message = exception.Message });
+    }
+    catch (System.Text.Json.JsonException)
+    {
+        return Results.Problem("Stored concept content is invalid.", statusCode: StatusCodes.Status500InternalServerError);
+    }
+});
+app.MapGet("/api/v1/concepts/{id}", async (string id, CancellationToken cancellationToken) =>
+{
+    try
+    {
+        var concept = await repository.GetConceptAsync(id, cancellationToken);
+        return concept is null ? Results.NotFound(new { message = "Wiki concept not found." }) : Results.Ok(concept);
+    }
+    catch (UnsupportedContentVersionException exception)
+    {
+        return Results.UnprocessableEntity(new { message = exception.Message });
+    }
+    catch (System.Text.Json.JsonException)
+    {
+        return Results.Problem("Stored concept content is invalid.", statusCode: StatusCodes.Status500InternalServerError);
+    }
+});
 
 app.Run();
