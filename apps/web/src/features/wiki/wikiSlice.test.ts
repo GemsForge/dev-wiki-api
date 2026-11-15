@@ -1,0 +1,33 @@
+import { describe, expect, it } from 'vitest';
+import { completeReflection, openTopic, selectOption, submitQuiz, toggleStack, wikiReducer } from './wikiSlice';
+
+describe('wiki workflow', () => {
+  it('keeps the selected stack in sync with onboarding toggles', () => {
+    const initial = wikiReducer(undefined, { type: 'init' });
+    const removed = wikiReducer(initial, toggleStack('.NET'));
+    expect(removed.stack).not.toContain('.NET');
+    const restored = wikiReducer(removed, toggleStack('.NET'));
+    expect(restored.stack).toContain('.NET');
+  });
+
+  it('does not submit an unanswered quiz and locks an answer after submission', () => {
+    const initial = wikiReducer(undefined, { type: 'init' });
+    const unanswered = wikiReducer(initial, submitQuiz());
+    expect(unanswered.quizSubmitted).toBe(false);
+    const selected = wikiReducer(unanswered, selectOption('a'));
+    const submitted = wikiReducer(selected, submitQuiz());
+    const changed = wikiReducer(submitted, selectOption('b'));
+    expect(changed.quizSubmitted).toBe(true);
+    expect(changed.selectedOption).toBe('a');
+  });
+
+  it('resets quiz and practice state when a learner opens a topic', () => {
+    const current = { ...wikiReducer(undefined, { type: 'init' }), selectedOption: 'b', quizSubmitted: true, hintVisible: true };
+    const next = wikiReducer(current, openTopic('program-entry-point'));
+    expect(next.selectedOption).toBeNull();
+    expect(next.quizSubmitted).toBe(false);
+    expect(next.hintVisible).toBe(false);
+    const reflected = wikiReducer(next, completeReflection());
+    expect(reflected.reflectionComplete).toBe(true);
+  });
+});

@@ -1,0 +1,13 @@
+{
+  "types": [
+    "feat",
+    "fix",
+    "refactor",
+    "test",
+    "docs",
+    "chore"
+  ],
+  "format": "type(scope): #issue short imperative description",
+  "example": "chore(ci): #123 enforce commit message policy",
+  "legacyBase": "e8bb37271131acfe5ccf4303f40847db46f18837"
+}
