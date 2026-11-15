@@ -1,6 +1,6 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
-export type WikiScreen = 'setup' | 'map' | 'learning' | 'topic';
+export type WikiScreen = 'setup' | 'map' | 'learning' | 'topic' | 'concept';
 
 interface WikiState {
   screen: WikiScreen;
@@ -41,6 +41,9 @@ const wikiSlice = createSlice({
         ? state.stack.filter((item) => item !== action.payload)
         : [...state.stack, action.payload];
     },
+    clearStack(state) {
+      state.stack = [];
+    },
     setMode(state, action: PayloadAction<'read' | 'quiz' | 'practice'>) {
       state.activeMode = action.payload;
     },
@@ -52,6 +55,11 @@ const wikiSlice = createSlice({
       state.hintVisible = false;
       state.reflectionComplete = false;
       state.screen = 'topic';
+    },
+    openConcept(state, action: PayloadAction<string>) {
+      state.activeTopic = action.payload;
+      state.activeMode = 'read';
+      state.screen = 'concept';
     },
     selectOption(state, action: PayloadAction<string>) {
       if (!state.quizSubmitted) state.selectedOption = action.payload;
@@ -72,8 +80,10 @@ export const {
   setScreen,
   setProjectType,
   toggleStack,
+  clearStack,
   setMode,
   openTopic,
+  openConcept,
   selectOption,
   submitQuiz,
   revealHint,

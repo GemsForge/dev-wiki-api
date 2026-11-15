@@ -35,3 +35,41 @@ export interface WikiTopic {
   quiz: QuizQuestion;
   exercise: PracticeExercise;
 }
+
+export interface WikiConceptSummary {
+  id: string;
+  title: string;
+  summary: string;
+  category: string;
+  order: number;
+  stackKeys: string[];
+  hasExamples: boolean;
+}
+
+export interface ConceptExample {
+  id: string;
+  stackKeys: string[];
+  language: string;
+  scenario: string;
+  caption: string;
+  code: string;
+}
+
+export interface ConceptSection {
+  heading: string;
+  explanation: string;
+  scenario?: string;
+}
+
+export interface WikiConcept {
+  schemaVersion: number;
+  id: string;
+  title: string;
+  summary: string;
+  category: string;
+  order: number;
+  readTimeMinutes: number;
+  sections: ConceptSection[];
+  examples: ConceptExample[];
+  relatedConcepts: string[];
+}
