@@ -44,6 +44,9 @@ const wikiSlice = createSlice({
     clearStack(state) {
       state.stack = [];
     },
+    setStack(state, action: PayloadAction<string[]>) {
+      state.stack = [...new Set(action.payload)];
+    },
     setMode(state, action: PayloadAction<'read' | 'quiz' | 'practice'>) {
       state.activeMode = action.payload;
     },
@@ -81,6 +84,7 @@ export const {
   setProjectType,
   toggleStack,
   clearStack,
+  setStack,
   setMode,
   openTopic,
   openConcept,
