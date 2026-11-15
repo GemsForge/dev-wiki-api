@@ -1,4 +1,7 @@
 import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const usage = `Usage: node Scripts/create-github-story.mjs --title "type(scope): description" [options]
 
@@ -10,7 +13,6 @@ Options:
   --labels a,b             Additional labels to apply (type and scope are inferred)
   --assignees a,b          GitHub usernames to assign
   --milestone NUMBER       Milestone number
-  --project NAME            Project name or number (metadata workflow target)
   --parent-issue NUMBER    Native parent/sub-issue relationship
   --blocked-by a,b         Native prerequisite issue numbers
   --blocking a,b           Native dependent issue numbers
@@ -45,6 +47,13 @@ const typeLabels = new Map([
 
 const engineeringScopes = new Set(["api", "web", "learning", "content", "database", "mobile", "accessibility", "security"]);
 const choreScopes = new Set(["ci", "deps", "build", "infrastructure", "testing"]);
+const labelCatalog = JSON.parse(readFileSync(
+  join(dirname(fileURLToPath(import.meta.url)), "..", ".github", "labels.json"), "utf8",
+));
+const typeLabelNames = new Set(typeLabels.values());
+const catalogScopes = new Set(labelCatalog.labels
+  .map(({ name }) => name)
+  .filter((name) => !typeLabelNames.has(name)));
 
 export function inferLabels(title, explicitLabels = []) {
   const match = /^(feat|fix|refactor|test|docs|chore)\(([a-z0-9-]+)\):\s+/.exec(title);
@@ -54,7 +63,7 @@ export function inferLabels(title, explicitLabels = []) {
     throw new Error(`No active label is configured for story type '${type}'.`);
   }
   const scopeIsValid = type === "docs"
-    ? /^[a-z0-9-]+$/.test(scope)
+    ? catalogScopes.has(scope)
     : type === "chore" ? choreScopes.has(scope) : engineeringScopes.has(scope);
   if (!scopeIsValid) {
     throw new Error(`Unknown story scope '${scope}'. Use an existing scope label.`);
@@ -68,7 +77,7 @@ const parseArgs = (args) => {
     const option = args[index];
     if (option === "--help") return { help: true };
     const valueOptions = new Set(["--title", "--body", "--labels", "--assignees", "--milestone",
-      "--parent-issue", "--blocked-by", "--blocking", "--repo", "--project"]);
+      "--parent-issue", "--blocked-by", "--blocking", "--repo"]);
     if (!valueOptions.has(option)) throw new Error(`Unknown option: ${option}`);
     const value = valueAfter(args, index, option);
     index += 1;
@@ -81,7 +90,6 @@ const parseArgs = (args) => {
       options[option === "--milestone" ? "milestone" : "parentIssue"] = value;
     } else if (option === "--blocked-by") options.blockedBy = parseList(value, option);
     else if (option === "--blocking") options.blocking = parseList(value, option);
-    else if (option === "--project") options.project = value;
     else options.repo = value;
   }
   if (!options.title) throw new Error("--title is required.");

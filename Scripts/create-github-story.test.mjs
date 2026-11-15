@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { createStory, inferLabels, numberedStoryTitle } from "./create-github-story.mjs";
 
 test("infers the type and scope labels while preserving explicit labels", () => {
@@ -19,7 +21,17 @@ test("infers the type and scope labels while preserving explicit labels", () => 
 test("rejects malformed titles and unknown scopes", () => {
   assert.throws(() => inferLabels("feature(api): missing supported type"), /type\(scope\)/);
   assert.throws(() => inferLabels("feat(unknown): add support"), /Unknown story scope/);
+  assert.throws(() => inferLabels("docs(runbook): document operations"), /Unknown story scope/);
   assert.throws(() => inferLabels("ci(api): invalid"), /type\(scope\)/);
+});
+
+test("rejects the unsupported --project option instead of silently ignoring it", () => {
+  const script = fileURLToPath(new URL("./create-github-story.mjs", import.meta.url));
+  const result = spawnSync(process.execPath, [script, "--repo", "o/r", "--title", "feat(api): add pages", "--project", "7"], {
+    encoding: "utf8",
+  });
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /Unknown option: --project/);
 });
 
 const fakeGh = ({ dispatchError } = {}) => {
