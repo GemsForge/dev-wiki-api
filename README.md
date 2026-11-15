@@ -62,7 +62,7 @@ npm install
 npm run dev
 ```
 
-Open the Vite URL shown in the terminal (normally `http://localhost:5173`). The browser app requests learning content from the local API. Override that address with `VITE_API_URL` if needed.
+Open the Vite URL shown in the terminal (normally `http://localhost:5174`). The browser app requests learning content from the local API. Override that address with `VITE_API_URL` if needed.
 
 ## API routes
 
