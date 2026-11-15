@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { fetchConcept, fetchStacks } from './contentSlice';
 import { openConcept, setScreen, setStack } from './wikiSlice';
@@ -24,6 +24,10 @@ export function ConceptReaderView() {
   const [targetStackKey, setTargetStackKey] = useState('');
   const [reviewOpen, setReviewOpen] = useState(false);
   const [translationNotice, setTranslationNotice] = useState('');
+  const [focusDestination, setFocusDestination] = useState<'review' | 'trigger' | 'status' | null>(null);
+  const reviewHeadingRef = useRef<HTMLHeadingElement>(null);
+  const reviewTriggerRef = useRef<HTMLButtonElement>(null);
+  const translationStatusRef = useRef<HTMLParagraphElement>(null);
 
   const current = concept?.id === activeTopic ? concept : null;
   useEffect(() => {
@@ -38,6 +42,11 @@ export function ConceptReaderView() {
   useEffect(() => {
     if (stacksStatus === 'idle') dispatch(fetchStacks());
   }, [dispatch, stacksStatus]);
+  useEffect(() => {
+    if (focusDestination === 'review' && reviewOpen) reviewHeadingRef.current?.focus();
+    if (focusDestination === 'trigger' && !reviewOpen) reviewTriggerRef.current?.focus();
+    if (focusDestination === 'status' && !reviewOpen && translationNotice) translationStatusRef.current?.focus();
+  }, [focusDestination, reviewOpen, translationNotice]);
   useEffect(() => {
     setTargetStackKey('');
     setReviewOpen(false);
@@ -58,6 +67,7 @@ export function ConceptReaderView() {
     setTargetStackKey(previousSourceKey);
     setReviewOpen(false);
     setTranslationNotice(`Workspace updated to ${targetStack.label}. Project type remains ${wiki.projectType}.`);
+    setFocusDestination('status');
   }
 
   if (!current) {
@@ -89,18 +99,19 @@ export function ConceptReaderView() {
             {targetStackKey && !targetExample && <p className="translation-message" role="status">No {targetStack?.label ?? 'selected stack'} example is available for this concept yet. Your workspace will stay unchanged.</p>}
             {targetExample && <>
               <p className="translation-message">Compare both implementations for the same scenario before applying the target stack.</p>
-              {!reviewOpen && <button className="secondary-button" type="button" onClick={() => setReviewOpen(true)}>Review translation</button>}
+              {!reviewOpen && <button ref={reviewTriggerRef} className="secondary-button" type="button" onClick={() => { setFocusDestination('review'); setReviewOpen(true); }}>Review translation</button>}
               {reviewOpen && <div className="translation-review">
+                <h3 className="translation-review-heading" tabIndex={-1} ref={reviewHeadingRef}>Review examples and workspace changes</h3>
                 <p className="translation-scenario">{targetExample.scenario}</p>
                 <div className="translation-columns">
                   <section><h3>Current · {selectedExample.stackKeys.map((key) => stackNames[key] ?? key).join(' · ')}</h3><pre className="code-sample"><code>{selectedExample.code}</code></pre></section>
                   <section><h3>Target · {targetStack?.label}</h3><pre className="code-sample"><code>{targetExample.code}</code></pre></section>
                 </div>
                 <p className="translation-config">Applying will update the stack to <strong>{translatedStack?.join(' · ')}</strong> and keep project type <strong>{wiki.projectType}</strong>. Other selected tools are preserved.</p>
-                <div className="translation-actions"><button className="secondary-button" type="button" onClick={() => setReviewOpen(false)}>Cancel</button><button className="primary-button" type="button" disabled={!translatedStack} onClick={applyTranslation}>Apply stack <span aria-hidden="true">→</span></button></div>
+                <div className="translation-actions"><button className="secondary-button" type="button" onClick={() => { setFocusDestination('trigger'); setReviewOpen(false); }}>Cancel</button><button className="primary-button" type="button" disabled={!translatedStack} onClick={applyTranslation}>Apply stack <span aria-hidden="true">→</span></button></div>
               </div>}
             </>}
-            {translationNotice && <p className="translation-message" role="status">{translationNotice}</p>}
+            {translationNotice && <p ref={translationStatusRef} className="translation-message" role="status" tabIndex={-1}>{translationNotice}</p>}
           </section>
         </section> : <div className="empty-state"><strong>Concept overview</strong><p>Stack-specific code examples are being prepared. You can still explore the idea and how it fits into a project.</p></div>}
 
