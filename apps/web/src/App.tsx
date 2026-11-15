@@ -1,4 +1,7 @@
+import { useEffect } from 'react';
 import { useAppDispatch, useAppSelector } from './app/hooks';
+import { ThemeControl } from './features/theme/ThemeControl';
+import { themeStorageKey } from './features/theme/themeSlice';
 import { LearningHubView } from './features/learning/LearningHubView';
 import { ConceptReaderView } from './features/wiki/ConceptReaderView';
 import { OnboardingView } from './features/wiki/OnboardingView';
@@ -9,9 +12,29 @@ import { openConcept, setScreen, type WikiScreen } from './features/wiki/wikiSli
 export function App() {
   const dispatch = useAppDispatch();
   const { screen, stack } = useAppSelector((state) => state.wiki);
+  const themeMode = useAppSelector((state) => state.theme.mode);
   const concepts = useAppSelector((state) => state.content.concepts);
 
-  if (screen === 'setup') return <OnboardingView />;
+  useEffect(() => {
+    const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+    const applyTheme = () => {
+      const theme = themeMode === 'system'
+        ? (systemTheme.matches ? 'dark' : 'light')
+        : themeMode;
+      document.documentElement.dataset.theme = theme;
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#121915' : '#eae9df');
+    };
+    applyTheme();
+    if (themeMode === 'system') systemTheme.addEventListener('change', applyTheme);
+    try {
+      localStorage.setItem(themeStorageKey, themeMode);
+    } catch {
+      // Theme selection still works for the current page.
+    }
+    return () => systemTheme.removeEventListener('change', applyTheme);
+  }, [themeMode]);
+
+  if (screen === 'setup') return <div className="setup-shell"><div className="setup-toolbar"><ThemeControl /></div><OnboardingView /></div>;
 
   const activeNav: WikiScreen = screen === 'learning' || screen === 'topic' ? 'learning' : 'map';
   const openLearningHub = () => {
@@ -26,7 +49,7 @@ export function App() {
           <button className={activeNav === 'map' ? 'nav-link current' : 'nav-link'} onClick={() => dispatch(setScreen('map'))}>Project map</button>
           <button className={activeNav === 'learning' ? 'nav-link current' : 'nav-link'} onClick={openLearningHub}>Learning hub</button>
         </nav>
-        <div className="header-context"><span className="avatar-mark">G</span><span className="context-stack">{stack.length ? stack.slice(0, 3).join(' · ') : 'All stacks'}</span><button className="context-edit" onClick={() => dispatch(setScreen('setup'))}>{stack.length ? 'Edit stack' : 'Choose stack'}</button></div>
+        <div className="header-context"><span className="avatar-mark">G</span><span className="context-stack">{stack.length ? stack.slice(0, 3).join(' · ') : 'All stacks'}</span><button className="context-edit" onClick={() => dispatch(setScreen('setup'))}>{stack.length ? 'Edit stack' : 'Choose stack'}</button><ThemeControl /></div>
       </header>
       <div className="workspace-layout">
         <aside className="sidebar" aria-label="Wiki sections">
