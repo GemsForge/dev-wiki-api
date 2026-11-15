@@ -75,6 +75,11 @@ Open the Vite URL shown in the terminal (normally `http://localhost:5173`). The 
 | GET | `/api/v1/concepts` | Stack-neutral concept catalog and example availability |
 | GET | `/api/v1/concepts/{id}` | Versioned concept document with stack-specific examples |
 
+## Focused tests
+
+- Run `npm test` for the web application.
+- Run `dotnet test services/api.tests/DevWiki.Api.Tests.csproj` for concept persistence and schema handling.
+
 ## Roadmap
 
 The initial MVP milestone and implementation stories are documented in [docs/roadmap/MVP-Milestone.md](docs/roadmap/MVP-Milestone.md). They are tracked on GitHub in the [MVP: Stack-aware developer wiki](https://github.com/GemsForge/dev-wiki-api/milestone/1) milestone as issues #1 and #3–#7.
