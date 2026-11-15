@@ -2,7 +2,7 @@
 
 **Goal:** Deliver a usable web-first slice that personalizes a developer wiki to a selected stack and teaches one .NET project component through a guide, quiz, and practice session.
 
-**Status:** Planned locally. GitHub milestone creation is pending because the connected GitHub tools do not provide a create-milestone action and the local GitHub CLI is unauthenticated.
+**Status:** Planned locally. The GitHub repository contribution-policy story is tracked as issue [#1](https://github.com/GemsForge/dev-wiki-api/issues/1). The corresponding GitHub milestone and remaining MVP stories are still to be created.
 
 ## Stories
 
