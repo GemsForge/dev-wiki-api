@@ -203,6 +203,8 @@ button:disabled { cursor: not-allowed; }
 .translation-picker { width:max-content; margin-bottom:12px; }
 .translation-message { margin:10px 0; }
 .translation-review { margin-top:14px; padding-top:12px; border-top:1px solid var(--line); }
+.translation-review-heading { margin:0 0 10px; font:500 16px var(--serif); }
+.translation-review-heading:focus,.translation-message:focus { outline:3px solid var(--gold); outline-offset:3px; }
 .translation-scenario { margin:0 0 12px; color:#59635c; font-size:11px; }
 .translation-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
 .translation-columns h3 { margin:0; font:500 13px var(--serif); }
