@@ -25,9 +25,34 @@ public sealed class WikiConceptRepositoryTests
         Assert.Equal(1, entryPoint.SchemaVersion);
         Assert.Equal(new[] { "csharp-dotnet", "swift" }, entryPoint.Examples.SelectMany(item => item.StackKeys));
         Assert.Equal(entryPoint.Examples[0].Scenario, entryPoint.Examples[1].Scenario);
+        Assert.Contains(entryPoint.GuideAvailability!, guide => guide.StackKey == "csharp-dotnet" && guide.Status == "available" && guide.TopicSlug == "program-entry-point");
+        Assert.Contains(entryPoint.GuideAvailability!, guide => guide.StackKey == "swift" && guide.Status == "available" && guide.TopicSlug == "swift-api-entry-point");
+        Assert.Contains(entryPoint.GuideAvailability!, guide => guide.StackKey == "react-typescript" && guide.Status == "planned");
+        Assert.Contains(concepts.Single(item => item.Id == "entry-point").GuideAvailability!, guide => guide.StackKey == "react-typescript" && guide.Status == "planned");
         Assert.NotNull(await repository.GetTopicAsync("program-entry-point"));
         Assert.NotNull(await repository.GetTopicAsync("swift-api-entry-point"));
         Assert.Null(await repository.GetConceptAsync("missing-concept"));
+    }
+
+    [Fact]
+    public async Task LegacyConceptDocumentsExposeSeededGuideAvailabilityWithoutChangingCustomizedContent()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+        var entryPoint = (await database.Repository.GetConceptAsync("entry-point"))!;
+        var legacyDocument = JsonSerializer.Serialize(entryPoint with { Title = "My customized entry point", GuideAvailability = null }, options);
+        await using (var connection = new SqliteConnection(database.ConnectionString))
+        {
+            await connection.OpenAsync();
+            await connection.ExecuteAsync("UPDATE WikiConcepts SET DocumentJson = @Document WHERE Id = 'entry-point'", new { Document = legacyDocument });
+        }
+
+        await database.Repository.InitializeAsync();
+        var upgraded = await database.Repository.GetConceptAsync("entry-point");
+        var summary = (await database.Repository.GetConceptsAsync()).Single(item => item.Id == "entry-point");
+        Assert.Equal("My customized entry point", upgraded?.Title);
+        Assert.Contains(upgraded!.GuideAvailability!, guide => guide.StackKey == "csharp-dotnet" && guide.TopicSlug == "program-entry-point");
+        Assert.Contains(summary.GuideAvailability!, guide => guide.StackKey == "react-typescript" && guide.Status == "planned");
     }
 
     [Fact]

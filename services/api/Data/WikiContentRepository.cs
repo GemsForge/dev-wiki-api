@@ -110,7 +110,7 @@ public sealed class WikiContentRepository(string connectionString) : IWikiConten
         return rows.Select(row => ToConcept(row)).OrderBy(concept => concept.Order)
             .Select(concept => new WikiConceptSummary(concept.Id, concept.Title, concept.Summary,
                 concept.Category, concept.Order, concept.Examples.SelectMany(example => example.StackKeys).Distinct().ToArray(),
-                concept.Examples.Count > 0)).ToArray();
+                concept.Examples.Count > 0, concept.GuideAvailability ?? [])).ToArray();
     }
 
     public async Task<WikiConcept?> GetConceptAsync(string id, CancellationToken cancellationToken = default)
@@ -131,6 +131,11 @@ public sealed class WikiContentRepository(string connectionString) : IWikiConten
             ?? throw new JsonException($"Concept '{row.Id}' contains an empty document.");
         if (concept.SchemaVersion != row.SchemaVersion || concept.Id != row.Id)
             throw new JsonException($"Concept '{row.Id}' has inconsistent document metadata.");
+        if (concept.GuideAvailability is null)
+        {
+            var currentSeed = SeedConcepts.All.FirstOrDefault(item => item.Id == row.Id);
+            return concept with { GuideAvailability = currentSeed?.GuideAvailability ?? [] };
+        }
         return concept;
     }
 

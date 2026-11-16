@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { fetchConcept, fetchConcepts, fetchTopic } from './contentSlice';
+import { resolveConceptAction } from './guideSelection';
 import { WikiCardGrid } from './WikiCardGrid';
 import { openConcept, openTopic } from './wikiSlice';
 
@@ -9,10 +10,23 @@ export function WikiHomeView() {
   const { stack, projectType } = useAppSelector((state) => state.wiki);
   const { concepts, conceptsStatus, conceptsError } = useAppSelector((state) => state.content);
   const stackLabel = stack.length ? stack.join(' · ') : 'All stacks';
+  const entryPoint = concepts.find((concept) => concept.id === 'entry-point');
+  const entryPointAction = entryPoint ? resolveConceptAction(entryPoint, stack) : null;
 
   useEffect(() => {
     if (conceptsStatus === 'idle') dispatch(fetchConcepts());
   }, [conceptsStatus, dispatch]);
+
+  function openEntryPoint() {
+    if (!entryPoint || !entryPointAction) return;
+    if (entryPointAction.kind === 'guide' && entryPointAction.topicSlug) {
+      dispatch(openTopic(entryPointAction.topicSlug));
+      dispatch(fetchTopic(entryPointAction.topicSlug));
+    } else {
+      dispatch(openConcept(entryPoint.id));
+      dispatch(fetchConcept(entryPoint.id));
+    }
+  }
 
   return (
     <main className="page-content">
@@ -25,11 +39,11 @@ export function WikiHomeView() {
         {conceptsStatus === 'succeeded' && concepts.length === 0 && <p className="empty-state">No concepts are available yet.</p>}
         {concepts.length > 0 && <WikiCardGrid concepts={concepts} />}
       </section>
-      <section className="continue-panel">
+      {entryPoint && entryPointAction && <section className="continue-panel">
         <div className="continue-mark" aria-hidden="true">↗</div>
-        <div><p className="eyebrow">A GOOD PLACE TO START</p><h2>Entry point</h2><p>See how an API starts, with examples for more than one technology stack.</p></div>
-        <button className="text-button" onClick={() => { dispatch(openConcept('entry-point')); dispatch(fetchConcept('entry-point')); }}>Read entry-point concept <span aria-hidden="true">→</span></button>
-      </section>
+        <div><p className="eyebrow">A GOOD PLACE TO START</p><h2>{entryPoint.title}</h2><p>{entryPointAction.statusMessage ?? (entryPointAction.kind === 'guide' ? 'Open the implementation guide for your selected stack.' : 'Read the stack-neutral project overview.')}</p>{entryPointAction.planned && <p className="component-availability">Guide planned</p>}</div>
+        <button className="text-button" onClick={openEntryPoint}>{entryPointAction.buttonLabel} <span aria-hidden="true">→</span></button>
+      </section>}
       <section className="continue-panel">
         <div className="continue-mark" aria-hidden="true">&gt;_</div>
         <div><p className="eyebrow">WORK FASTER</p><h2>Start projects from the terminal</h2><p>Set up project launch shortcuts and understand labels, ports, and shutdown signals.</p></div>
