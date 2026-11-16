@@ -23,6 +23,14 @@ const startupTopic: WikiTopic = {
   context: { fileName: '~/.zshrc', label: 'Shell · local development', heading: 'Start projects from the terminal', topLabel: 'LOCAL DEVELOPMENT', lessonHeading: 'Overview' },
 };
 
+const programEntryTopic: WikiTopic = {
+  slug: 'program-entry-point', stackKey: 'csharp-dotnet', title: 'What belongs in Program.cs?', summary: 'Program.cs configures services and connects middleware and endpoints.', readTimeMinutes: 5,
+  sections: [{ heading: 'The app’s starting point', body: 'Program.cs runs once when the service starts.', code: 'var builder = WebApplication.CreateBuilder(args);\nvar app = builder.Build();\napp.MapGet("/health", () => Results.Ok(new { status = "ok" }));\napp.Run();' }],
+  quiz: { prompt: 'Where should application services be registered in a minimal ASP.NET Core app?', context: 'var builder = WebApplication.CreateBuilder(args);\n// register services here\nvar app = builder.Build();', options: [{ id: 'a', text: 'On builder.Services before Build' }, { id: 'b', text: 'On app after Run' }, { id: 'c', text: 'Inside every endpoint handler' }], correctOptionId: 'a', explanation: 'The builder collects service registrations before the application is built.' },
+  exercise: { title: 'Add a health endpoint', prompt: 'Add a GET /health endpoint that returns a simple status response.', starterCode: 'var app = builder.Build();\n\n// Add the health endpoint here\n\napp.Run();', reflection: 'You used Program.cs to compose the endpoint into the running app.', hint: 'Map the route after Build and before Run: app.MapGet("/health", ...)' },
+  context: { fileName: 'Program.cs', label: 'ASP.NET Core · C#', heading: 'Start with the entry point', topLabel: 'C# / .NET API BASICS', language: 'C#', practiceFileName: 'Program.cs', lessonHeading: 'What belongs in Program.cs?' },
+};
+
 function setup(mode: 'read' | 'quiz' | 'practice' = 'read') {
   const store = configureStore({ reducer: { content: contentReducer, wiki: wikiReducer } });
   store.dispatch(openTopic(startupTopic.slug));
@@ -35,6 +43,46 @@ function setup(mode: 'read' | 'quiz' | 'practice' = 'read') {
 }
 
 describe('learning hub walkthrough', () => {
+  it('connects the Program.cs quiz to the startup example and explains a correct answer', async () => {
+    const store = configureStore({ reducer: { content: contentReducer, wiki: wikiReducer } });
+    store.dispatch(openTopic(programEntryTopic.slug));
+    store.dispatch(fetchTopic.pending('program', programEntryTopic.slug));
+    store.dispatch(fetchTopic.fulfilled(programEntryTopic, 'program', programEntryTopic.slug));
+    store.dispatch(setMode('quiz'));
+    const container = document.createElement('div'); document.body.append(container); const root = createRoot(container);
+    await act(async () => { root.render(<Provider store={store}><LearningHubView /></Provider>); });
+    expect(container.querySelector('.learning-aside .context-file b')?.textContent).toBe('Program.cs');
+    expect(container.querySelector('[role="radiogroup"]')).toBeTruthy();
+    expect(container.querySelectorAll<HTMLButtonElement>('[role="radio"]')[0].tabIndex).toBe(0);
+    await act(async () => { container.querySelectorAll<HTMLButtonElement>('[role="radio"]')[0].click(); });
+    await act(async () => { container.querySelector<HTMLButtonElement>('.quiz-panel .primary-button')?.click(); });
+    expect(container.querySelector('.feedback')?.textContent).toContain('That’s right.');
+    expect(container.querySelector('.feedback')?.textContent).toContain('The builder collects service registrations');
+    await act(async () => root.unmount()); container.remove();
+  });
+
+  it('explains an incorrect Program.cs quiz answer and provides the guided practice steps', async () => {
+    const { store, container, root } = setup('quiz');
+    store.dispatch(openTopic(programEntryTopic.slug));
+    store.dispatch(fetchTopic.pending('program-practice', programEntryTopic.slug));
+    store.dispatch(fetchTopic.fulfilled(programEntryTopic, 'program-practice', programEntryTopic.slug));
+    store.dispatch(setMode('quiz'));
+    await act(async () => { root.render(<Provider store={store}><LearningHubView /></Provider>); });
+    await act(async () => { container.querySelectorAll<HTMLButtonElement>('[role="radio"]')[1].click(); });
+    await act(async () => { container.querySelector<HTMLButtonElement>('.quiz-panel .primary-button')?.click(); });
+    expect(container.querySelector('.feedback')?.textContent).toContain('Not quite yet.');
+    expect(container.querySelector('.feedback')?.textContent).toContain('before the application is built');
+
+    await act(async () => { store.dispatch(setMode('practice')); });
+    expect(container.querySelector('.task-prompt')?.textContent).toContain('Add a GET /health endpoint');
+    expect(container.querySelector('.editor-sample')?.textContent).toContain('// Add the health endpoint here');
+    await act(async () => { Array.from(container.querySelectorAll('button')).find((button) => button.textContent?.includes('Show me a hint'))?.click(); });
+    expect(container.querySelector('.hint-box')?.textContent).toContain('Map the route after Build and before Run');
+    await act(async () => { Array.from(container.querySelectorAll('button')).find((button) => button.textContent?.includes('I can explain this change'))?.click(); });
+    expect(container.querySelector('.practice-panel .feedback')?.textContent).toContain('You used Program.cs to compose the endpoint');
+    await act(async () => root.unmount()); container.remove();
+  });
+
   it('moves focus to feedback after checking and to the next question heading', async () => {
     const { store, container, root } = setup('quiz')
     await act(async () => { root.render(<Provider store={store}><LearningHubView /></Provider>); });
