@@ -26,16 +26,21 @@ const startupTopic: WikiTopic = {
 const programEntryTopic: WikiTopic = {
   slug: 'program-entry-point', stackKey: 'csharp-dotnet', title: 'What belongs in Program.cs?', summary: 'Program.cs configures services and connects middleware and endpoints.', readTimeMinutes: 5,
   sections: [{ heading: 'The app’s starting point', body: 'Program.cs runs once when the service starts.', code: 'var builder = WebApplication.CreateBuilder(args);\nvar app = builder.Build();\napp.MapGet("/health", () => Results.Ok(new { status = "ok" }));\napp.Run();' }],
-  quiz: { prompt: 'Where should application services be registered in a minimal ASP.NET Core app?', context: 'var builder = WebApplication.CreateBuilder(args);\n// register services here\nvar app = builder.Build();', options: [{ id: 'a', text: 'On builder.Services before Build' }, { id: 'b', text: 'On app after Run' }, { id: 'c', text: 'Inside every endpoint handler' }], correctOptionId: 'a', explanation: 'The builder collects service registrations before the application is built.' },
-  exercise: { title: 'Add a health endpoint', prompt: 'Add a GET /health endpoint that returns a simple status response.', starterCode: 'var app = builder.Build();\n\n// Add the health endpoint here\n\napp.Run();', reflection: 'You used Program.cs to compose the endpoint into the running app.', hint: 'Map the route after Build and before Run: app.MapGet("/health", ...)' },
+  quiz: { prompt: 'Where should application services be registered in a minimal ASP.NET Core app?', context: 'var builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddScoped<IHabitRepository, SqliteHabitRepository>();\nvar app = builder.Build();', options: [{ id: 'a', text: 'On builder.Services before Build', explanation: 'This is correct: Build creates the app with the registered dependencies.' }, { id: 'b', text: 'On the app after Build', explanation: 'The app has already been built; register services on the builder before Build.' }, { id: 'c', text: 'Inside each request handler', explanation: 'Handlers use dependencies, but repeating registration there is too late and duplicates setup.' }], correctOptionId: 'a', explanation: 'Register dependencies on the builder before Build so the app can create them when a request needs them.' },
+  quizQuestions: [
+    { prompt: 'Where should application services be registered in a minimal ASP.NET Core app?', context: 'var builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddScoped<IHabitRepository, SqliteHabitRepository>();\nvar app = builder.Build();', options: [{ id: 'a', text: 'On builder.Services before Build', explanation: 'This is correct: Build creates the app with the registered dependencies.' }, { id: 'b', text: 'On the app after Build', explanation: 'The app has already been built; register services on the builder before Build.' }, { id: 'c', text: 'Inside each request handler', explanation: 'Handlers use dependencies, but repeating registration there is too late and duplicates setup.' }], correctOptionId: 'a', explanation: 'Register dependencies on the builder before Build so the app can create them when a request needs them.' },
+    { prompt: 'Why is UseExceptionHandler registered before UseHttpsRedirection?', context: 'var app = builder.Build();\napp.UseExceptionHandler();\napp.UseHttpsRedirection();', options: [{ id: 'a', text: 'HTTPS redirection must wrap the exception handler', explanation: 'Incoming requests pass through middleware in registration order, so this puts the handler outside the redirect.' }, { id: 'b', text: 'The exception handler should wrap later middleware', explanation: 'This is correct: earlier middleware can catch errors raised farther along the request pipeline.' }, { id: 'c', text: 'Middleware order only changes app startup', explanation: 'Registration order controls how requests travel through the pipeline.' }], correctOptionId: 'b', explanation: 'Register the exception handler first so it can catch failures from later middleware and endpoints.' },
+    { prompt: 'What supplies the id argument in this MapGet handler?', context: 'app.MapGet("/habits/{id:int}", (int id) => Results.Ok(new { id }));', options: [{ id: 'a', text: 'A query-string value with the same name', explanation: 'Query values are separate from this route template; the handler argument matches the route segment.' }, { id: 'b', text: 'A value read from the JSON request body', explanation: 'This GET route has no body binding; the id comes from the path template.' }, { id: 'c', text: 'The matching {id:int} route segment', explanation: 'This is correct: ASP.NET Core binds id from the matching integer route segment.' }], correctOptionId: 'c', explanation: 'The {id:int} segment in the route template binds to the handler id argument.' },
+  ],
+  exercise: { title: 'Add a health endpoint', prompt: 'Add a GET /health endpoint that returns a simple status response.', starterCode: 'var app = builder.Build();\n\n// Add the health endpoint here\n\napp.Run();', reflection: 'Why does the health route go after Build and before Run?', hint: 'Routes are mapped on app between Build and Run. Consider when app exists and when it starts accepting requests.', answerKeyItems: ['Map the route after Build and before Run.', 'Return Results.Ok with a status value.', 'Keep service logic out of Program.cs.', 'Explain why the order matters.'] },
   context: { fileName: 'Program.cs', label: 'ASP.NET Core · C#', heading: 'Start with the entry point', topLabel: 'C# / .NET API BASICS', language: 'C#', practiceFileName: 'Program.cs', lessonHeading: 'What belongs in Program.cs?' },
 };
 
-function setup(mode: 'read' | 'quiz' | 'practice' = 'read') {
+function setup(mode: 'read' | 'quiz' | 'practice' = 'read', topic: WikiTopic = startupTopic) {
   const store = configureStore({ reducer: { content: contentReducer, wiki: wikiReducer } });
-  store.dispatch(openTopic(startupTopic.slug));
-  store.dispatch(fetchTopic.pending('request', startupTopic.slug));
-  store.dispatch(fetchTopic.fulfilled(startupTopic, 'request', startupTopic.slug));
+  store.dispatch(openTopic(topic.slug));
+  store.dispatch(fetchTopic.pending('request', topic.slug));
+  store.dispatch(fetchTopic.fulfilled(topic, 'request', topic.slug));
   if (mode !== 'read') store.dispatch(setMode(mode));
   const container = document.createElement('div'); document.body.append(container);
   const root = createRoot(container);
@@ -52,41 +57,88 @@ describe('learning hub walkthrough', () => {
     const container = document.createElement('div'); document.body.append(container); const root = createRoot(container);
     await act(async () => { root.render(<Provider store={store}><LearningHubView /></Provider>); });
     expect(container.querySelector('.learning-aside .context-file b')?.textContent).toBe('Program.cs');
-    expect(container.querySelector('[role="radiogroup"]')).toBeTruthy();
-    expect(container.querySelectorAll<HTMLButtonElement>('[role="radio"]')[0].tabIndex).toBe(0);
-    await act(async () => { container.querySelectorAll<HTMLButtonElement>('[role="radio"]')[0].click(); });
+    expect(container.querySelector('[role="radiogroup"]')).toBeNull();
+    expect(container.querySelector('[role="group"][aria-label="Answer choices"]')).toBeTruthy();
+    expect(container.querySelectorAll<HTMLButtonElement>('.answer-list button')[0].tabIndex).toBe(0);
+    expect(container.querySelectorAll<HTMLButtonElement>('.answer-list button')[0].getAttribute('aria-pressed')).toBe('false');
+    expect(container.querySelector('.quiz-context')?.textContent).toContain('Based on this ASP.NET Core · C# startup example');
+    await act(async () => { container.querySelectorAll<HTMLButtonElement>('.answer-list button')[0].click(); });
     await act(async () => { container.querySelector<HTMLButtonElement>('.quiz-panel .primary-button')?.click(); });
     expect(container.querySelector('.feedback')?.textContent).toContain('That’s right.');
-    expect(container.querySelector('.feedback')?.textContent).toContain('The builder collects service registrations');
+    expect(container.querySelector('.feedback')?.textContent).toContain('Build creates the app with the registered dependencies.');
     await act(async () => root.unmount()); container.remove();
   });
 
   it('explains an incorrect Program.cs quiz answer and provides the guided practice steps', async () => {
-    const { store, container, root } = setup('quiz');
-    store.dispatch(openTopic(programEntryTopic.slug));
-    store.dispatch(fetchTopic.pending('program-practice', programEntryTopic.slug));
-    store.dispatch(fetchTopic.fulfilled(programEntryTopic, 'program-practice', programEntryTopic.slug));
-    store.dispatch(setMode('quiz'));
+    const { store, container, root } = setup('quiz', programEntryTopic);
     await act(async () => { root.render(<Provider store={store}><LearningHubView /></Provider>); });
-    await act(async () => { container.querySelectorAll<HTMLButtonElement>('[role="radio"]')[1].click(); });
+    await act(async () => { container.querySelectorAll<HTMLButtonElement>('.answer-list button')[1].click(); });
     await act(async () => { container.querySelector<HTMLButtonElement>('.quiz-panel .primary-button')?.click(); });
     expect(container.querySelector('.feedback')?.textContent).toContain('Not quite yet.');
-    expect(container.querySelector('.feedback')?.textContent).toContain('before the application is built');
+    expect(container.querySelector('.feedback')?.textContent).toContain('The app has already been built; register services on the builder before Build.');
+    expect(container.querySelector('.feedback')?.textContent).toContain('Correct answer: On builder.Services before Build');
+    expect(container.querySelector('.feedback')?.textContent).toContain('Build creates the app with the registered dependencies.');
 
     await act(async () => { store.dispatch(setMode('practice')); });
     expect(container.querySelector('.task-prompt')?.textContent).toContain('Add a GET /health endpoint');
     expect(container.querySelector('.editor-sample')?.textContent).toContain('// Add the health endpoint here');
     await act(async () => { Array.from(container.querySelectorAll('button')).find((button) => button.textContent?.includes('Show me a hint'))?.click(); });
-    expect(container.querySelector('.hint-box')?.textContent).toContain('Map the route after Build and before Run');
-    await act(async () => { Array.from(container.querySelectorAll('button')).find((button) => button.textContent?.includes('I can explain this change'))?.click(); });
-    expect(container.querySelector('.practice-panel .feedback')?.textContent).toContain('You used Program.cs to compose the endpoint');
+    expect(container.querySelector('.hint-box')?.textContent).toContain('Routes are mapped on app between Build and Run');
+    expect(container.querySelector('.hint-box')?.textContent).not.toContain('app.MapGet');
+    const reflection = container.querySelector<HTMLTextAreaElement>('#topic-reflection')!;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value')?.set?.call(reflection, 'Because app must exist before routes are mapped.');
+      reflection.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(store.getState().wiki.reflectionText).toBe('Because app must exist before routes are mapped.');
+    await act(async () => { container.querySelector<HTMLButtonElement>('.practice-actions .primary-button')?.click(); });
+    expect(container.querySelector('.practice-panel .feedback')?.textContent).toContain('Reflection saved.');
+    expect(container.querySelectorAll('.practice-panel .feedback ul li')).toHaveLength(4);
+    expect(document.activeElement?.textContent).toContain('Reflection saved.');
+
+    await act(async () => { store.dispatch(openTopic('project-startup-shortcuts')); store.dispatch(openTopic(programEntryTopic.slug)); });
+    expect(container.querySelector<HTMLTextAreaElement>('#topic-reflection')?.value).toBe('Because app must exist before routes are mapped.');
+    await act(async () => root.unmount()); container.remove();
+  });
+
+  it('completes all three Program.cs questions with correct answers in different positions', async () => {
+    const { store, container, root } = setup('quiz', programEntryTopic);
+    await act(async () => { root.render(<Provider store={store}><LearningHubView /></Provider>); });
+    for (const [questionIndex, correctOptionIndex] of [0, 1, 2].entries()) {
+      expect(container.querySelector('.quiz-meta')?.textContent).toContain(`QUESTION ${questionIndex + 1} OF 3`);
+      await act(async () => { container.querySelectorAll<HTMLButtonElement>('.answer-list button')[correctOptionIndex].click(); });
+      await act(async () => { container.querySelector<HTMLButtonElement>('.quiz-panel .primary-button')?.click(); });
+      expect(container.querySelector('.feedback')?.textContent).toContain('That’s right.');
+      await act(async () => { container.querySelector<HTMLButtonElement>('.quiz-panel .primary-button')?.click(); });
+    }
+    expect(container.textContent).toContain('You answered 3 of 3 correctly.');
+    await act(async () => root.unmount()); container.remove();
+  });
+
+  it('uses keyboard-activatable pressed toggle buttons instead of a tab-heavy radio group', async () => {
+    const { store, container, root } = setup('quiz', programEntryTopic);
+    await act(async () => { root.render(<Provider store={store}><LearningHubView /></Provider>); });
+    const group = container.querySelector('[role="group"][aria-label="Answer choices"]');
+    const buttons = Array.from(container.querySelectorAll<HTMLButtonElement>('.answer-list button'));
+    expect(group).toBeTruthy();
+    expect(container.querySelector('[role="radio"]')).toBeNull();
+    expect(buttons).toHaveLength(3);
+    expect(buttons.every((button) => button.tagName === 'BUTTON' && button.tabIndex === 0 && button.hasAttribute('aria-pressed'))).toBe(true);
+
+    buttons[0].focus();
+    await act(async () => { buttons[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); });
+    expect(buttons[0].getAttribute('aria-pressed')).toBe('true');
+    buttons[1].focus();
+    await act(async () => { buttons[1].dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true })); });
+    expect(buttons[0].getAttribute('aria-pressed')).toBe('false');
+    expect(buttons[1].getAttribute('aria-pressed')).toBe('true');
     await act(async () => root.unmount()); container.remove();
   });
 
   it('moves focus to feedback after checking and to the next question heading', async () => {
     const { store, container, root } = setup('quiz')
     await act(async () => { root.render(<Provider store={store}><LearningHubView /></Provider>); });
-    await act(async () => { container.querySelector<HTMLButtonElement>('[role="radio"][aria-checked="false"]')?.click(); });
+    await act(async () => { container.querySelector<HTMLButtonElement>('.answer-list button[aria-pressed="false"]')?.click(); });
     await act(async () => { container.querySelector<HTMLButtonElement>('.quiz-panel .primary-button')?.click(); });
     expect(document.activeElement?.textContent).toContain('That’s right.');
     await act(async () => { container.querySelector<HTMLButtonElement>('.quiz-panel .primary-button')?.click(); });
@@ -98,7 +150,7 @@ describe('learning hub walkthrough', () => {
     const { store, container, root } = setup('quiz');
     await act(async () => { root.render(<Provider store={store}><LearningHubView /></Provider>); });
     for (let i = 0; i < 3; i++) {
-      await act(async () => { container.querySelector<HTMLButtonElement>('[role="radio"][aria-checked="false"]')?.click(); });
+      await act(async () => { container.querySelector<HTMLButtonElement>('.answer-list button[aria-pressed="false"]')?.click(); });
       await act(async () => { container.querySelector<HTMLButtonElement>('.quiz-panel .primary-button')?.click(); });
       await act(async () => { container.querySelector<HTMLButtonElement>('.quiz-panel .primary-button')?.click(); });
     }
@@ -125,6 +177,11 @@ describe('learning hub walkthrough', () => {
     await act(async () => { store.dispatch(setMode('practice')); });
     expect(container.textContent).not.toContain('`');
     expect(container.querySelectorAll('.practice-panel .feedback ul li')).toHaveLength(0);
+    const reflection = container.querySelector<HTMLTextAreaElement>('#topic-reflection')!;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value')?.set?.call(reflection, 'My reflection.');
+      reflection.dispatchEvent(new Event('input', { bubbles: true }));
+    });
     await act(async () => { container.querySelector<HTMLButtonElement>('.practice-panel .primary-button')?.click(); });
     expect(container.querySelectorAll('.practice-panel .feedback ul li')).toHaveLength(2);
     await act(async () => root.unmount()); container.remove();
@@ -139,7 +196,7 @@ describe('learning hub walkthrough', () => {
     store.dispatch(setMode('quiz'));
     const container = document.createElement('div'); document.body.append(container); const root = createRoot(container);
     await act(async () => { root.render(<Provider store={store}><LearningHubView /></Provider>); });
-    await act(async () => { container.querySelector<HTMLButtonElement>('[role="radio"][aria-checked="false"]')?.click(); });
+    await act(async () => { container.querySelector<HTMLButtonElement>('.answer-list button[aria-pressed="false"]')?.click(); });
     await act(async () => { container.querySelector<HTMLButtonElement>('.quiz-panel .primary-button')?.click(); });
     await act(async () => { container.querySelector<HTMLButtonElement>('.quiz-panel .primary-button')?.click(); });
     expect(container.textContent).toContain('You answered 1 of 1 correctly.');

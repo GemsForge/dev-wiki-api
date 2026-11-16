@@ -11,6 +11,7 @@ interface WikiState {
   selectedOption: string | null;
   quizSubmitted: boolean;
   hintVisible: boolean;
+  reflectionText: string;
   reflectionComplete: boolean;
   quizIndex: number;
   quizResults: boolean[];
@@ -22,12 +23,13 @@ interface TopicProgress {
   selectedOption: string | null;
   quizSubmitted: boolean;
   hintVisible: boolean;
+  reflectionText: string;
   reflectionComplete: boolean;
   quizIndex: number;
   quizResults: boolean[];
 }
 
-const emptyProgress = (): TopicProgress => ({ activeMode: 'read', selectedOption: null, quizSubmitted: false, hintVisible: false, reflectionComplete: false, quizIndex: 0, quizResults: [] });
+const emptyProgress = (): TopicProgress => ({ activeMode: 'read', selectedOption: null, quizSubmitted: false, hintVisible: false, reflectionText: '', reflectionComplete: false, quizIndex: 0, quizResults: [] });
 
 function saveProgress(state: WikiState) {
   if (!state.activeTopic || state.screen === 'concept') return;
@@ -36,6 +38,7 @@ function saveProgress(state: WikiState) {
     selectedOption: state.selectedOption,
     quizSubmitted: state.quizSubmitted,
     hintVisible: state.hintVisible,
+    reflectionText: state.reflectionText,
     reflectionComplete: state.reflectionComplete,
     quizIndex: state.quizIndex,
     quizResults: [...state.quizResults],
@@ -51,6 +54,7 @@ const initialState: WikiState = {
   selectedOption: null,
   quizSubmitted: false,
   hintVisible: false,
+  reflectionText: '',
   reflectionComplete: false,
   quizIndex: 0,
   quizResults: [],
@@ -90,6 +94,7 @@ const wikiSlice = createSlice({
       state.selectedOption = progress.selectedOption;
       state.quizSubmitted = progress.quizSubmitted;
       state.hintVisible = progress.hintVisible;
+      state.reflectionText = progress.reflectionText;
       state.reflectionComplete = progress.reflectionComplete;
       state.quizIndex = progress.quizIndex;
       state.quizResults = [...progress.quizResults];
@@ -126,6 +131,11 @@ const wikiSlice = createSlice({
       state.hintVisible = true;
       saveProgress(state);
     },
+    updateReflection(state, action: PayloadAction<string>) {
+      state.reflectionText = action.payload;
+      state.reflectionComplete = false;
+      saveProgress(state);
+    },
     completeReflection(state) {
       state.reflectionComplete = true;
       saveProgress(state);
@@ -145,6 +155,7 @@ export const {
   selectOption,
   submitQuiz,
   revealHint,
+  updateReflection,
   completeReflection,
   advanceQuiz,
   recordQuizResult,
