@@ -154,7 +154,7 @@ function Quiz({ questions, technology, headingRef, index, selectedOption, quizSu
     {quizSubmitted && <div className={correct ? 'feedback correct-feedback' : 'feedback'} role="status" tabIndex={-1} ref={feedbackRef}>
       <strong>{correct ? 'That’s right.' : 'Not quite yet.'}</strong>
       <p><InlineCodeText text={chosenOption?.explanation ?? question.explanation} /></p>
-      {!correct && correctOption && <p><strong>Correct answer: <InlineCodeText text={correctOption.text} /></strong> <InlineCodeText text={correctOption.explanation ?? question.explanation} /></p>}
+      {!correct && correctOption && <><p><strong>Correct answer: <InlineCodeText text={correctOption.text} />.</strong></p><p><InlineCodeText text={correctOption.explanation ?? question.explanation} /></p></>}
     </div>}
     {!quizSubmitted ? <button className="primary-button" disabled={!selectedOption} onClick={() => dispatch(recordQuizResult(correct))}>Check answer <span aria-hidden="true">→</span></button> : index < questions.length - 1 ? <button className="primary-button" onClick={nextQuestion}>Next question <span aria-hidden="true">→</span></button> : <button className="primary-button" onClick={finishQuestion}>View quiz summary <span aria-hidden="true">→</span></button>}
   </section>;
@@ -163,12 +163,25 @@ function Quiz({ questions, technology, headingRef, index, selectedOption, quizSu
 function Practice({ exercise, fileName, language, headingRef }: { exercise: PracticeExercise; fileName: string; language: string; headingRef: RefObject<HTMLHeadingElement | null> }) {
   const dispatch = useAppDispatch();
   const { hintVisible, reflectionText, reflectionComplete } = useAppSelector((state) => state.wiki);
+  const [reflectionError, setReflectionError] = useState(false);
+  const reflectionRef = useRef<HTMLTextAreaElement>(null);
   const feedbackRef = useRef<HTMLParagraphElement>(null);
   const previouslyComplete = useRef(reflectionComplete);
   useEffect(() => {
     if (reflectionComplete && !previouslyComplete.current) feedbackRef.current?.focus();
     previouslyComplete.current = reflectionComplete;
   }, [reflectionComplete]);
+  useEffect(() => {
+    if (reflectionError) reflectionRef.current?.focus();
+  }, [reflectionError]);
+  const saveReflection = () => {
+    if (!reflectionText.trim()) {
+      setReflectionError(true);
+      return;
+    }
+    setReflectionError(false);
+    dispatch(completeReflection());
+  };
   return <section className="practice-panel">
     <p className="eyebrow">GUIDED BUILD SESSION</p>
     <h2 className="learning-step-heading" ref={headingRef} tabIndex={-1}>{exercise.title}</h2>
@@ -178,12 +191,13 @@ function Practice({ exercise, fileName, language, headingRef }: { exercise: Prac
     {hintVisible && <div className="hint-box" role="status"><strong>Hint</strong><p><InlineCodeText text={exercise.hint} /></p></div>}
     <div className="reflection-field">
       <label htmlFor="topic-reflection">{exercise.reflection}</label>
-      <textarea id="topic-reflection" rows={4} value={reflectionText} onChange={(event) => dispatch(updateReflection(event.target.value))} aria-describedby="reflection-session-note" />
+      <textarea id="topic-reflection" ref={reflectionRef} rows={4} value={reflectionText} onChange={(event) => { dispatch(updateReflection(event.target.value)); if (event.target.value.trim()) setReflectionError(false); }} aria-describedby={reflectionError ? 'reflection-session-note reflection-error' : 'reflection-session-note'} aria-invalid={reflectionError} />
       <p id="reflection-session-note" className="field-hint">Your response stays with this topic for the current session.</p>
+      {reflectionError && <p id="reflection-error" className="inline-error" role="alert">Write a short answer before saving.</p>}
     </div>
     <div className="practice-actions">
       <button className="secondary-button" type="button" onClick={() => dispatch(revealHint())}>{hintVisible ? 'Hint shown' : 'Show me a hint'}</button>
-      <button className="primary-button" type="button" disabled={!reflectionText.trim()} onClick={() => dispatch(completeReflection())}>{reflectionComplete ? 'Reflection saved ✓' : 'Save reflection'} <span aria-hidden="true">→</span></button>
+      <button className="primary-button" type="button" onClick={saveReflection}>{reflectionComplete ? 'Reflection saved ✓' : 'Save reflection'} <span aria-hidden="true">→</span></button>
     </div>
     {reflectionComplete && <div className="feedback correct-feedback">
       <p ref={feedbackRef} role="status" tabIndex={-1}>Reflection saved. Compare your work with this self-check list.</p>
