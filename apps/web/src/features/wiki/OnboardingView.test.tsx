@@ -10,9 +10,9 @@ import { setStack, wikiReducer } from './wikiSlice';
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 afterEach(() => vi.unstubAllGlobals());
 
-function setup() {
+function setup(preloadConcepts = true) {
   const store = configureStore({ reducer: { content: contentReducer, wiki: wikiReducer } });
-  store.dispatch(fetchConcepts.fulfilled([], 'concepts-loaded', undefined));
+  if (preloadConcepts) store.dispatch(fetchConcepts.fulfilled([], 'concepts-loaded', undefined));
   const container = document.createElement('div'); document.body.append(container);
   const root = createRoot(container);
   return { store, container, root };
@@ -93,7 +93,8 @@ describe('onboarding project context', () => {
     await act(async () => { submit.click(); });
 
     expect(Array.from(container.querySelectorAll('[role="status"]')).some((item) => item.textContent?.includes('Preparing your wiki'))).toBe(true);
-    expect(submit.disabled).toBe(true);
+    expect(submit.disabled).toBe(false);
+    expect(submit.getAttribute('aria-disabled')).toBe('true');
     expect(document.activeElement).toBe(submit);
 
     await act(async () => root.unmount()); container.remove();
@@ -113,6 +114,42 @@ describe('onboarding project context', () => {
     const alert = container.querySelector('[role="alert"]');
     expect(alert?.textContent).toContain('learning service could not load this topic');
     expect(alert?.querySelector('button')?.textContent).toBe('Try again');
+    expect(alert?.getAttribute('tabindex')).toBe('-1');
+    expect(document.activeElement).toBe(alert);
+    expect(document.activeElement).not.toBe(document.body);
+
+    await act(async () => root.unmount()); container.remove();
+  });
+
+  it('retries both topic and concept requests after a cold failure and opens the map when both succeed', async () => {
+    const topic = {
+      slug: 'program-entry-point', stackKey: 'csharp-dotnet', title: 'What belongs in Program.cs?', summary: 'API startup', readTimeMinutes: 5,
+      sections: [], quiz: { prompt: '', context: '', options: [], correctOptionId: 'a', explanation: '' },
+      exercise: { title: '', prompt: '', starterCode: '', reflection: '', hint: '' },
+    };
+    let requestNumber = 0;
+    const fetchMock = vi.fn((url: string) => {
+      requestNumber += 1;
+      if (requestNumber <= 2) return Promise.reject(new TypeError('Network unavailable'));
+      return Promise.resolve({ ok: true, status: 200, json: async () => url.endsWith('/concepts') ? [] : topic });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    const { store, container, root } = setup(false);
+    await render(store, root);
+    const submit = Array.from(container.querySelectorAll('button')).find((item) => item.textContent?.includes('Build my wiki'))!;
+    await act(async () => { submit.focus(); submit.click(); await new Promise((resolve) => window.setTimeout(resolve, 0)); });
+    expect(store.getState().wiki.screen).toBe('setup');
+    expect(store.getState().content.status).toBe('failed');
+    expect(store.getState().content.conceptsStatus).toBe('failed');
+    expect(document.activeElement).toBe(container.querySelector('[role="alert"]'));
+
+    const retry = container.querySelector<HTMLButtonElement>('[role="alert"] button')!;
+    await act(async () => { retry.click(); await new Promise((resolve) => window.setTimeout(resolve, 0)); });
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+    expect(store.getState().content.status).toBe('succeeded');
+    expect(store.getState().content.conceptsStatus).toBe('succeeded');
+    expect(store.getState().wiki.screen).toBe('map');
+    expect(document.activeElement).not.toBe(document.body);
 
     await act(async () => root.unmount()); container.remove();
   });

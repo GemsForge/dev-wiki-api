@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { fetchConcepts, fetchTopic } from './contentSlice';
 import { clearStack, setProjectType, setScreen, toggleStack } from './wikiSlice';
@@ -8,30 +8,40 @@ const stackOptions = ['Swift', 'C#', '.NET', 'React', 'TypeScript', 'Redux', 'Da
 export function OnboardingView() {
   const dispatch = useAppDispatch();
   const { projectType, stack } = useAppSelector((state) => state.wiki);
-  const { topic, status, error, conceptsStatus } = useAppSelector((state) => state.content);
+  const { topic, status, error, conceptsStatus, conceptsError } = useAppSelector((state) => state.content);
   const [building, setBuilding] = useState(false);
+  const alertRef = useRef<HTMLDivElement>(null);
+  const buildButtonRef = useRef<HTMLButtonElement>(null);
   const topicSlug = stack.includes('Swift') ? 'swift-api-entry-point' : 'program-entry-point';
+  const setupError = (status === 'failed' && error) || (conceptsStatus === 'failed' && conceptsError) || null;
 
   useEffect(() => {
     if (!building) return;
-    if (status === 'succeeded' && topic?.slug === topicSlug) {
+    if (status === 'succeeded' && topic?.slug === topicSlug && conceptsStatus === 'succeeded') {
       setBuilding(false);
       dispatch(setScreen('map'));
-    } else if (status === 'failed') {
+    } else if (status === 'failed' || conceptsStatus === 'failed') {
       setBuilding(false);
     }
-  }, [building, dispatch, status, topic?.slug, topicSlug]);
+  }, [building, conceptsStatus, dispatch, status, topic?.slug, topicSlug]);
+
+  useEffect(() => {
+    if (setupError) alertRef.current?.focus();
+  }, [setupError]);
 
   function begin() {
-    if (stack.length === 0) return;
+    if (stack.length === 0 || building || status === 'loading') return;
     setBuilding(true);
     if (conceptsStatus === 'idle' || conceptsStatus === 'failed') dispatch(fetchConcepts());
     dispatch(fetchTopic(topicSlug));
   }
 
-  function retryTopic() {
+  function retry() {
+    if (building) return;
+    buildButtonRef.current?.focus();
     setBuilding(true);
-    dispatch(fetchTopic(topicSlug));
+    if (status === 'failed') dispatch(fetchTopic(topicSlug));
+    if (conceptsStatus === 'failed' || conceptsStatus === 'idle') dispatch(fetchConcepts());
   }
 
   function browseAll() {
@@ -75,11 +85,11 @@ export function OnboardingView() {
           <span id="stack-selection-status" role="status" aria-live="polite">{stack.length} technologies selected{stack.length === 0 ? '. Choose at least one to continue.' : '.'}</span>
           <div className="setup-actions">
             <button className="text-button" type="button" onClick={browseAll}>Browse all concepts</button>
-            <button className="primary-button" type="button" onClick={begin} disabled={building || status === 'loading' || stack.length === 0}>{building || status === 'loading' ? 'Preparing your wiki…' : 'Build my wiki'} <span aria-hidden="true">→</span></button>
+            <button ref={buildButtonRef} className="primary-button" type="button" onClick={begin} aria-disabled={building || status === 'loading' || stack.length === 0} disabled={stack.length === 0}>{building || status === 'loading' ? 'Preparing your wiki…' : 'Build my wiki'} <span aria-hidden="true">→</span></button>
           </div>
         </div>
         {building && status === 'loading' && <p role="status" aria-live="polite" className="visually-hidden">Preparing your wiki.</p>}
-        {status === 'failed' && error && <div role="alert" className="inline-error"><span>{error}</span><button className="text-button" type="button" onClick={retryTopic}>Try again</button></div>}
+        {setupError && <div ref={alertRef} role="alert" tabIndex={-1} className="inline-error"><span>{setupError}</span><button className="text-button" type="button" onClick={retry}>Try again</button></div>}
       </section>
     </main>
   );
