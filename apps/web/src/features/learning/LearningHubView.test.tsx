@@ -1,11 +1,15 @@
 import { configureStore } from '@reduxjs/toolkit';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { act } from 'react';
+import { createRoot } from 'react-dom/client';
 import { Provider } from 'react-redux';
 import { describe, expect, it } from 'vitest';
 import { contentReducer, fetchTopic } from '../wiki/contentSlice';
 import type { WikiTopic } from '../wiki/types';
 import { openTopic, wikiReducer } from '../wiki/wikiSlice';
 import { LearningHubView } from './LearningHubView';
+
+(globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const programTopic: WikiTopic = {
   slug: 'program-entry-point',
@@ -19,6 +23,50 @@ const programTopic: WikiTopic = {
 };
 
 describe('learning hub', () => {
+  it('shows a keyboard reachable startup shortcut that opens the startup topic', async () => {
+    const store = configureStore({ reducer: { content: contentReducer, wiki: wikiReducer } });
+    store.dispatch(openTopic('program-entry-point'));
+    store.dispatch(fetchTopic.pending('program-request', 'program-entry-point'));
+    store.dispatch(fetchTopic.fulfilled(programTopic, 'program-request', 'program-entry-point'));
+    const container = document.createElement('div');
+    document.body.append(container);
+    const root = createRoot(container);
+
+    await act(async () => { root.render(<Provider store={store}><LearningHubView /></Provider>); });
+    const shortcut = Array.from(container.querySelectorAll('button')).find((button) => button.textContent?.includes('Explore project startup shortcuts'));
+    expect(shortcut).toBeTruthy();
+    expect(shortcut?.tabIndex).toBe(0);
+    await act(async () => { shortcut?.click(); });
+    expect(store.getState().wiki.activeTopic).toBe('project-startup-shortcuts');
+    expect(store.getState().wiki.screen).toBe('topic');
+    await act(async () => root.unmount());
+    container.remove();
+  });
+
+  it('moves focus to the active step heading when Enter activates a mode button', async () => {
+    const store = configureStore({ reducer: { content: contentReducer, wiki: wikiReducer } });
+    store.dispatch(openTopic('program-entry-point'));
+    store.dispatch(fetchTopic.pending('program-request', 'program-entry-point'));
+    store.dispatch(fetchTopic.fulfilled({ ...programTopic, quiz: { ...programTopic.quiz, prompt: 'Question heading' }, exercise: { ...programTopic.exercise, title: 'Practice heading' } }, 'program-request', 'program-entry-point'));
+    const container = document.createElement('div');
+    document.body.append(container);
+    const root = createRoot(container);
+
+    await act(async () => { root.render(<Provider store={store}><LearningHubView /></Provider>); });
+    const quizTab = Array.from(container.querySelectorAll('button')).find((button) => button.textContent?.includes('Check understanding'))!;
+    quizTab.focus();
+    await act(async () => {
+      quizTab.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      quizTab.click();
+    });
+    expect(store.getState().wiki.activeMode).toBe('quiz');
+    expect(document.activeElement).toBe(container.querySelector('.quiz-panel h2'));
+    const practiceTab = Array.from(container.querySelectorAll('button')).find((button) => button.textContent?.includes('Practice'))!;
+    await act(async () => { practiceTab.click(); });
+    expect(document.activeElement).toBe(container.querySelector('.practice-panel h2'));
+    await act(async () => root.unmount());
+    container.remove();
+  });
   it('shows the requested stack error instead of a previously loaded lesson', () => {
     const store = configureStore({ reducer: { content: contentReducer, wiki: wikiReducer } });
     store.dispatch(fetchTopic.pending('csharp-request', 'program-entry-point'));
