@@ -22,7 +22,9 @@ public sealed class WikiContentRepository(string connectionString) : IWikiConten
                 ReadTimeMinutes INTEGER NOT NULL,
                 SectionsJson TEXT NOT NULL,
                 QuizJson TEXT NOT NULL,
-                ExerciseJson TEXT NOT NULL
+                ExerciseJson TEXT NOT NULL,
+                QuizQuestionsJson TEXT NULL,
+                ContextJson TEXT NULL
             );
             CREATE TABLE IF NOT EXISTS WikiConcepts (
                 Id TEXT NOT NULL PRIMARY KEY,
@@ -30,6 +32,10 @@ public sealed class WikiContentRepository(string connectionString) : IWikiConten
                 DocumentJson TEXT NOT NULL
             );
             """, cancellationToken: cancellationToken));
+
+        var topicColumns = (await connection.QueryAsync<string>("SELECT name FROM pragma_table_info('WikiTopics')")).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if (!topicColumns.Contains("QuizQuestionsJson")) await connection.ExecuteAsync(new CommandDefinition("ALTER TABLE WikiTopics ADD COLUMN QuizQuestionsJson TEXT NULL", cancellationToken: cancellationToken));
+        if (!topicColumns.Contains("ContextJson")) await connection.ExecuteAsync(new CommandDefinition("ALTER TABLE WikiTopics ADD COLUMN ContextJson TEXT NULL", cancellationToken: cancellationToken));
 
         foreach (var concept in SeedConcepts.All)
         {
@@ -53,20 +59,16 @@ public sealed class WikiContentRepository(string connectionString) : IWikiConten
         }
         else
         {
-            await connection.ExecuteAsync(new CommandDefinition(
-                "INSERT OR IGNORE INTO WikiTopics (Slug, StackKey, Title, Summary, ReadTimeMinutes, SectionsJson, QuizJson, ExerciseJson) VALUES (@Slug, @StackKey, @Title, @Summary, @ReadTimeMinutes, @SectionsJson, @QuizJson, @ExerciseJson)",
-                new
-                {
-                    SeedTopics.SwiftApiEntryPoint.Slug,
-                    SeedTopics.SwiftApiEntryPoint.StackKey,
-                    SeedTopics.SwiftApiEntryPoint.Title,
-                    SeedTopics.SwiftApiEntryPoint.Summary,
-                    SeedTopics.SwiftApiEntryPoint.ReadTimeMinutes,
-                    SectionsJson = JsonSerializer.Serialize(SeedTopics.SwiftApiEntryPoint.Sections, JsonOptions),
-                    QuizJson = JsonSerializer.Serialize(SeedTopics.SwiftApiEntryPoint.Quiz, JsonOptions),
-                    ExerciseJson = JsonSerializer.Serialize(SeedTopics.SwiftApiEntryPoint.Exercise, JsonOptions)
-                }, cancellationToken: cancellationToken));
+            await InsertTopicIfMissingAsync(connection, SeedTopics.SwiftApiEntryPoint, cancellationToken);
         }
+
+        await InsertTopicIfMissingAsync(connection, ProjectStartupTopic.Content, cancellationToken);
+        await connection.ExecuteAsync(new CommandDefinition("""
+            UPDATE WikiTopics SET StackKey = @StackKey, Summary = @Summary, ReadTimeMinutes = @ReadTimeMinutes,
+                SectionsJson = @SectionsJson, QuizJson = @QuizJson, ExerciseJson = @ExerciseJson,
+                QuizQuestionsJson = @QuizQuestionsJson, ContextJson = @ContextJson
+            WHERE Slug = @Slug AND (StackKey = 'csharp-dotnet' OR Title = @Title)
+            """, TopicParameters(ProjectStartupTopic.Content), cancellationToken: cancellationToken));
     }
 
     public async Task<IReadOnlyList<TopicSummary>> GetTopicsAsync(string? stack, CancellationToken cancellationToken = default)
@@ -83,7 +85,7 @@ public sealed class WikiContentRepository(string connectionString) : IWikiConten
     {
         await using var connection = new SqliteConnection(connectionString);
         var row = await connection.QuerySingleOrDefaultAsync<TopicRow>(new CommandDefinition(
-            "SELECT Slug, StackKey, Title, Summary, ReadTimeMinutes, SectionsJson, QuizJson, ExerciseJson FROM WikiTopics WHERE Slug = @Slug",
+            "SELECT Slug, StackKey, Title, Summary, ReadTimeMinutes, SectionsJson, QuizJson, ExerciseJson, QuizQuestionsJson, ContextJson FROM WikiTopics WHERE Slug = @Slug",
             new { Slug = slug }, cancellationToken: cancellationToken));
         return row is null ? null : new WikiTopic(
             row.Slug,
@@ -93,7 +95,9 @@ public sealed class WikiContentRepository(string connectionString) : IWikiConten
             checked((int)row.ReadTimeMinutes),
             JsonSerializer.Deserialize<IReadOnlyList<LessonSection>>(row.SectionsJson, JsonOptions) ?? [],
             JsonSerializer.Deserialize<QuizQuestion>(row.QuizJson, JsonOptions)!,
-            JsonSerializer.Deserialize<PracticeExercise>(row.ExerciseJson, JsonOptions)!);
+            JsonSerializer.Deserialize<PracticeExercise>(row.ExerciseJson, JsonOptions)!,
+            JsonSerializer.Deserialize<IReadOnlyList<QuizQuestion>>(row.QuizQuestionsJson ?? "null", JsonOptions),
+            JsonSerializer.Deserialize<LessonContext>(row.ContextJson ?? "null", JsonOptions));
     }
 
     public async Task<IReadOnlyList<WikiConceptSummary>> GetConceptsAsync(CancellationToken cancellationToken = default)
@@ -132,21 +136,27 @@ public sealed class WikiContentRepository(string connectionString) : IWikiConten
 
     private static Task<int> InsertTopicAsync(SqliteConnection connection, WikiTopic topic, CancellationToken cancellationToken) =>
         connection.ExecuteAsync(new CommandDefinition("""
-            INSERT INTO WikiTopics (Slug, StackKey, Title, Summary, ReadTimeMinutes, SectionsJson, QuizJson, ExerciseJson)
-            VALUES (@Slug, @StackKey, @Title, @Summary, @ReadTimeMinutes, @SectionsJson, @QuizJson, @ExerciseJson)
-            """, new
-        {
-            topic.Slug,
-            topic.StackKey,
-            topic.Title,
-            topic.Summary,
-            topic.ReadTimeMinutes,
-            SectionsJson = JsonSerializer.Serialize(topic.Sections, JsonOptions),
-            QuizJson = JsonSerializer.Serialize(topic.Quiz, JsonOptions),
-            ExerciseJson = JsonSerializer.Serialize(topic.Exercise, JsonOptions)
-        }, cancellationToken: cancellationToken));
+            INSERT INTO WikiTopics (Slug, StackKey, Title, Summary, ReadTimeMinutes, SectionsJson, QuizJson, ExerciseJson, QuizQuestionsJson, ContextJson)
+            VALUES (@Slug, @StackKey, @Title, @Summary, @ReadTimeMinutes, @SectionsJson, @QuizJson, @ExerciseJson, @QuizQuestionsJson, @ContextJson)
+            """, TopicParameters(topic), cancellationToken: cancellationToken));
+
+    private static Task<int> InsertTopicIfMissingAsync(SqliteConnection connection, WikiTopic topic, CancellationToken cancellationToken) =>
+        connection.ExecuteAsync(new CommandDefinition("""
+            INSERT OR IGNORE INTO WikiTopics (Slug, StackKey, Title, Summary, ReadTimeMinutes, SectionsJson, QuizJson, ExerciseJson, QuizQuestionsJson, ContextJson)
+            VALUES (@Slug, @StackKey, @Title, @Summary, @ReadTimeMinutes, @SectionsJson, @QuizJson, @ExerciseJson, @QuizQuestionsJson, @ContextJson)
+            """, TopicParameters(topic), cancellationToken: cancellationToken));
+
+    private static object TopicParameters(WikiTopic topic) => new
+    {
+        topic.Slug, topic.StackKey, topic.Title, topic.Summary, topic.ReadTimeMinutes,
+        SectionsJson = JsonSerializer.Serialize(topic.Sections, JsonOptions),
+        QuizJson = JsonSerializer.Serialize(topic.Quiz, JsonOptions),
+        ExerciseJson = JsonSerializer.Serialize(topic.Exercise, JsonOptions),
+        QuizQuestionsJson = topic.QuizQuestions is null ? null : JsonSerializer.Serialize(topic.QuizQuestions, JsonOptions),
+        ContextJson = topic.Context is null ? null : JsonSerializer.Serialize(topic.Context, JsonOptions)
+    };
 
     private sealed record TopicSummaryRow(string Slug, string StackKey, string Title, string Summary, long ReadTimeMinutes);
-    private sealed record TopicRow(string Slug, string StackKey, string Title, string Summary, long ReadTimeMinutes, string SectionsJson, string QuizJson, string ExerciseJson);
+    private sealed record TopicRow(string Slug, string StackKey, string Title, string Summary, long ReadTimeMinutes, string SectionsJson, string QuizJson, string ExerciseJson, string? QuizQuestionsJson, string? ContextJson);
     private sealed record ConceptRow(string Id, long SchemaVersion, string DocumentJson);
 }

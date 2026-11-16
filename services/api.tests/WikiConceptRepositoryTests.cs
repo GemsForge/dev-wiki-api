@@ -31,6 +31,106 @@ public sealed class WikiConceptRepositoryTests
     }
 
     [Fact]
+    public async Task InitializationAddsStartupLessonToNewAndExistingDatabases()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var startup = await database.Repository.GetTopicAsync("project-startup-shortcuts");
+        Assert.NotNull(startup);
+        Assert.Equal("shell", startup.StackKey);
+        Assert.Equal(3, startup.QuizQuestions?.Count);
+        Assert.NotEmpty(startup.Exercise.AnswerKeyItems!);
+        Assert.Contains(await database.Repository.GetTopicsAsync("shell"), item => item.Slug == startup.Slug);
+
+        await using (var connection = new SqliteConnection(database.ConnectionString))
+        {
+            await connection.OpenAsync();
+            await connection.ExecuteAsync("DELETE FROM WikiTopics WHERE Slug = @Slug", new { startup.Slug });
+        }
+        await database.Repository.InitializeAsync();
+        Assert.NotNull(await database.Repository.GetTopicAsync("project-startup-shortcuts"));
+    }
+
+    [Fact]
+    public async Task LegacyDatabaseUpgradePreservesCustomizedTitleAndReinitializationKeepsIt()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), $"dev-wiki-legacy-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(directory);
+        try
+        {
+            var connectionString = $"Data Source={Path.Combine(directory, "legacy.db")}";
+            await using (var connection = new SqliteConnection(connectionString))
+            {
+                await connection.OpenAsync();
+                await connection.ExecuteAsync("""
+                    CREATE TABLE WikiTopics (Slug TEXT PRIMARY KEY, StackKey TEXT NOT NULL, Title TEXT NOT NULL, Summary TEXT NOT NULL,
+                        ReadTimeMinutes INTEGER NOT NULL, SectionsJson TEXT NOT NULL, QuizJson TEXT NOT NULL, ExerciseJson TEXT NOT NULL);
+                    INSERT INTO WikiTopics VALUES ('project-startup-shortcuts', 'csharp-dotnet', 'My customized title', 'Old summary', 8, '[]', '{}', '{}');
+                    """);
+            }
+
+            var repository = new WikiContentRepository(connectionString);
+            await repository.InitializeAsync();
+            var upgraded = await repository.GetTopicAsync("project-startup-shortcuts");
+            Assert.Equal("My customized title", upgraded?.Title);
+            Assert.Equal("shell", upgraded?.StackKey);
+            Assert.Equal(3, upgraded?.QuizQuestions?.Count);
+
+            await repository.InitializeAsync();
+            Assert.Equal("My customized title", (await repository.GetTopicAsync("project-startup-shortcuts"))?.Title);
+        }
+        finally
+        {
+            if (Directory.Exists(directory)) Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task InitializationAddsTheStartupLessonToNewAndExistingDatabases()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+
+        var startup = await database.Repository.GetTopicAsync("project-startup-shortcuts");
+        Assert.NotNull(startup);
+        Assert.NotEmpty(startup.Sections);
+        Assert.NotEmpty(startup.Quiz.Options);
+        Assert.Contains(startup.Quiz.Options, option => option.Id == startup.Quiz.CorrectOptionId);
+        Assert.Equal("shell", startup.StackKey);
+        Assert.Equal(3, startup.QuizQuestions?.Count);
+        Assert.NotNull(startup.Context);
+        Assert.NotEmpty(startup.Exercise.AnswerKeyItems!);
+
+        // An existing database created before the lesson existed still has topics,
+        // so the first-run seed is skipped; the lesson must be added anyway.
+        await using (var connection = new SqliteConnection(database.ConnectionString))
+        {
+            await connection.OpenAsync();
+            await connection.ExecuteAsync("DELETE FROM WikiTopics WHERE Slug = 'project-startup-shortcuts'");
+        }
+        await database.Repository.InitializeAsync();
+
+        Assert.NotNull(await database.Repository.GetTopicAsync("project-startup-shortcuts"));
+    }
+
+    [Fact]
+    public async Task ReinitializationDoesNotOverwriteACustomizedStartupLesson()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        await using (var connection = new SqliteConnection(database.ConnectionString))
+        {
+            await connection.OpenAsync();
+            await connection.ExecuteAsync(
+                "UPDATE WikiTopics SET Title = 'Locally curated startup' WHERE Slug = 'project-startup-shortcuts'");
+        }
+
+        await database.Repository.InitializeAsync();
+
+        var upgraded = await database.Repository.GetTopicAsync("project-startup-shortcuts");
+        Assert.Equal("Locally curated startup", upgraded?.Title);
+        Assert.Equal("shell", upgraded?.StackKey);
+        Assert.Equal(3, upgraded?.QuizQuestions?.Count);
+    }
+
+    [Fact]
     public async Task ReinitializationDoesNotOverwriteAnExistingConceptDocument()
     {
         await using var database = await TestDatabase.CreateAsync();

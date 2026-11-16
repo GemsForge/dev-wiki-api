@@ -231,7 +231,6 @@ main h1:focus { outline:3px solid var(--gold); outline-offset:6px; }
 .task-prompt { padding:13px; background:var(--surface-panel); margin:18px 0 16px; }
 .task-label { color:var(--gold); font-size:11px; }
 .task-prompt p { margin:6px 0 0; font-size:13px; line-height:1.6; color:var(--soft); }
-.task-prompt code { font:10px var(--mono); color:var(--green); }
 .editor-heading { display:flex; justify-content:space-between; color:var(--muted); font-size:11px; }
 .editor-sample { min-height:132px; margin-top:7px; background:var(--code-bg); color:var(--code-ink); border:0; }
 .hint-box { margin:10px 0; padding:11px; border-left:2px solid var(--gold); background:var(--surface-warm); font-size:11px; }
@@ -267,7 +266,7 @@ main h1:focus { outline:3px solid var(--gold); outline-offset:6px; }
 .translation-message { margin:10px 0; }
 .translation-review { margin-top:14px; padding-top:12px; border-top:1px solid var(--line); }
 .translation-review-heading { margin:0 0 10px; font:600 17px var(--serif); }
-.translation-review-heading:focus,.translation-message:focus { outline:3px solid var(--gold); outline-offset:3px; }
+.translation-review-heading:focus,.translation-message:focus,.learning-step-heading:focus { outline:3px solid var(--gold); outline-offset:3px; }
 .translation-scenario { margin:0 0 12px; color:var(--soft); font-size:13px; }
 .translation-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
 .translation-columns h3 { margin:0; font:600 15px var(--serif); }
@@ -325,3 +324,16 @@ main h1:focus { outline:3px solid var(--gold); outline-offset:6px; }
   .page-kicker { font-size:10px; }
 }
 @media (prefers-reduced-motion: reduce) { *,*::before,*::after { scroll-behavior:auto!important; transition:none!important; } }
+.lesson-code { min-width:0; }
+.lesson-code .code-sample { white-space:pre; overflow-x:auto; overflow-wrap:normal; }
+.copy-code { margin-bottom:8px; }
+.other-lessons { list-style:none; padding:0; margin:0; }
+.other-lessons .aside-link { display:block; text-align:left; margin:8px 0; }
+.lesson-section :not(pre) > code,.lesson-summary > code,.task-prompt p > code,.quiz-panel :not(pre) > code,.feedback :not(pre) > code,.hint-box :not(pre) > code { font-family:var(--mono); font-size:.94em; background:var(--surface-active); padding:1px 4px; border-radius:3px; }
+.quiz-completion { margin-top:14px; }
+.quiz-completion > p { font-weight:700; }
+
+.quiz-review { margin:16px 0; padding-left:22px; }
+.quiz-review li { margin:12px 0; }
+pre code { background:none; padding:0; border-radius:0; font-size:inherit; }
+.lesson-code pre:focus,.quiz-panel pre:focus,.practice-panel pre:focus { outline:3px solid var(--gold); outline-offset:2px; }
