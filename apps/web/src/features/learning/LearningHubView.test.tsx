@@ -33,4 +33,19 @@ describe('learning hub', () => {
     expect(markup).toContain('Try again');
     expect(markup).not.toContain('C# startup content');
   });
+
+  it('shows shell context for the project startup lesson', () => {
+    const store = configureStore({ reducer: { content: contentReducer, wiki: wikiReducer } });
+    const startupTopic: WikiTopic = { ...programTopic, slug: 'project-startup-shortcuts', title: 'Start your projects with short terminal commands', summary: 'Startup shortcuts' };
+    store.dispatch(openTopic('project-startup-shortcuts'));
+    store.dispatch(fetchTopic.pending('startup-request', 'project-startup-shortcuts'));
+    store.dispatch(fetchTopic.fulfilled(startupTopic, 'startup-request', 'project-startup-shortcuts'));
+
+    const markup = renderToStaticMarkup(<Provider store={store}><LearningHubView /></Provider>);
+
+    expect(markup).toContain('~/.zshrc');
+    expect(markup).toContain('Shell · local development');
+    expect(markup).toContain('Launch with confidence');
+    expect(markup).not.toContain('Program.cs');
+  });
 });

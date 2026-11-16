@@ -31,6 +31,46 @@ public sealed class WikiConceptRepositoryTests
     }
 
     [Fact]
+    public async Task InitializationAddsTheStartupLessonToNewAndExistingDatabases()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+
+        var startup = await database.Repository.GetTopicAsync("project-startup-shortcuts");
+        Assert.NotNull(startup);
+        Assert.NotEmpty(startup.Sections);
+        Assert.NotEmpty(startup.Quiz.Options);
+        Assert.Contains(startup.Quiz.Options, option => option.Id == startup.Quiz.CorrectOptionId);
+
+        // An existing database created before the lesson existed still has topics,
+        // so the first-run seed is skipped; the lesson must be added anyway.
+        await using (var connection = new SqliteConnection(database.ConnectionString))
+        {
+            await connection.OpenAsync();
+            await connection.ExecuteAsync("DELETE FROM WikiTopics WHERE Slug = 'project-startup-shortcuts'");
+        }
+        await database.Repository.InitializeAsync();
+
+        Assert.NotNull(await database.Repository.GetTopicAsync("project-startup-shortcuts"));
+        Assert.NotNull(await database.Repository.GetTopicAsync("program-entry-point"));
+    }
+
+    [Fact]
+    public async Task ReinitializationDoesNotOverwriteACustomizedStartupLesson()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        await using (var connection = new SqliteConnection(database.ConnectionString))
+        {
+            await connection.OpenAsync();
+            await connection.ExecuteAsync(
+                "UPDATE WikiTopics SET Title = 'Locally curated startup' WHERE Slug = 'project-startup-shortcuts'");
+        }
+
+        await database.Repository.InitializeAsync();
+
+        Assert.Equal("Locally curated startup", (await database.Repository.GetTopicAsync("project-startup-shortcuts"))?.Title);
+    }
+
+    [Fact]
     public async Task ReinitializationDoesNotOverwriteAnExistingConceptDocument()
     {
         await using var database = await TestDatabase.CreateAsync();

@@ -18,7 +18,7 @@ Install the repository-local pre-push hook once per clone:
 node Scripts/install-git-hooks.mjs
 ```
 
-It installs a self-contained policy snapshot in this repository’s Git hooks directory. It does not change global Git settings. It preserves and chains an existing active pre-push hook. Reinstall after policy updates. The hook checks every new commit being pushed and blocks the push on invalid subjects.
+It installs a self-contained policy snapshot in this repository’s Git hooks directory. It does not change global Git settings. It preserves and chains an existing active pre-push hook. The hook runs its own copy of `Scripts/commit-policy.mjs` and `Scripts/commit-policy.json`, so reinstall it (`npm run policy:install-hook`) whenever either of those files changes; other scripts do not affect it. Reinstalling is safe to repeat. The hook checks every new commit being pushed and blocks the push on invalid subjects.
 
 ## GitHub checks
 

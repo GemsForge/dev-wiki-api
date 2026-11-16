@@ -53,20 +53,10 @@ public sealed class WikiContentRepository(string connectionString) : IWikiConten
         }
         else
         {
-            await connection.ExecuteAsync(new CommandDefinition(
-                "INSERT OR IGNORE INTO WikiTopics (Slug, StackKey, Title, Summary, ReadTimeMinutes, SectionsJson, QuizJson, ExerciseJson) VALUES (@Slug, @StackKey, @Title, @Summary, @ReadTimeMinutes, @SectionsJson, @QuizJson, @ExerciseJson)",
-                new
-                {
-                    SeedTopics.SwiftApiEntryPoint.Slug,
-                    SeedTopics.SwiftApiEntryPoint.StackKey,
-                    SeedTopics.SwiftApiEntryPoint.Title,
-                    SeedTopics.SwiftApiEntryPoint.Summary,
-                    SeedTopics.SwiftApiEntryPoint.ReadTimeMinutes,
-                    SectionsJson = JsonSerializer.Serialize(SeedTopics.SwiftApiEntryPoint.Sections, JsonOptions),
-                    QuizJson = JsonSerializer.Serialize(SeedTopics.SwiftApiEntryPoint.Quiz, JsonOptions),
-                    ExerciseJson = JsonSerializer.Serialize(SeedTopics.SwiftApiEntryPoint.Exercise, JsonOptions)
-                }, cancellationToken: cancellationToken));
+            await InsertTopicIfMissingAsync(connection, SeedTopics.SwiftApiEntryPoint, cancellationToken);
         }
+
+        await InsertTopicIfMissingAsync(connection, ProjectStartupTopic.Content, cancellationToken);
     }
 
     public async Task<IReadOnlyList<TopicSummary>> GetTopicsAsync(string? stack, CancellationToken cancellationToken = default)
@@ -133,6 +123,22 @@ public sealed class WikiContentRepository(string connectionString) : IWikiConten
     private static Task<int> InsertTopicAsync(SqliteConnection connection, WikiTopic topic, CancellationToken cancellationToken) =>
         connection.ExecuteAsync(new CommandDefinition("""
             INSERT INTO WikiTopics (Slug, StackKey, Title, Summary, ReadTimeMinutes, SectionsJson, QuizJson, ExerciseJson)
+            VALUES (@Slug, @StackKey, @Title, @Summary, @ReadTimeMinutes, @SectionsJson, @QuizJson, @ExerciseJson)
+            """, new
+        {
+            topic.Slug,
+            topic.StackKey,
+            topic.Title,
+            topic.Summary,
+            topic.ReadTimeMinutes,
+            SectionsJson = JsonSerializer.Serialize(topic.Sections, JsonOptions),
+            QuizJson = JsonSerializer.Serialize(topic.Quiz, JsonOptions),
+            ExerciseJson = JsonSerializer.Serialize(topic.Exercise, JsonOptions)
+        }, cancellationToken: cancellationToken));
+
+    private static Task<int> InsertTopicIfMissingAsync(SqliteConnection connection, WikiTopic topic, CancellationToken cancellationToken) =>
+        connection.ExecuteAsync(new CommandDefinition("""
+            INSERT OR IGNORE INTO WikiTopics (Slug, StackKey, Title, Summary, ReadTimeMinutes, SectionsJson, QuizJson, ExerciseJson)
             VALUES (@Slug, @StackKey, @Title, @Summary, @ReadTimeMinutes, @SectionsJson, @QuizJson, @ExerciseJson)
             """, new
         {
