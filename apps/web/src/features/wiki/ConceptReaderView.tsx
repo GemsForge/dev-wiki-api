@@ -75,7 +75,7 @@ export function ConceptReaderView() {
   }
 
   return (
-    <main className="page-content concept-reader">
+    <main className="page-content concept-reader" tabIndex={0} aria-label="Concept reader">
       <div className="page-kicker"><span>CONCEPT READER</span><span className="kicker-line" /><span>{current.category.toUpperCase()}</span></div>
       <div className="learning-title"><div><p className="eyebrow">PROJECT CONCEPT</p><h1>{current.title}</h1><p className="page-lede">{current.summary}</p></div><span className="read-time">{current.readTimeMinutes} min read</span></div>
 
