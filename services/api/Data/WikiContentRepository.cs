@@ -60,6 +60,8 @@ public sealed class WikiContentRepository(string connectionString) : IWikiConten
         else
         {
             await InsertTopicIfMissingAsync(connection, SeedTopics.SwiftApiEntryPoint, cancellationToken);
+            await InsertTopicIfMissingAsync(connection, SeedTopics.ProgramEntryPoint, cancellationToken);
+            await UpdateTopicContentIfNotCustomizedAsync(connection, SeedTopics.ProgramEntryPoint, cancellationToken);
         }
 
         await InsertTopicIfMissingAsync(connection, ProjectStartupTopic.Content, cancellationToken);
@@ -144,6 +146,14 @@ public sealed class WikiContentRepository(string connectionString) : IWikiConten
         connection.ExecuteAsync(new CommandDefinition("""
             INSERT OR IGNORE INTO WikiTopics (Slug, StackKey, Title, Summary, ReadTimeMinutes, SectionsJson, QuizJson, ExerciseJson, QuizQuestionsJson, ContextJson)
             VALUES (@Slug, @StackKey, @Title, @Summary, @ReadTimeMinutes, @SectionsJson, @QuizJson, @ExerciseJson, @QuizQuestionsJson, @ContextJson)
+            """, TopicParameters(topic), cancellationToken: cancellationToken));
+
+    private static Task<int> UpdateTopicContentIfNotCustomizedAsync(SqliteConnection connection, WikiTopic topic, CancellationToken cancellationToken) =>
+        connection.ExecuteAsync(new CommandDefinition("""
+            UPDATE WikiTopics SET StackKey = @StackKey, Summary = @Summary, ReadTimeMinutes = @ReadTimeMinutes,
+                SectionsJson = @SectionsJson, QuizJson = @QuizJson, ExerciseJson = @ExerciseJson,
+                QuizQuestionsJson = @QuizQuestionsJson, ContextJson = @ContextJson
+            WHERE Slug = @Slug AND (StackKey = 'csharp-dotnet' OR Title = @Title)
             """, TopicParameters(topic), cancellationToken: cancellationToken));
 
     private static object TopicParameters(WikiTopic topic) => new

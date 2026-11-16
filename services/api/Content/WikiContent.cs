@@ -6,7 +6,7 @@ public sealed record TopicSummary(string Slug, string StackKey, string Title, st
 
 public sealed record LessonSection(string Heading, string Body, string? Code = null, bool Copyable = true);
 
-public sealed record QuizOption(string Id, string Text);
+public sealed record QuizOption(string Id, string Text, string? Explanation = null);
 
 public sealed record QuizQuestion(
     string Prompt,
@@ -120,30 +120,46 @@ public static class SeedTopics
             "Use app.get(\"health\") and return a Codable response such as [\"status\": \"ok\"].")
     );
 
+    private static IReadOnlyList<QuizQuestion> ProgramEntryPointQuestions { get; } =
+    [
+        new("Where should application services be registered in a minimal ASP.NET Core app?", "var builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddScoped<IHabitRepository, SqliteHabitRepository>();\nvar app = builder.Build();", [
+            new("a", "On builder.Services before Build", "This is correct: Build creates the app with the registered dependencies."),
+            new("b", "On the app after Build", "The app has already been built; register services on the builder before Build."),
+            new("c", "Inside each request handler", "Handlers use dependencies, but repeating registration there is too late and duplicates setup.")
+        ], "a", "Register dependencies on the builder before Build so the application can create them when a request needs them."),
+        new("Why is UseExceptionHandler registered before UseHttpsRedirection?", "var app = builder.Build();\napp.UseExceptionHandler();\napp.UseHttpsRedirection();", [
+            new("a", "HTTPS redirection must wrap the exception handler", "Middleware runs in registration order for incoming requests, so this would put the exception handler outside the redirect."),
+            new("b", "The exception handler should wrap later middleware", "This is correct: earlier middleware can handle errors raised farther along the request pipeline."),
+            new("c", "Middleware order only changes application startup", "Order controls how requests travel through the pipeline, not only how the app starts.")
+        ], "b", "Register the exception handler first so it can catch failures from middleware and endpoints registered after it."),
+        new("What supplies the id argument in this MapGet handler?", "app.MapGet(\"/habits/{id:int}\", (int id) => Results.Ok(new { id }));", [
+            new("a", "A query-string value with the same name", "Query values are separate from this route template; the handler argument is matched to the route segment."),
+            new("b", "A value read from the JSON request body", "This GET route has no request body binding; the id comes from the path template."),
+            new("c", "The matching {id:int} route segment", "This is correct: ASP.NET Core binds the id argument from the matching integer route segment.")
+        ], "c", "The {id:int} segment in the route template binds to the handler's id argument.")
+    ];
+
     public static WikiTopic ProgramEntryPoint { get; } = new(
         "program-entry-point",
         "csharp-dotnet",
         "What belongs in Program.cs?",
-        "Program.cs is the composition root of a small ASP.NET Core app: it configures services, builds the app, and connects middleware and endpoints.",
-        5,
+        "Program.cs starts the service and connects its registrations, request pipeline, and routes. The guide follows the order the application uses when it starts.",
+        8,
         [
-            new("The app’s starting point", "Program.cs runs once when the service starts. Keep startup decisions visible here, while moving feature behavior into focused endpoints and services.", "var builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddProblemDetails();\n\nvar app = builder.Build();\napp.MapGet(\"/health\", () => Results.Ok(new { status = \"ok\" }));\napp.Run();"),
-            new("Services and middleware", "Register dependencies on builder.Services before calling Build. Add middleware after Build in the order each request should pass through it.", "builder.Services.AddSingleton<IClock, SystemClock>();\n\nvar app = builder.Build();\napp.UseExceptionHandler();\napp.MapGet(\"/\", () => \"ready\");"),
-            new("Keep the boundary understandable", "A small Program.cs is easy to scan. As the app grows, extract registration or endpoint mapping into named extension methods with clear ownership.")
+            new("Startup: create, build, and run", "CreateBuilder reads command-line arguments and prepares configuration and the service collection. Build creates the configured web application. Run starts the server and keeps the process serving requests until it shuts down.", "var builder = WebApplication.CreateBuilder(args);\nvar app = builder.Build();\napp.Run();"),
+            new("Service registration before Build", "Register dependencies on builder.Services before Build so the container is ready when the app is created. Singleton uses one instance, scoped uses one per request, and transient creates one each time it is requested.", "var builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddProblemDetails();\nbuilder.Services.AddScoped<IHabitRepository, SqliteHabitRepository>();\nbuilder.Services.AddTransient<IHabitNameValidator, HabitNameValidator>();\nvar app = builder.Build();"),
+            new("Middleware after Build", "Add middleware after Build. Requests pass through middleware in registration order, so an exception handler should come first to catch errors from later middleware and endpoints.", "var app = builder.Build();\napp.UseExceptionHandler();\napp.UseHttpsRedirection();\napp.Run();"),
+            new("Map endpoints before Run", "MapGet handles reads and MapPost handles submitted data. A route parameter such as {id:int} is bound to the handler's id argument; the POST body can bind to a request object. Return Results.Ok for a found response and Results.NotFound when the item is absent. As routes grow, move them into a named extension method such as MapHabitEndpoints.", "var app = builder.Build();\napp.MapHabitEndpoints();\napp.Run();\n\npublic static class HabitEndpointMappings\n{\n    public static IEndpointRouteBuilder MapHabitEndpoints(this IEndpointRouteBuilder app)\n    {\n        app.MapGet(\"/habits/{id:int}\", (int id) => id == 7\n            ? Results.Ok(new { id, name = \"Read\" })\n            : Results.NotFound());\n        app.MapPost(\"/habits\", (CreateHabit request) => Results.Ok(request));\n        return app;\n    }\n}")
         ],
-        new(
-            "Where should application services be registered in a minimal ASP.NET Core app?",
-            "var builder = WebApplication.CreateBuilder(args);\n// register services here\nvar app = builder.Build();",
-            [new("a", "On builder.Services before Build"), new("b", "On app after Run"), new("c", "Inside every endpoint handler")],
-            "a",
-            "The builder collects service registrations before the application is built. Endpoint handlers should consume dependencies, not repeatedly configure the container."),
-        new(
-            "Add a health endpoint",
-            "Add a GET /health endpoint that returns a simple status response. Then describe where it sits in the startup flow.",
-            "var app = builder.Build();\n\n// Add the health endpoint here\n\napp.Run();",
-            "You used Program.cs to compose the endpoint into the running app without mixing startup setup into a feature service.",
-            "Map the route after Build and before Run: app.MapGet(\"/health\", () => Results.Ok(new { status = \"ok\" }));")
-    );
+        ProgramEntryPointQuestions[0],
+        new("Add a health endpoint", "Add a GET /health endpoint that returns a simple status response, then explain why the route is mapped between Build and Run.", "var app = builder.Build();\n\n// Add the health endpoint here\n\napp.Run();", "Why does the health route go after Build and before Run?", "Routes are mapped on app between Build and Run. Think about when app exists and when the server begins accepting requests.", AnswerKeyItems: [
+            "Map the route after Build and before Run.",
+            "Return Results.Ok with a status value.",
+            "Keep service logic out of Program.cs.",
+            "Explain why the order matters."
+        ]),
+        ProgramEntryPointQuestions,
+        new(FileName: "Program.cs", Label: "ASP.NET Core · C#", Heading: "Start with the entry point", TopLabel: "C# / .NET API BASICS", Language: "C#", PracticeFileName: "Program.cs", LessonHeading: "What belongs in Program.cs?"));
 }
 
 public static class SeedConcepts
