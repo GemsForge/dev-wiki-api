@@ -10,6 +10,7 @@ export function OnboardingView() {
   const { projectType, stack } = useAppSelector((state) => state.wiki);
   const { topic, status, error, conceptsStatus, conceptsError } = useAppSelector((state) => state.content);
   const [building, setBuilding] = useState(false);
+  const [introExpanded, setIntroExpanded] = useState(false);
   const alertRef = useRef<HTMLDivElement>(null);
   const buildButtonRef = useRef<HTMLButtonElement>(null);
   const topicSlug = stack.includes('Swift') ? 'swift-api-entry-point' : 'program-entry-point';
@@ -51,16 +52,19 @@ export function OnboardingView() {
   }
 
   return (
-    <main className="onboarding-layout">
-      <section className="onboarding-intro">
+    <main className="onboarding-layout" aria-label="Set up your developer wiki">
+      <section className={`onboarding-intro${introExpanded ? ' expanded' : ''}`} aria-labelledby="onboarding-title">
         <p className="eyebrow">A field guide for the work you want to build</p>
-        <h1>So, you want<br />to be a developer.</h1>
-        <p className="intro-copy">Choose what you’re making and the tools you’re learning. Your wiki will connect practical project guides with learning sessions grounded in real code.</p>
-        <ol className="promise-list">
-          <li><i>01</i> A map of the parts in your project</li>
-          <li><i>02</i> Guides written for your stack</li>
-          <li><i>03</i> Quizzes and practice that use the code</li>
-        </ol>
+        <h1 id="onboarding-title">So, you want <br />to be a developer.</h1>
+        <button className="intro-disclosure" type="button" aria-expanded={introExpanded} aria-controls="onboarding-intro-content" onClick={() => setIntroExpanded((expanded) => !expanded)}><span>About this field guide</span><span aria-hidden="true">{introExpanded ? '−' : '+'}</span></button>
+        <div id="onboarding-intro-content" className="onboarding-intro-content">
+          <p className="intro-copy">Choose what you’re making and the tools you’re learning. Your wiki will connect practical project guides with learning sessions grounded in real code.</p>
+          <ol className="promise-list">
+            <li><i>01</i> A map of the parts in your project</li>
+            <li><i>02</i> Guides written for your stack</li>
+            <li><i>03</i> Quizzes and practice that use the code</li>
+          </ol>
+        </div>
       </section>
       <section className="setup-panel" aria-labelledby="setup-title">
         <div className="setup-heading"><span className="step-index">SET UP YOUR FIELD GUIDE · 01</span><h2 id="setup-title">What are you building?</h2><p>You can change this context as your project evolves.</p></div>
