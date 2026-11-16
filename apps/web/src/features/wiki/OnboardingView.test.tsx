@@ -153,4 +153,20 @@ describe('onboarding project context', () => {
 
     await act(async () => root.unmount()); container.remove();
   });
+
+  it('keeps the heading outside the hero disclosure and reports the selection count', async () => {
+    const { store, container, root } = setup();
+    store.dispatch(setStack(['React']));
+    await render(store, root);
+    expect(container.querySelector('.setup-footer > span')?.textContent).toBe(`${store.getState().wiki.stack.length} technologies selected.`);
+    const disclosure = container.querySelector<HTMLButtonElement>('.intro-disclosure')!;
+    expect(disclosure.getAttribute('aria-expanded')).toBe('false');
+    await act(async () => { disclosure.click(); });
+    expect(disclosure.getAttribute('aria-expanded')).toBe('true');
+    expect(container.querySelector('#onboarding-intro-content h1')).toBeNull();
+    expect(container.querySelector('.onboarding-intro > h1')?.textContent).toContain('So, you want');
+    expect(container.querySelector('#onboarding-intro-content .intro-copy')).toBeTruthy();
+    expect(container.querySelector('main[aria-label="Set up your developer wiki"]')).toBeTruthy();
+    await act(async () => root.unmount()); container.remove();
+  });
 });
