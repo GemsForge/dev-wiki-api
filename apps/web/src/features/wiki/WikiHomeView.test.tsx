@@ -33,6 +33,9 @@ describe('project map starting point', () => {
 
     const action = container.querySelector<HTMLButtonElement>('.continue-panel .text-button')!;
     expect(action.textContent).toContain('Read guide');
+    expect(action.textContent).toContain('→');
+    expect(action.querySelector('[aria-hidden="true"]')?.textContent).toBe('→');
+    expect(action.getAttribute('aria-label')).toBe('Read guide');
     await act(async () => { action.click(); });
     expect(store.getState().wiki.screen).toBe('topic');
     expect(store.getState().wiki.activeTopic).toBe('program-entry-point');
