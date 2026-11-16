@@ -5,7 +5,7 @@ import { Provider } from 'react-redux';
 import { describe, expect, it, vi } from 'vitest';
 import { contentReducer, fetchTopic } from '../wiki/contentSlice';
 import type { WikiTopic } from '../wiki/types';
-import { openTopic, setMode, wikiReducer } from '../wiki/wikiSlice';
+import { openTopic, setMode, updateReflection, wikiReducer } from '../wiki/wikiSlice';
 import { LearningHubView } from './LearningHubView';
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -101,8 +101,9 @@ describe('learning hub walkthrough', () => {
     await act(async () => root.unmount()); container.remove();
   });
 
-  it('announces an empty reflection save attempt and focuses the textarea without saving', async () => {
+  it.each(['', '   '])('announces an empty or whitespace-only reflection save attempt and focuses the textarea without saving', async (answer) => {
     const { store, container, root } = setup('practice');
+    store.dispatch(updateReflection(answer));
     await act(async () => { root.render(<Provider store={store}><LearningHubView /></Provider>); });
     const textarea = container.querySelector<HTMLTextAreaElement>('#topic-reflection')!;
     const saveButton = Array.from(container.querySelectorAll<HTMLButtonElement>('button')).find((button) => button.textContent?.includes('Save reflection'))!;
