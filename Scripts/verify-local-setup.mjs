@@ -50,9 +50,10 @@ try {
   }
   assert.ok(healthy, `API did not become healthy within 60 seconds\n${output}`);
 
+  const contentSignal = AbortSignal.timeout(10_000);
   const [topicsResponse, conceptsResponse] = await Promise.all([
-    fetch(`${baseUrl}/api/v1/topics`),
-    fetch(`${baseUrl}/api/v1/concepts`),
+    fetch(`${baseUrl}/api/v1/topics`, { signal: contentSignal }),
+    fetch(`${baseUrl}/api/v1/concepts`, { signal: contentSignal }),
   ]);
   assert.equal(topicsResponse.status, 200);
   assert.equal(conceptsResponse.status, 200);
