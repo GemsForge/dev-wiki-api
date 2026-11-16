@@ -72,6 +72,11 @@ export function App() {
 
   const activeNav: WikiScreen = screen === 'learning' || screen === 'topic' ? 'learning' : 'map';
   const openLearningHub = () => {
+    if ((screen === 'topic' || screen === 'learning') && activeTopic) {
+      dispatch(setScreen('learning'));
+      if (topic?.slug !== activeTopic) dispatch(fetchTopic(activeTopic));
+      return;
+    }
     const slug = stack.includes('Swift') ? 'swift-api-entry-point' : 'program-entry-point';
     dispatch(openTopic(slug));
     dispatch(fetchTopic(slug));

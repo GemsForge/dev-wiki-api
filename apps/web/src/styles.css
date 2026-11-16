@@ -325,3 +325,8 @@ main h1:focus { outline:3px solid var(--gold); outline-offset:6px; }
   .page-kicker { font-size:10px; }
 }
 @media (prefers-reduced-motion: reduce) { *,*::before,*::after { scroll-behavior:auto!important; transition:none!important; } }
+.lesson-code { min-width:0; }
+.lesson-code .code-sample { white-space:pre; overflow-x:auto; overflow-wrap:normal; }
+.copy-code { margin-bottom:8px; }
+.other-lessons { list-style:none; padding:0; margin:0; }
+.other-lessons .aside-link { display:block; text-align:left; margin:8px 0; }

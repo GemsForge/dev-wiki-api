@@ -15,12 +15,17 @@ public sealed record QuizQuestion(
     string CorrectOptionId,
     string Explanation);
 
+public sealed record LessonContext(string? FileName = null, string? Label = null, string? Heading = null,
+    string? TopLabel = null, string? Language = null, string? Icon = null, string? Description = null,
+    string? PracticeFileName = null);
+
 public sealed record PracticeExercise(
     string Title,
     string Prompt,
     string StarterCode,
     string Reflection,
-    string Hint);
+    string Hint,
+    string? AnswerKey = null);
 
 public sealed record WikiTopic(
     string Slug,
@@ -30,7 +35,9 @@ public sealed record WikiTopic(
     int ReadTimeMinutes,
     IReadOnlyList<LessonSection> Sections,
     QuizQuestion Quiz,
-    PracticeExercise Exercise);
+    PracticeExercise Exercise,
+    IReadOnlyList<QuizQuestion>? QuizQuestions = null,
+    LessonContext? Context = null);
 
 public sealed record WikiConceptSummary(
     string Id,
