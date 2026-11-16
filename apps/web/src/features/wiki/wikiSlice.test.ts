@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clearStack, completeReflection, openConcept, openTopic, selectOption, setStack, submitQuiz, toggleStack, wikiReducer } from './wikiSlice';
+import { clearStack, completeReflection, openConcept, openTopic, selectOption, setMode, setStack, submitQuiz, toggleStack, wikiReducer } from './wikiSlice';
 
 describe('wiki workflow', () => {
   it('keeps the selected stack in sync with onboarding toggles', () => {
@@ -35,6 +35,13 @@ describe('wiki workflow', () => {
     const changed = wikiReducer(submitted, selectOption('b'));
     expect(changed.quizSubmitted).toBe(true);
     expect(changed.selectedOption).toBe('a');
+  });
+
+  it('resets a submitted quiz when leaving the quiz step', () => {
+    const current = { ...wikiReducer(undefined, { type: 'init' }), activeMode: 'quiz' as const, selectedOption: 'a', quizSubmitted: true };
+    const next = wikiReducer(current, setMode('read'));
+    expect(next.selectedOption).toBeNull();
+    expect(next.quizSubmitted).toBe(false);
   });
 
   it('resets quiz and practice state when a learner opens a topic', () => {

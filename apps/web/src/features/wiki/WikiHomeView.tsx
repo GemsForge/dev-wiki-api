@@ -31,9 +31,9 @@ export function WikiHomeView() {
         <button className="text-button" onClick={() => { dispatch(openConcept('entry-point')); dispatch(fetchConcept('entry-point')); }}>Read entry-point concept <span aria-hidden="true">→</span></button>
       </section>
       <section className="continue-panel">
-        <div className="continue-mark" aria-hidden="true">⌘</div>
-        <div><p className="eyebrow">WORK FASTER</p><h2>Start with a short command</h2><p>Set up project launch shortcuts and understand labels, ports, and shutdown signals.</p></div>
-        <button className="text-button" onClick={() => { dispatch(openTopic('project-startup-shortcuts')); dispatch(fetchTopic('project-startup-shortcuts')); }}>Open startup lesson <span aria-hidden="true">→</span></button>
+        <div className="continue-mark" aria-hidden="true">&gt;_</div>
+        <div><p className="eyebrow">WORK FASTER</p><h2>Start projects from the terminal</h2><p>Set up project launch shortcuts and understand labels, ports, and shutdown signals.</p></div>
+        <button className="text-button" onClick={() => { dispatch(openTopic('project-startup-shortcuts')); dispatch(fetchTopic('project-startup-shortcuts')); }}>Open the terminal lesson <span aria-hidden="true">→</span></button>
       </section>
     </main>
   );

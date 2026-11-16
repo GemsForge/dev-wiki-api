@@ -40,6 +40,10 @@ public sealed class WikiConceptRepositoryTests
         Assert.NotEmpty(startup.Sections);
         Assert.NotEmpty(startup.Quiz.Options);
         Assert.Contains(startup.Quiz.Options, option => option.Id == startup.Quiz.CorrectOptionId);
+        Assert.Equal("shell", startup.StackKey);
+        Assert.Equal(3, startup.QuizQuestions?.Count);
+        Assert.NotNull(startup.Context);
+        Assert.NotNull(startup.Exercise.AnswerKey);
 
         // An existing database created before the lesson existed still has topics,
         // so the first-run seed is skipped; the lesson must be added anyway.
@@ -67,7 +71,10 @@ public sealed class WikiConceptRepositoryTests
 
         await database.Repository.InitializeAsync();
 
-        Assert.Equal("Locally curated startup", (await database.Repository.GetTopicAsync("project-startup-shortcuts"))?.Title);
+        var upgraded = await database.Repository.GetTopicAsync("project-startup-shortcuts");
+        Assert.Equal("Locally curated startup", upgraded?.Title);
+        Assert.Equal("shell", upgraded?.StackKey);
+        Assert.Equal(3, upgraded?.QuizQuestions?.Count);
     }
 
     [Fact]

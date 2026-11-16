@@ -48,6 +48,10 @@ const wikiSlice = createSlice({
       state.stack = [...new Set(action.payload)];
     },
     setMode(state, action: PayloadAction<'read' | 'quiz' | 'practice'>) {
+      if (state.activeMode === 'quiz' && action.payload !== 'quiz') {
+        state.selectedOption = null;
+        state.quizSubmitted = false;
+      }
       state.activeMode = action.payload;
     },
     openTopic(state, action: PayloadAction<string>) {
