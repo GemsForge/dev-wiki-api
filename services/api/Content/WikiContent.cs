@@ -4,7 +4,7 @@ public sealed record StackOption(string Key, string Label, string Category);
 
 public sealed record TopicSummary(string Slug, string StackKey, string Title, string Summary, int ReadTimeMinutes);
 
-public sealed record LessonSection(string Heading, string Body, string? Code = null);
+public sealed record LessonSection(string Heading, string Body, string? Code = null, bool Copyable = true);
 
 public sealed record QuizOption(string Id, string Text);
 
@@ -17,7 +17,8 @@ public sealed record QuizQuestion(
 
 public sealed record LessonContext(string? FileName = null, string? Label = null, string? Heading = null,
     string? TopLabel = null, string? Language = null, string? Icon = null, string? Description = null,
-    string? PracticeFileName = null);
+    string? PracticeFileName = null,
+    string? LessonHeading = null);
 
 public sealed record PracticeExercise(
     string Title,
@@ -25,7 +26,8 @@ public sealed record PracticeExercise(
     string StarterCode,
     string Reflection,
     string Hint,
-    string? AnswerKey = null);
+    string? AnswerKey = null,
+    IReadOnlyList<string>? AnswerKeyItems = null);
 
 public sealed record WikiTopic(
     string Slug,

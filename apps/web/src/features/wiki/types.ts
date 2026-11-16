@@ -2,6 +2,7 @@ export interface LessonSection {
   heading: string;
   body: string;
   code?: string;
+  copyable?: boolean;
 }
 
 export interface QuizOption {
@@ -26,6 +27,7 @@ export interface LessonContext {
   icon?: string;
   description?: string;
   practiceFileName?: string;
+  lessonHeading?: string;
 }
 
 export interface PracticeExercise {
@@ -35,6 +37,7 @@ export interface PracticeExercise {
   reflection: string;
   hint: string;
   answerKey?: string;
+  answerKeyItems?: string[];
 }
 
 export interface WikiTopic {
