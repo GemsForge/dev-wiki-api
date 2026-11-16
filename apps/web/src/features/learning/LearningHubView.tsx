@@ -17,13 +17,22 @@ export function LearningHubView() {
   const [copiedSection, setCopiedSection] = useState<string | null>(null);
   const [copyMessage, setCopyMessage] = useState('');
   const copyTimeouts = useRef<number[]>([]);
+  const copyRequestId = useRef(0);
+  const mounted = useRef(false);
 
   const clearCopyTimeouts = () => {
     copyTimeouts.current.forEach(window.clearTimeout);
     copyTimeouts.current = [];
   };
 
-  useEffect(() => () => clearCopyTimeouts(), []);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      copyRequestId.current += 1;
+      clearCopyTimeouts();
+    };
+  }, []);
 
   useEffect(() => {
     if (previousMode.current !== wiki.activeMode) {
@@ -57,18 +66,27 @@ export function LearningHubView() {
     <div className="learning-workspace"><section className="lesson-main">
       {wiki.activeMode === 'read' && <Lesson topic={topic} lessonHeading={lessonHeading} headingRef={stepHeadingRef} onQuiz={() => dispatch(setMode('quiz'))} copiedSection={copiedSection} onCopy={async (sectionHeading, code) => {
         clearCopyTimeouts();
+        const requestId = ++copyRequestId.current;
+        let copied = false;
         try {
           if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
           await navigator.clipboard.writeText(code);
-          setCopiedSection(sectionHeading);
-          setCopyMessage('Code copied');
+          copied = true;
         } catch {
+          if (!mounted.current || requestId !== copyRequestId.current) return;
           setCopiedSection(`failed:${sectionHeading}`);
           setCopyMessage("Couldn't copy. Select the code and copy it manually.");
         }
+        if (!mounted.current || requestId !== copyRequestId.current) return;
+        if (copied) {
+          setCopiedSection(sectionHeading);
+          setCopyMessage('Code copied');
+        }
         copyTimeouts.current.push(window.setTimeout(() => {
+          if (requestId !== copyRequestId.current) return;
           setCopiedSection((current) => current === sectionHeading || current === `failed:${sectionHeading}` ? null : current);
           setCopyMessage('');
+          copyTimeouts.current = [];
         }, 2000));
       }} />}
       {wiki.activeMode === 'quiz' && <Quiz key={topic.slug} questions={questions} technology={languageLabel} headingRef={stepHeadingRef} index={wiki.quizIndex} selectedOption={wiki.selectedOption} quizSubmitted={wiki.quizSubmitted} results={wiki.quizResults} />}
