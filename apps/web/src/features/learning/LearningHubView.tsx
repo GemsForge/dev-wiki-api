@@ -12,15 +12,16 @@ export function LearningHubView() {
     return <main className="page-content"><p className="eyebrow">LEARNING HUB</p><h1>Getting your learning session ready</h1><p className="page-lede">Loading the guide and practice exercise.</p>{error && <div className="api-notice" role="alert">{error}<button className="text-button" onClick={() => dispatch(fetchTopic(wiki.activeTopic))}>Try again</button></div>}</main>;
   }
 
+  const isStartupGuide = topic.slug === 'project-startup-shortcuts';
   const isSwift = topic.stackKey === 'swift';
-  const fileName = isSwift ? 'main.swift' : 'Program.cs';
-  const practiceFileName = isSwift ? 'routes.swift' : fileName;
-  const technology = isSwift ? 'Vapor · Swift' : 'ASP.NET Core · C#';
+  const fileName = isStartupGuide ? '~/.zshrc' : isSwift ? 'main.swift' : 'Program.cs';
+  const practiceFileName = isStartupGuide ? '~/.zshrc' : isSwift ? 'routes.swift' : fileName;
+  const technology = isStartupGuide ? 'Shell · local development' : isSwift ? 'Vapor · Swift' : 'ASP.NET Core · C#';
 
   return (
     <main className="page-content learning-layout">
-      <div className="page-kicker"><span>LEARNING HUB</span><span className="kicker-line" /><span>{isSwift ? 'SWIFT / VAPOR API BASICS' : 'C# / .NET API BASICS'}</span></div>
-      <div className="learning-title"><div><p className="eyebrow">YOUR PATH · API STARTUP</p><h1>Start with the entry point</h1><p className="page-lede">{topic.summary}</p></div><span className="read-time">{topic.readTimeMinutes} min read</span></div>
+      <div className="page-kicker"><span>LEARNING HUB</span><span className="kicker-line" /><span>{isStartupGuide ? 'PROJECT STARTUP WORKFLOWS' : isSwift ? 'SWIFT / VAPOR API BASICS' : 'C# / .NET API BASICS'}</span></div>
+      <div className="learning-title"><div><p className="eyebrow">YOUR PATH · {isStartupGuide ? 'LOCAL DEVELOPMENT' : 'API STARTUP'}</p><h1>{isStartupGuide ? 'Launch with confidence' : 'Start with the entry point'}</h1><p className="page-lede">{topic.summary}</p></div><span className="read-time">{topic.readTimeMinutes} min read</span></div>
       <div className="learning-tabs" role="group" aria-label="Choose a learning activity">
         <button aria-pressed={wiki.activeMode === 'read'} className={wiki.activeMode === 'read' ? 'learning-tab active' : 'learning-tab'} onClick={() => dispatch(setMode('read'))}>01 <span>Learn</span></button>
         <button aria-pressed={wiki.activeMode === 'quiz'} className={wiki.activeMode === 'quiz' ? 'learning-tab active' : 'learning-tab'} onClick={() => dispatch(setMode('quiz'))}>02 <span>Check understanding</span></button>
@@ -30,13 +31,13 @@ export function LearningHubView() {
         <section className="lesson-main" aria-live="polite">
           {wiki.activeMode === 'read' && <Lesson topic={topic} onQuiz={() => dispatch(setMode('quiz'))} />}
           {wiki.activeMode === 'quiz' && <Quiz question={topic.quiz} technology={technology} />}
-          {wiki.activeMode === 'practice' && <Practice exercise={topic.exercise} fileName={practiceFileName} language={isSwift ? 'Swift' : 'C#'} />}
+          {wiki.activeMode === 'practice' && <Practice exercise={topic.exercise} fileName={practiceFileName} language={isStartupGuide ? 'Shell' : isSwift ? 'Swift' : 'C#'} />}
         </section>
         <aside className="learning-aside">
           <p className="eyebrow">YOUR PROJECT CONTEXT</p>
-          <h2>API startup</h2>
-          <p>This session is connected to the project map’s <strong>Entry point</strong> component.</p>
-          <div className="context-file"><span className="file-icon">{isSwift ? 'SW' : 'CS'}</span><span><b>{fileName}</b><small>{technology}</small></span></div>
+          <h2>{isStartupGuide ? 'Local development' : 'API startup'}</h2>
+          <p>{isStartupGuide ? 'Shortcuts, environment settings, labels, ports, and process shutdown.' : <>This session is connected to the project map’s <strong>Entry point</strong> component.</>}</p>
+          <div className="context-file"><span className="file-icon">{isStartupGuide ? 'SH' : isSwift ? 'SW' : 'CS'}</span><span><b>{fileName}</b><small>{technology}</small></span></div>
           <div className="aside-divider" />
           <p className="eyebrow">IN THIS SESSION</p>
           <ol className="session-list"><li className={wiki.activeMode === 'read' ? 'current' : ''}>{topic.title}</li><li className={wiki.activeMode === 'quiz' ? 'current' : ''}>Check your understanding</li><li className={wiki.activeMode === 'practice' ? 'current' : ''}>{topic.exercise.title}</li></ol>
