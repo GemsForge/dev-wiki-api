@@ -1,7 +1,9 @@
 using System.Text.Json;
+using Dapper;
 using DevWiki.Api.Data;
 using DevWiki.Api.Endpoints;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -22,7 +24,8 @@ public sealed class WikiTopicEndpointTests
         Assert.Equal(StatusCodes.Status200OK, response.StatusCode);
         Assert.Equal("program-entry-point", document.RootElement.GetProperty("slug").GetString());
         Assert.Equal("What belongs in Program.cs?", document.RootElement.GetProperty("title").GetString());
-        Assert.Equal(3, document.RootElement.GetProperty("sections").GetArrayLength());
+        Assert.Equal(4, document.RootElement.GetProperty("sections").GetArrayLength());
+        Assert.Equal(3, document.RootElement.GetProperty("quizQuestions").GetArrayLength());
     }
 
     [Fact]
@@ -37,6 +40,36 @@ public sealed class WikiTopicEndpointTests
 
         Assert.Equal(StatusCodes.Status404NotFound, response.StatusCode);
         Assert.Equal("Learning topic not found.", document.RootElement.GetProperty("message").GetString());
+    }
+
+    [Fact]
+    public async Task ExistingProgramEntryPointContentIsUpgradedWithoutReplacingItsCustomizedTitle()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        await using (var connection = new SqliteConnection(database.ConnectionString))
+        {
+            await connection.OpenAsync();
+            await connection.ExecuteAsync("""
+                UPDATE WikiTopics
+                SET Title = 'My curated startup guide', Summary = 'Old summary', SectionsJson = '[]',
+                    QuizJson = '{}', ExerciseJson = '{}', QuizQuestionsJson = NULL, ContextJson = NULL
+                WHERE Slug = 'program-entry-point'
+                """);
+        }
+
+        await database.Repository.InitializeAsync();
+
+        var upgraded = await database.Repository.GetTopicAsync("program-entry-point");
+        Assert.Equal("My curated startup guide", upgraded?.Title);
+        Assert.Equal(4, upgraded?.Sections.Count);
+        Assert.All(upgraded!.Sections, section => Assert.False(string.IsNullOrWhiteSpace(section.Code)));
+        Assert.Equal(3, upgraded.QuizQuestions?.Count);
+        Assert.All(upgraded.QuizQuestions!, question =>
+            Assert.All(question.Options, option => Assert.False(string.IsNullOrWhiteSpace(option.Explanation))));
+        Assert.Contains("Why does the health route", upgraded.Exercise.Reflection);
+
+        await database.Repository.InitializeAsync();
+        Assert.Equal("My curated startup guide", (await database.Repository.GetTopicAsync("program-entry-point"))?.Title);
     }
 
     private static async Task<(int StatusCode, string Body)> ExecuteAsync(IResult result)
@@ -60,8 +93,11 @@ public sealed class WikiTopicEndpointTests
         private TestDatabase(string directory)
         {
             this.directory = directory;
-            Repository = new WikiContentRepository($"Data Source={Path.Combine(directory, "topics.db")}");
+            ConnectionString = $"Data Source={Path.Combine(directory, "topics.db")}";
+            Repository = new WikiContentRepository(ConnectionString);
         }
+
+        public string ConnectionString { get; }
 
         public static async Task<TestDatabase> CreateAsync()
         {
