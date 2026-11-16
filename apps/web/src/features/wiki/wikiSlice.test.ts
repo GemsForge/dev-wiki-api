@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clearStack, completeReflection, openConcept, openTopic, revealHint, selectOption, setMode, setStack, submitQuiz, toggleStack, wikiReducer } from './wikiSlice';
+import { clearStack, completeReflection, openConcept, openTopic, revealHint, selectOption, setMode, setStack, submitQuiz, toggleStack, updateReflection, wikiReducer } from './wikiSlice';
 
 describe('wiki workflow', () => {
   it('keeps the selected stack in sync with onboarding toggles', () => {
@@ -63,6 +63,7 @@ describe('wiki workflow', () => {
     current = wikiReducer(current, selectOption('a'));
     current = wikiReducer(current, submitQuiz());
     current = wikiReducer(current, revealHint());
+    current = wikiReducer(current, updateReflection('The app exists before routes are mapped.'));
     current = wikiReducer(current, completeReflection());
     current = wikiReducer(current, setMode('practice'));
 
@@ -72,6 +73,7 @@ describe('wiki workflow', () => {
     expect(otherTopic.quizSubmitted).toBe(false);
     expect(otherTopic.hintVisible).toBe(false);
     expect(otherTopic.reflectionComplete).toBe(false);
+    expect(otherTopic.reflectionText).toBe('');
 
     const restored = wikiReducer(otherTopic, openTopic('program-entry-point'));
     expect(restored.activeMode).toBe('practice');
@@ -79,5 +81,6 @@ describe('wiki workflow', () => {
     expect(restored.quizSubmitted).toBe(true);
     expect(restored.hintVisible).toBe(true);
     expect(restored.reflectionComplete).toBe(true);
+    expect(restored.reflectionText).toBe('The app exists before routes are mapped.');
   });
 });
