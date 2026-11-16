@@ -12,6 +12,34 @@ interface WikiState {
   quizSubmitted: boolean;
   hintVisible: boolean;
   reflectionComplete: boolean;
+  quizIndex: number;
+  quizResults: boolean[];
+  topicProgress: Record<string, TopicProgress>;
+}
+
+interface TopicProgress {
+  activeMode: WikiState['activeMode'];
+  selectedOption: string | null;
+  quizSubmitted: boolean;
+  hintVisible: boolean;
+  reflectionComplete: boolean;
+  quizIndex: number;
+  quizResults: boolean[];
+}
+
+const emptyProgress = (): TopicProgress => ({ activeMode: 'read', selectedOption: null, quizSubmitted: false, hintVisible: false, reflectionComplete: false, quizIndex: 0, quizResults: [] });
+
+function saveProgress(state: WikiState) {
+  if (!state.activeTopic || state.screen === 'concept') return;
+  state.topicProgress[state.activeTopic] = {
+    activeMode: state.activeMode,
+    selectedOption: state.selectedOption,
+    quizSubmitted: state.quizSubmitted,
+    hintVisible: state.hintVisible,
+    reflectionComplete: state.reflectionComplete,
+    quizIndex: state.quizIndex,
+    quizResults: [...state.quizResults],
+  };
 }
 
 const initialState: WikiState = {
@@ -24,6 +52,9 @@ const initialState: WikiState = {
   quizSubmitted: false,
   hintVisible: false,
   reflectionComplete: false,
+  quizIndex: 0,
+  quizResults: [],
+  topicProgress: {},
 };
 
 const wikiSlice = createSlice({
@@ -48,37 +79,56 @@ const wikiSlice = createSlice({
       state.stack = [...new Set(action.payload)];
     },
     setMode(state, action: PayloadAction<'read' | 'quiz' | 'practice'>) {
-      if (state.activeMode === 'quiz' && action.payload !== 'quiz') {
-        state.selectedOption = null;
-        state.quizSubmitted = false;
-      }
       state.activeMode = action.payload;
+      saveProgress(state);
     },
     openTopic(state, action: PayloadAction<string>) {
+      saveProgress(state);
       state.activeTopic = action.payload;
-      state.activeMode = 'read';
-      state.selectedOption = null;
-      state.quizSubmitted = false;
-      state.hintVisible = false;
-      state.reflectionComplete = false;
+      const progress = state.topicProgress[action.payload] ?? emptyProgress();
+      state.activeMode = progress.activeMode;
+      state.selectedOption = progress.selectedOption;
+      state.quizSubmitted = progress.quizSubmitted;
+      state.hintVisible = progress.hintVisible;
+      state.reflectionComplete = progress.reflectionComplete;
+      state.quizIndex = progress.quizIndex;
+      state.quizResults = [...progress.quizResults];
       state.screen = 'topic';
+      saveProgress(state);
     },
     openConcept(state, action: PayloadAction<string>) {
+      saveProgress(state);
       state.activeTopic = action.payload;
       state.activeMode = 'read';
       state.screen = 'concept';
     },
     selectOption(state, action: PayloadAction<string>) {
-      if (!state.quizSubmitted) state.selectedOption = action.payload;
+      if (!state.quizSubmitted) { state.selectedOption = action.payload; saveProgress(state); }
     },
     submitQuiz(state) {
-      if (state.selectedOption) state.quizSubmitted = true;
+      if (state.selectedOption) {
+        state.quizSubmitted = true;
+        saveProgress(state);
+      }
+    },
+    recordQuizResult(state, action: PayloadAction<boolean>) {
+      state.quizResults[state.quizIndex] = action.payload;
+      state.quizSubmitted = true;
+      saveProgress(state);
+    },
+    advanceQuiz(state) {
+      state.quizIndex += 1;
+      state.selectedOption = null;
+      state.quizSubmitted = false;
+      saveProgress(state);
     },
     revealHint(state) {
       state.hintVisible = true;
+      saveProgress(state);
     },
     completeReflection(state) {
       state.reflectionComplete = true;
+      saveProgress(state);
     },
   },
 });
@@ -96,5 +146,7 @@ export const {
   submitQuiz,
   revealHint,
   completeReflection,
+  advanceQuiz,
+  recordQuizResult,
 } = wikiSlice.actions;
 export const wikiReducer = wikiSlice.reducer;

@@ -37,20 +37,23 @@ describe('wiki workflow', () => {
     expect(changed.selectedOption).toBe('a');
   });
 
-  it('resets a submitted quiz when leaving the quiz step', () => {
+  it('keeps quiz answers when moving between learning steps', () => {
     const current = { ...wikiReducer(undefined, { type: 'init' }), activeMode: 'quiz' as const, selectedOption: 'a', quizSubmitted: true };
     const next = wikiReducer(current, setMode('read'));
-    expect(next.selectedOption).toBeNull();
-    expect(next.quizSubmitted).toBe(false);
+    expect(next.selectedOption).toBe('a');
+    expect(next.quizSubmitted).toBe(true);
   });
 
   it('resets quiz and practice state when a learner opens a topic', () => {
     const current = { ...wikiReducer(undefined, { type: 'init' }), selectedOption: 'b', quizSubmitted: true, hintVisible: true };
-    const next = wikiReducer(current, openTopic('program-entry-point'));
+    const next = wikiReducer(current, openTopic('swift-api-entry-point'));
     expect(next.selectedOption).toBeNull();
     expect(next.quizSubmitted).toBe(false);
     expect(next.hintVisible).toBe(false);
     const reflected = wikiReducer(next, completeReflection());
     expect(reflected.reflectionComplete).toBe(true);
+    const restored = wikiReducer(reflected, openTopic('program-entry-point'));
+    expect(restored.selectedOption).toBe('b');
+    expect(restored.hintVisible).toBe(true);
   });
 });
