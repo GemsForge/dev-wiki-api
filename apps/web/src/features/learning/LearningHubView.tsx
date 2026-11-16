@@ -15,7 +15,15 @@ export function LearningHubView() {
   const stepHeadingRef = useRef<HTMLHeadingElement>(null);
   const previousMode = useRef(wiki.activeMode);
   const [copiedSection, setCopiedSection] = useState<string | null>(null);
-  const [copyAnnouncement, setCopyAnnouncement] = useState(false);
+  const [copyMessage, setCopyMessage] = useState('');
+  const copyTimeouts = useRef<number[]>([]);
+
+  const clearCopyTimeouts = () => {
+    copyTimeouts.current.forEach(window.clearTimeout);
+    copyTimeouts.current = [];
+  };
+
+  useEffect(() => () => clearCopyTimeouts(), []);
 
   useEffect(() => {
     if (previousMode.current !== wiki.activeMode) {
@@ -47,10 +55,25 @@ export function LearningHubView() {
       <button aria-pressed={wiki.activeMode === 'practice'} className={wiki.activeMode === 'practice' ? 'learning-tab active' : 'learning-tab'} onClick={() => dispatch(setMode('practice'))}>03 <span>Practice</span></button>
     </div>
     <div className="learning-workspace"><section className="lesson-main">
-      {wiki.activeMode === 'read' && <Lesson topic={topic} lessonHeading={lessonHeading} headingRef={stepHeadingRef} onQuiz={() => dispatch(setMode('quiz'))} copiedSection={copiedSection} onCopy={async (sectionHeading, code) => { await navigator.clipboard.writeText(code); setCopiedSection(sectionHeading); setCopyAnnouncement(true); window.setTimeout(() => setCopiedSection((current) => current === sectionHeading ? null : current), 2000); window.setTimeout(() => setCopyAnnouncement(false), 2200); }} />}
+      {wiki.activeMode === 'read' && <Lesson topic={topic} lessonHeading={lessonHeading} headingRef={stepHeadingRef} onQuiz={() => dispatch(setMode('quiz'))} copiedSection={copiedSection} onCopy={async (sectionHeading, code) => {
+        clearCopyTimeouts();
+        try {
+          if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
+          await navigator.clipboard.writeText(code);
+          setCopiedSection(sectionHeading);
+          setCopyMessage('Code copied');
+        } catch {
+          setCopiedSection(`failed:${sectionHeading}`);
+          setCopyMessage("Couldn't copy. Select the code and copy it manually.");
+        }
+        copyTimeouts.current.push(window.setTimeout(() => {
+          setCopiedSection((current) => current === sectionHeading || current === `failed:${sectionHeading}` ? null : current);
+          setCopyMessage('');
+        }, 2000));
+      }} />}
       {wiki.activeMode === 'quiz' && <Quiz key={topic.slug} questions={questions} technology={languageLabel} headingRef={stepHeadingRef} index={wiki.quizIndex} selectedOption={wiki.selectedOption} quizSubmitted={wiki.quizSubmitted} results={wiki.quizResults} />}
       {wiki.activeMode === 'practice' && <Practice exercise={topic.exercise} fileName={context?.practiceFileName ?? (swift ? 'routes.swift' : fileName)} language={context?.language ?? (swift ? 'Swift' : 'C#')} headingRef={stepHeadingRef} />}
-      {copyAnnouncement && <span className="visually-hidden" role="status">Code copied</span>}
+      {copyMessage && <span className="visually-hidden" role="status">{copyMessage}</span>}
     </section><aside className="learning-aside">
       <p className="eyebrow">YOUR PROJECT CONTEXT</p><h2>{context?.label ?? 'API startup'}</h2><p>{contextDescription}</p>
       <div className="context-file"><span className="file-icon">{context?.icon ?? (swift ? 'SW' : 'CS')}</span><span><b>{fileName}</b><small>{languageLabel}</small></span></div>
@@ -67,24 +90,29 @@ export function LearningHubView() {
   </main>;
 }
 
-function Lesson({ topic, lessonHeading, onQuiz, headingRef, copiedSection, onCopy }: { topic: WikiTopic; lessonHeading: string; onQuiz: () => void; headingRef: RefObject<HTMLHeadingElement | null>; copiedSection: string | null; onCopy: (sectionHeading: string, code: string) => void }) {
-  return <article className="lesson-article"><p className="eyebrow">THE CONCEPT</p><h2 className="learning-step-heading" ref={headingRef} tabIndex={-1}>{lessonHeading}</h2><p className="lesson-summary"><InlineCodeText text={topic.summary} /></p>{topic.sections.map((section) => <section className="lesson-section" key={section.heading}><h3>{section.heading}</h3><p><InlineCodeText text={section.body} /></p>{section.code && <div className="lesson-code"><pre className="code-sample" tabIndex={0} role="region" aria-label={`${section.heading} code example`}><code>{section.code}</code></pre>{section.copyable !== false && <button className="secondary-button copy-code" aria-label={`Copy code: ${section.heading}`} onClick={() => onCopy(section.heading, section.code!)}>{copiedSection === section.heading ? 'Copied' : 'Copy code'}</button>}</div>}</section>)}<button className="primary-button" onClick={onQuiz}>Check what you’ve learned <span aria-hidden="true">→</span></button></article>;
+function Lesson({ topic, lessonHeading, onQuiz, headingRef, copiedSection, onCopy }: { topic: WikiTopic; lessonHeading: string; onQuiz: () => void; headingRef: RefObject<HTMLHeadingElement | null>; copiedSection: string | null; onCopy: (sectionHeading: string, code: string) => Promise<void> }) {
+  return <article className="lesson-article"><p className="eyebrow">THE CONCEPT</p><h2 className="learning-step-heading" ref={headingRef} tabIndex={-1}>{lessonHeading}</h2>{topic.sections.map((section) => <section className="lesson-section" key={section.heading}><h3>{section.heading}</h3><p><InlineCodeText text={section.body} /></p>{section.code && <div className="lesson-code"><pre className="code-sample" tabIndex={0} role="region" aria-label={`${section.heading} code example`}><code>{section.code}</code></pre>{section.copyable !== false && <button className="secondary-button copy-code" aria-label={`Copy code: ${section.heading}`} onClick={() => onCopy(section.heading, section.code!)}>{copiedSection === section.heading ? 'Copied' : copiedSection === `failed:${section.heading}` ? 'Copy failed' : 'Copy code'}</button>}</div>}</section>)}<button className="primary-button" onClick={onQuiz}>Check what you’ve learned <span aria-hidden="true">→</span></button></article>;
 }
 
 function Quiz({ questions, technology, headingRef, index, selectedOption, quizSubmitted, results }: { questions: QuizQuestion[]; technology: string; headingRef: RefObject<HTMLHeadingElement | null>; index: number; selectedOption: string | null; quizSubmitted: boolean; results: boolean[] }) {
   const dispatch = useAppDispatch();
   const feedbackRef = useRef<HTMLDivElement>(null);
-  const currentHeadingRef = headingRef;
   const [reviewing, setReviewing] = useState(false);
+  useEffect(() => {
+    if (quizSubmitted) feedbackRef.current?.focus();
+  }, [quizSubmitted, index]);
+  useEffect(() => {
+    if (!quizSubmitted) headingRef.current?.focus();
+  }, [index, quizSubmitted, headingRef]);
   if (index >= questions.length) {
     const correct = results.filter(Boolean).length;
     return <section className="quiz-panel"><p className="eyebrow">KNOWLEDGE CHECK COMPLETE</p><h2 className="learning-step-heading" ref={headingRef} tabIndex={-1}>Quiz summary</h2><p>You answered {correct} of {questions.length} correctly.</p>{reviewing && <ol className="quiz-review">{questions.map((question, questionIndex) => <li key={questionIndex}><h3>{question.prompt}</h3><p>{results[questionIndex] ? 'Correct' : 'Review this idea'} — {question.explanation}</p></li>)}</ol>}<button className="primary-button" onClick={() => dispatch(setMode('practice'))}>Continue to practice <span aria-hidden="true">→</span></button>{!reviewing && <button className="secondary-button" onClick={() => setReviewing(true)}>Review answers</button>}</section>;
   }
   const question = questions[index];
   const correct = selectedOption === question.correctOptionId;
-  const nextQuestion = () => { dispatch(advanceQuiz()); requestAnimationFrame(() => currentHeadingRef.current?.focus()); };
-  const finishQuestion = () => { dispatch(advanceQuiz()); requestAnimationFrame(() => currentHeadingRef.current?.focus()); };
-  return <section className="quiz-panel"><div className="quiz-meta"><span className="eyebrow">KNOWLEDGE CHECK</span><span>QUESTION {index + 1} OF {questions.length}</span></div><p className="quiz-context">Based on a <InlineCodeText text={technology} /> startup example</p><h2 className="learning-step-heading" ref={headingRef} tabIndex={-1}><InlineCodeText text={question.prompt} /></h2>{question.context && <pre className="code-sample" tabIndex={0} role="region" aria-label="Question code example"><code><InlineCodeText text={question.context} /></code></pre>}<div className="answer-list" role="radiogroup" aria-label="Answer choices">{question.options.map((option) => { const chosen = selectedOption === option.id; const resultClass = quizSubmitted && option.id === question.correctOptionId ? ' correct' : quizSubmitted && chosen ? ' incorrect' : ''; return <button role="radio" aria-checked={chosen} disabled={quizSubmitted} className={`answer-option${chosen ? ' chosen' : ''}${resultClass}`} key={option.id} onClick={() => dispatch(selectOption(option.id))}><span className="answer-key">{option.id.toUpperCase()}</span><span><InlineCodeText text={option.text} /></span></button>; })}</div>{quizSubmitted && <div className={correct ? 'feedback correct-feedback' : 'feedback'} role="status" tabIndex={-1} ref={feedbackRef}><strong>{correct ? 'That’s right.' : 'Not quite yet.'}</strong><p><InlineCodeText text={question.explanation} /></p></div>}{!quizSubmitted ? <button className="primary-button" disabled={!selectedOption} onClick={() => { dispatch(recordQuizResult(correct)); requestAnimationFrame(() => feedbackRef.current?.focus()); }}>Check answer <span aria-hidden="true">→</span></button> : index < questions.length - 1 ? <button className="primary-button" onClick={nextQuestion}>Next question <span aria-hidden="true">→</span></button> : <button className="primary-button" onClick={finishQuestion}>View quiz summary <span aria-hidden="true">→</span></button>}</section>;
+  const nextQuestion = () => dispatch(advanceQuiz());
+  const finishQuestion = () => dispatch(advanceQuiz());
+  return <section className="quiz-panel"><div className="quiz-meta"><span className="eyebrow">KNOWLEDGE CHECK</span><span>QUESTION {index + 1} OF {questions.length}</span></div><p className="quiz-context">Based on a <InlineCodeText text={technology} /> startup example</p><h2 className="learning-step-heading" ref={headingRef} tabIndex={-1}><InlineCodeText text={question.prompt} /></h2>{question.context && <pre className="code-sample" tabIndex={0} role="region" aria-label="Question code example"><code><InlineCodeText text={question.context} /></code></pre>}<div className="answer-list" role="radiogroup" aria-label="Answer choices">{question.options.map((option) => { const chosen = selectedOption === option.id; const resultClass = quizSubmitted && option.id === question.correctOptionId ? ' correct' : quizSubmitted && chosen ? ' incorrect' : ''; return <button role="radio" aria-checked={chosen} disabled={quizSubmitted} className={`answer-option${chosen ? ' chosen' : ''}${resultClass}`} key={option.id} onClick={() => dispatch(selectOption(option.id))}><span className="answer-key">{option.id.toUpperCase()}</span><span><InlineCodeText text={option.text} /></span></button>; })}</div>{quizSubmitted && <div className={correct ? 'feedback correct-feedback' : 'feedback'} role="status" tabIndex={-1} ref={feedbackRef}><strong>{correct ? 'That’s right.' : 'Not quite yet.'}</strong><p><InlineCodeText text={question.explanation} /></p></div>}{!quizSubmitted ? <button className="primary-button" disabled={!selectedOption} onClick={() => dispatch(recordQuizResult(correct))}>Check answer <span aria-hidden="true">→</span></button> : index < questions.length - 1 ? <button className="primary-button" onClick={nextQuestion}>Next question <span aria-hidden="true">→</span></button> : <button className="primary-button" onClick={finishQuestion}>View quiz summary <span aria-hidden="true">→</span></button>}</section>;
 }
 
 function Practice({ exercise, fileName, language, headingRef }: { exercise: PracticeExercise; fileName: string; language: string; headingRef: RefObject<HTMLHeadingElement | null> }) {
