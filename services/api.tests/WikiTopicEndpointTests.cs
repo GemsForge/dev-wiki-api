@@ -25,7 +25,13 @@ public sealed class WikiTopicEndpointTests
         Assert.Equal("program-entry-point", document.RootElement.GetProperty("slug").GetString());
         Assert.Equal("What belongs in Program.cs?", document.RootElement.GetProperty("title").GetString());
         Assert.Equal(4, document.RootElement.GetProperty("sections").GetArrayLength());
-        Assert.Equal(3, document.RootElement.GetProperty("quizQuestions").GetArrayLength());
+        foreach (var section in document.RootElement.GetProperty("sections").EnumerateArray())
+            Assert.False(string.IsNullOrWhiteSpace(section.GetProperty("code").GetString()));
+        var questions = document.RootElement.GetProperty("quizQuestions").EnumerateArray().ToArray();
+        Assert.Equal(3, questions.Length);
+        foreach (var question in questions)
+            foreach (var option in question.GetProperty("options").EnumerateArray())
+                Assert.False(string.IsNullOrWhiteSpace(option.GetProperty("explanation").GetString()));
     }
 
     [Fact]
