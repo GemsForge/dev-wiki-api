@@ -1,5 +1,6 @@
 using DevWiki.Api.Content;
 using DevWiki.Api.Data;
+using DevWiki.Api.Endpoints;
 
 var builder = WebApplication.CreateBuilder(args);
 var port = Environment.GetEnvironmentVariable("PORT") ?? "5110";
@@ -27,11 +28,7 @@ app.MapGet("/health", () => Results.Ok(new { status = "ok", service = "dev-wiki-
 app.MapGet("/api/v1/stacks", () => Results.Ok(StackCatalog.All));
 app.MapGet("/api/v1/topics", async (string? stack, CancellationToken cancellationToken) =>
     Results.Ok(await repository.GetTopicsAsync(stack, cancellationToken)));
-app.MapGet("/api/v1/topics/{slug}", async (string slug, CancellationToken cancellationToken) =>
-{
-    var topic = await repository.GetTopicAsync(slug, cancellationToken);
-    return topic is null ? Results.NotFound(new { message = "Learning topic not found." }) : Results.Ok(topic);
-});
+app.MapGet("/api/v1/topics/{slug}", WikiTopicEndpoints.GetBySlugAsync);
 app.MapGet("/api/v1/concepts", async (CancellationToken cancellationToken) =>
 {
     try
