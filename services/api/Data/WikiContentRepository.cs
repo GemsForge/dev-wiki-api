@@ -70,7 +70,7 @@ public sealed class WikiContentRepository(string connectionString) : IWikiConten
             UPDATE WikiTopics SET StackKey = @StackKey, Summary = @Summary, ReadTimeMinutes = @ReadTimeMinutes,
                 SectionsJson = @SectionsJson, QuizJson = @QuizJson, ExerciseJson = @ExerciseJson,
                 QuizQuestionsJson = @QuizQuestionsJson, ContextJson = @ContextJson
-            WHERE Slug = @Slug AND (StackKey = @StackKey OR Title = @Title)
+            WHERE Slug = @Slug AND (StackKey = 'csharp-dotnet' OR Title = @Title)
             """, TopicParameters(ProjectStartupTopic.Content), cancellationToken: cancellationToken));
     }
 
@@ -154,7 +154,7 @@ public sealed class WikiContentRepository(string connectionString) : IWikiConten
             UPDATE WikiTopics SET StackKey = @StackKey, Summary = @Summary, ReadTimeMinutes = @ReadTimeMinutes,
                 SectionsJson = @SectionsJson, QuizJson = @QuizJson, ExerciseJson = @ExerciseJson,
                 QuizQuestionsJson = @QuizQuestionsJson, ContextJson = @ContextJson
-            WHERE Slug = @Slug AND (StackKey = 'csharp-dotnet' OR Title = @Title)
+            WHERE Slug = @Slug AND (StackKey = @StackKey OR Title = @Title)
             """, TopicParameters(topic), cancellationToken: cancellationToken));
 
     private static object TopicParameters(WikiTopic topic) => new
