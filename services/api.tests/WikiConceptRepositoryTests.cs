@@ -27,6 +27,9 @@ public sealed class WikiConceptRepositoryTests
         Assert.Equal(entryPoint.Examples[0].Scenario, entryPoint.Examples[1].Scenario);
         Assert.NotNull(await repository.GetTopicAsync("program-entry-point"));
         Assert.NotNull(await repository.GetTopicAsync("swift-api-entry-point"));
+        Assert.Contains("?", (await repository.GetTopicAsync("swift-api-entry-point"))!.Exercise.Reflection);
+        Assert.Contains("?", (await repository.GetTopicAsync("program-entry-point"))!.Exercise.Reflection);
+        Assert.Contains("?", (await repository.GetTopicAsync("project-startup-shortcuts"))!.Exercise.Reflection);
         Assert.Null(await repository.GetConceptAsync("missing-concept"));
     }
 
@@ -74,6 +77,7 @@ public sealed class WikiConceptRepositoryTests
             Assert.Equal("My customized title", upgraded?.Title);
             Assert.Equal("shell", upgraded?.StackKey);
             Assert.Equal(3, upgraded?.QuizQuestions?.Count);
+            Assert.Contains("What happens to your project's processes", upgraded?.Exercise.Reflection);
 
             await repository.InitializeAsync();
             Assert.Equal("My customized title", (await repository.GetTopicAsync("project-startup-shortcuts"))?.Title);

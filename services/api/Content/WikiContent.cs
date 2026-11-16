@@ -116,26 +116,26 @@ public static class SeedTopics
             "Add a health endpoint",
             "Register GET /health and return a small JSON response indicating that the service is ready.",
             "func routes(_ app: Application) throws {\n    // Register GET /health here\n}",
-            "You connected a small HTTP route at startup and kept the response behavior easy to verify.",
+            "How can you verify the health route is registered before the server starts accepting requests?",
             "Use app.get(\"health\") and return a Codable response such as [\"status\": \"ok\"].")
     );
 
     private static IReadOnlyList<QuizQuestion> ProgramEntryPointQuestions { get; } =
     [
         new("Where should application services be registered in a minimal ASP.NET Core app?", "var builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddScoped<IHabitRepository, SqliteHabitRepository>();\nvar app = builder.Build();", [
-            new("a", "On builder.Services before Build", "This is correct: Build creates the app with the registered dependencies."),
+            new("a", "On builder.Services before Build", "Build creates the app with the registered dependencies."),
             new("b", "On the app after Build", "The app has already been built; register services on the builder before Build."),
             new("c", "Inside each request handler", "Handlers use dependencies, but repeating registration there is too late and duplicates setup.")
         ], "a", "Register dependencies on the builder before Build so the application can create them when a request needs them."),
         new("Why is UseExceptionHandler registered before UseHttpsRedirection?", "var app = builder.Build();\napp.UseExceptionHandler();\napp.UseHttpsRedirection();", [
             new("a", "HTTPS redirection must wrap the exception handler", "Middleware runs in registration order for incoming requests, so this would put the exception handler outside the redirect."),
-            new("b", "The exception handler should wrap later middleware", "This is correct: earlier middleware can handle errors raised farther along the request pipeline."),
+            new("b", "The exception handler should wrap later middleware", "Earlier middleware can handle errors raised farther along the request pipeline."),
             new("c", "Middleware order only changes application startup", "Order controls how requests travel through the pipeline, not only how the app starts.")
         ], "b", "Register the exception handler first so it can catch failures from middleware and endpoints registered after it."),
         new("What supplies the id argument in this MapGet handler?", "app.MapGet(\"/habits/{id:int}\", (int id) => Results.Ok(new { id }));", [
             new("a", "A query-string value with the same name", "Query values are separate from this route template; the handler argument is matched to the route segment."),
             new("b", "A value read from the JSON request body", "This GET route has no request body binding; the id comes from the path template."),
-            new("c", "The matching {id:int} route segment", "This is correct: ASP.NET Core binds the id argument from the matching integer route segment.")
+            new("c", "The matching {id:int} route segment", "ASP.NET Core binds the id argument from the matching integer route segment.")
         ], "c", "The {id:int} segment in the route template binds to the handler's id argument.")
     ];
 
