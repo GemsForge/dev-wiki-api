@@ -79,6 +79,7 @@ Open the Vite URL shown in the terminal (normally `http://localhost:5174`). The 
 
 - Run `npm test` for the web application.
 - Run `dotnet test services/api.tests/DevWiki.Api.Tests.csproj` for concept persistence and schema handling.
+- Run `npm run setup:verify` to start the API against a fresh temporary SQLite database and check its health, seeded topics, and seeded concepts. The temporary database is removed afterward.
 
 ## Roadmap
 
