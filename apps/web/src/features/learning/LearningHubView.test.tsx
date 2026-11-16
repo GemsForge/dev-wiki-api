@@ -66,6 +66,10 @@ describe('learning hub walkthrough', () => {
     await act(async () => { root.render(<Provider store={store}><LearningHubView /></Provider>); });
     expect(container.textContent).not.toContain('`');
     expect(container.querySelector('.learning-title code')?.textContent).toBe('journal');
+    expect(container.textContent?.match(/Use journal with \$HOME\./g)).toHaveLength(1);
+    const sampleCode = container.querySelector('.lesson-code pre code') as HTMLElement;
+    expect(sampleCode.className).toBe('');
+    expect(sampleCode.getAttribute('style')).toBeNull();
     expect(container.querySelector('.other-lessons')?.textContent).not.toContain('Start projects from the terminal');
     expect(container.querySelectorAll('.other-lessons button')).toHaveLength(2);
     await act(async () => { store.dispatch(setMode('quiz')); });
@@ -104,8 +108,25 @@ describe('learning hub walkthrough', () => {
     const copy = container.querySelector<HTMLButtonElement>('[aria-label="Copy code: Functions"]')!;
     await act(async () => { copy.click(); });
     expect(copy.textContent).toBe('Copied');
+    expect(container.querySelector('[role="status"]')?.textContent).toBe('Code copied');
     expect(container.querySelector('[aria-label="Copy code: Signals"]')).toBeNull();
     expect(writeText).toHaveBeenCalledWith('journal() { echo ready; }');
+    await act(async () => { vi.advanceTimersByTime(2100); });
+    expect(copy.textContent).toBe('Copy code');
+    vi.useRealTimers();
+    await act(async () => root.unmount()); container.remove();
+  });
+
+  it('shows a recoverable failure announcement when the clipboard rejects', async () => {
+    const writeText = vi.fn().mockRejectedValue(new Error('Permission denied'));
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+    vi.useFakeTimers();
+    const { store, container, root } = setup();
+    await act(async () => { root.render(<Provider store={store}><LearningHubView /></Provider>); });
+    const copy = container.querySelector<HTMLButtonElement>('[aria-label="Copy code: Functions"]')!;
+    await act(async () => { copy.click(); });
+    expect(copy.textContent).toBe('Copy failed');
+    expect(container.querySelector('[role="status"]')?.textContent).toBe("Couldn't copy. Select the code and copy it manually.");
     await act(async () => { vi.advanceTimersByTime(2100); });
     expect(copy.textContent).toBe('Copy code');
     vi.useRealTimers();
