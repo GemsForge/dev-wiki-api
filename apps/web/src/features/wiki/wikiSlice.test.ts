@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clearStack, completeReflection, openConcept, openTopic, selectOption, setMode, setStack, submitQuiz, toggleStack, wikiReducer } from './wikiSlice';
+import { clearStack, completeReflection, openConcept, openTopic, revealHint, selectOption, setMode, setStack, submitQuiz, toggleStack, wikiReducer } from './wikiSlice';
 
 describe('wiki workflow', () => {
   it('keeps the selected stack in sync with onboarding toggles', () => {
@@ -55,5 +55,29 @@ describe('wiki workflow', () => {
     const restored = wikiReducer(reflected, openTopic('program-entry-point'));
     expect(restored.selectedOption).toBe('b');
     expect(restored.hintVisible).toBe(true);
+  });
+
+  it('keeps quiz and practice progress isolated by topic for the current session', () => {
+    let current = wikiReducer(undefined, { type: 'init' });
+    current = wikiReducer(current, openTopic('program-entry-point'));
+    current = wikiReducer(current, selectOption('a'));
+    current = wikiReducer(current, submitQuiz());
+    current = wikiReducer(current, revealHint());
+    current = wikiReducer(current, completeReflection());
+    current = wikiReducer(current, setMode('practice'));
+
+    const otherTopic = wikiReducer(current, openTopic('project-startup-shortcuts'));
+    expect(otherTopic.activeMode).toBe('read');
+    expect(otherTopic.selectedOption).toBeNull();
+    expect(otherTopic.quizSubmitted).toBe(false);
+    expect(otherTopic.hintVisible).toBe(false);
+    expect(otherTopic.reflectionComplete).toBe(false);
+
+    const restored = wikiReducer(otherTopic, openTopic('program-entry-point'));
+    expect(restored.activeMode).toBe('practice');
+    expect(restored.selectedOption).toBe('a');
+    expect(restored.quizSubmitted).toBe(true);
+    expect(restored.hintVisible).toBe(true);
+    expect(restored.reflectionComplete).toBe(true);
   });
 });
