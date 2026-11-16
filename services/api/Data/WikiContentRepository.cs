@@ -62,6 +62,7 @@ public sealed class WikiContentRepository(string connectionString) : IWikiConten
             await InsertTopicIfMissingAsync(connection, SeedTopics.SwiftApiEntryPoint, cancellationToken);
             await InsertTopicIfMissingAsync(connection, SeedTopics.ProgramEntryPoint, cancellationToken);
             await UpdateTopicContentIfNotCustomizedAsync(connection, SeedTopics.ProgramEntryPoint, cancellationToken);
+            await UpdateTopicContentIfNotCustomizedAsync(connection, SeedTopics.SwiftApiEntryPoint, cancellationToken);
         }
 
         await InsertTopicIfMissingAsync(connection, ProjectStartupTopic.Content, cancellationToken);
@@ -69,7 +70,7 @@ public sealed class WikiContentRepository(string connectionString) : IWikiConten
             UPDATE WikiTopics SET StackKey = @StackKey, Summary = @Summary, ReadTimeMinutes = @ReadTimeMinutes,
                 SectionsJson = @SectionsJson, QuizJson = @QuizJson, ExerciseJson = @ExerciseJson,
                 QuizQuestionsJson = @QuizQuestionsJson, ContextJson = @ContextJson
-            WHERE Slug = @Slug AND (StackKey = 'csharp-dotnet' OR Title = @Title)
+            WHERE Slug = @Slug AND (StackKey = @StackKey OR Title = @Title)
             """, TopicParameters(ProjectStartupTopic.Content), cancellationToken: cancellationToken));
     }
 

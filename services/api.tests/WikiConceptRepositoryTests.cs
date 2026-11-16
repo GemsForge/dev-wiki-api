@@ -89,6 +89,37 @@ public sealed class WikiConceptRepositoryTests
     }
 
     [Fact]
+    public async Task ExistingSwiftTopicUpgradeRefreshesReflectionAndPreservesCustomizedTitle()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var existing = (await database.Repository.GetTopicAsync("swift-api-entry-point"))!;
+        const string customizedTitle = "My customized Swift guide";
+        var oldReflection = existing.Exercise with
+        {
+            Reflection = "You connected a small HTTP route at startup and kept the response behavior easy to verify."
+        };
+
+        await using (var connection = new SqliteConnection(database.ConnectionString))
+        {
+            await connection.OpenAsync();
+            await connection.ExecuteAsync(
+                "UPDATE WikiTopics SET Title = @Title, ExerciseJson = @ExerciseJson WHERE Slug = @Slug",
+                new
+                {
+                    Slug = existing.Slug,
+                    Title = customizedTitle,
+                    ExerciseJson = JsonSerializer.Serialize(oldReflection, new JsonSerializerOptions(JsonSerializerDefaults.Web))
+                });
+        }
+
+        await database.Repository.InitializeAsync();
+
+        var upgraded = await database.Repository.GetTopicAsync("swift-api-entry-point");
+        Assert.Equal(customizedTitle, upgraded?.Title);
+        Assert.Equal("How can you verify the health route is registered before the server starts accepting requests?", upgraded?.Exercise.Reflection);
+    }
+
+    [Fact]
     public async Task InitializationAddsTheStartupLessonToNewAndExistingDatabases()
     {
         await using var database = await TestDatabase.CreateAsync();
