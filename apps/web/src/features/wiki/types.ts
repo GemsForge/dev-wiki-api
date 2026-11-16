@@ -2,6 +2,7 @@ export interface LessonSection {
   heading: string;
   body: string;
   code?: string;
+  copyable?: boolean;
 }
 
 export interface QuizOption {
@@ -17,12 +18,26 @@ export interface QuizQuestion {
   explanation: string;
 }
 
+export interface LessonContext {
+  fileName?: string;
+  label?: string;
+  heading?: string;
+  topLabel?: string;
+  language?: string;
+  icon?: string;
+  description?: string;
+  practiceFileName?: string;
+  lessonHeading?: string;
+}
+
 export interface PracticeExercise {
   title: string;
   prompt: string;
   starterCode: string;
   reflection: string;
   hint: string;
+  answerKey?: string;
+  answerKeyItems?: string[];
 }
 
 export interface WikiTopic {
@@ -34,6 +49,8 @@ export interface WikiTopic {
   sections: LessonSection[];
   quiz: QuizQuestion;
   exercise: PracticeExercise;
+  quizQuestions?: QuizQuestion[];
+  context?: LessonContext;
 }
 
 export interface WikiConceptSummary {

@@ -7,10 +7,11 @@ const stackOptions = ['Swift', 'C#', '.NET', 'React', 'TypeScript', 'Redux', 'Da
 export function OnboardingView() {
   const dispatch = useAppDispatch();
   const { projectType, stack } = useAppSelector((state) => state.wiki);
-  const { status, error } = useAppSelector((state) => state.content);
+  const { status, error, conceptsStatus } = useAppSelector((state) => state.content);
 
   function begin() {
     dispatch(setScreen('map'));
+    if (conceptsStatus === 'idle' || conceptsStatus === 'failed') dispatch(fetchConcepts());
     dispatch(fetchTopic(stack.includes('Swift') ? 'swift-api-entry-point' : 'program-entry-point'));
   }
 
