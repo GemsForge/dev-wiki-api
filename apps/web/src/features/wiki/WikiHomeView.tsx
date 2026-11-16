@@ -42,7 +42,7 @@ export function WikiHomeView() {
       {entryPoint && entryPointAction && <section className="continue-panel">
         <div className="continue-mark" aria-hidden="true">↗</div>
         <div><p className="eyebrow">A GOOD PLACE TO START</p><h2>{entryPoint.title}</h2><p>{entryPointAction.statusMessage ?? (entryPointAction.kind === 'guide' ? 'Open the implementation guide for your selected stack.' : 'Read the stack-neutral project overview.')}</p>{entryPointAction.planned && <p className="component-availability">Guide planned</p>}</div>
-        <button className="text-button" onClick={openEntryPoint}>{entryPointAction.buttonLabel} <span aria-hidden="true">→</span></button>
+        <button className="text-button" aria-label={entryPointAction.buttonLabel.replace(' ↗', '')} onClick={openEntryPoint}>{entryPointAction.buttonLabel.replace(' ↗', '')} <span aria-hidden="true">→</span></button>
       </section>}
       <section className="continue-panel">
         <div className="continue-mark" aria-hidden="true">&gt;_</div>
