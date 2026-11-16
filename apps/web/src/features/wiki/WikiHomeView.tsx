@@ -29,7 +29,7 @@ export function WikiHomeView() {
   }
 
   return (
-    <main className="page-content">
+    <main className="page-content" tabIndex={0} aria-label="Project map">
       <div className="page-kicker"><span>{stack.length ? 'YOUR STACK' : 'STACK-NEUTRAL BROWSE'}</span><span className="kicker-line" /><span>{projectType === 'api' ? 'WEB API' : projectType.toUpperCase()}</span></div>
       <div className="page-heading-row"><div><h1>Explore project concepts</h1><p className="page-lede">Browse the building blocks first, then choose an implementation that fits your stack.</p></div><div className="stack-label"><span className="stack-dot" />{stackLabel}</div></div>
       <section className="map-section" aria-labelledby="map-title">
