@@ -42,7 +42,7 @@ export function LearningHubView() {
   }, [wiki.activeMode]);
 
   if (status !== 'succeeded' || topic?.slug !== wiki.activeTopic) {
-    return <main className="page-content"><p className="eyebrow">LEARNING HUB</p><h1>Getting your learning session ready</h1><p className="page-lede">Loading the guide and practice exercise.</p>{error && <div className="api-notice" role="alert">{error}<button className="text-button" onClick={() => dispatch(fetchTopic(wiki.activeTopic))}>Try again</button></div>}</main>;
+    return <main className="page-content learning-layout" tabIndex={0} aria-label="Learning hub"><p className="eyebrow">LEARNING HUB</p><h1>Getting your learning session ready</h1><p className="page-lede">Loading the guide and practice exercise.</p>{error && <div className="api-notice" role="alert">{error}<button className="text-button" onClick={() => dispatch(fetchTopic(wiki.activeTopic))}>Try again</button></div>}</main>;
   }
 
   const swift = topic.stackKey === 'swift';
@@ -55,7 +55,7 @@ export function LearningHubView() {
   const contextDescription = context?.description ?? <>This session is connected to the project map’s <strong>Entry point</strong> component.</>;
   const questions = topic.quizQuestions?.length ? topic.quizQuestions : [topic.quiz];
 
-  return <main className="page-content learning-layout">
+  return <main className="page-content learning-layout" tabIndex={0} aria-label="Learning hub">
     <div className="page-kicker"><span>LEARNING HUB</span><span className="kicker-line" /><span>{topLabel}</span></div>
     <div className="learning-title"><div><p className="eyebrow">YOUR PATH · {topLabel}</p><h1>{heading}</h1><p className="page-lede"><InlineCodeText text={topic.summary} /></p></div><span className="read-time">{topic.readTimeMinutes} min read</span></div>
     <div className="learning-tabs" role="group" aria-label="Choose a learning activity">
