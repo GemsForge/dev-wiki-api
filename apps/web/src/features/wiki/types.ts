@@ -8,6 +8,7 @@ export interface LessonSection {
 export interface QuizOption {
   id: string;
   text: string;
+  explanation?: string;
 }
 
 export interface QuizQuestion {
