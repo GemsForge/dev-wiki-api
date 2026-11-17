@@ -61,6 +61,13 @@ export interface WikiConceptSummary {
   order: number;
   stackKeys: string[];
   hasExamples: boolean;
+  guideAvailability?: ConceptGuideAvailability[];
+}
+
+export interface ConceptGuideAvailability {
+  stackKey: string;
+  status: 'available' | 'planned';
+  topicSlug?: string;
 }
 
 export interface ConceptExample {
@@ -89,6 +96,7 @@ export interface WikiConcept {
   sections: ConceptSection[];
   examples: ConceptExample[];
   relatedConcepts: string[];
+  guideAvailability?: ConceptGuideAvailability[];
 }
 
 export interface StackOption {

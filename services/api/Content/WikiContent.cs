@@ -48,7 +48,10 @@ public sealed record WikiConceptSummary(
     string Category,
     int Order,
     IReadOnlyList<string> StackKeys,
-    bool HasExamples);
+    bool HasExamples,
+    IReadOnlyList<ConceptGuideAvailability>? GuideAvailability = null);
+
+public sealed record ConceptGuideAvailability(string StackKey, string Status, string? TopicSlug = null);
 
 public sealed record ConceptExample(
     string Id,
@@ -73,7 +76,8 @@ public sealed record WikiConcept(
     int ReadTimeMinutes,
     IReadOnlyList<ConceptSection> Sections,
     IReadOnlyList<ConceptExample> Examples,
-    IReadOnlyList<string> RelatedConcepts);
+    IReadOnlyList<string> RelatedConcepts,
+    IReadOnlyList<ConceptGuideAvailability>? GuideAvailability = null);
 
 public sealed class UnsupportedContentVersionException(string conceptId, int version)
     : Exception($"Concept '{conceptId}' uses unsupported content schema version {version}.");
@@ -150,6 +154,21 @@ public static class SeedConcepts
 {
     private const int CurrentSchemaVersion = 1;
 
+    private static IReadOnlyList<ConceptGuideAvailability> PlannedGuideAvailability { get; } =
+        StackCatalog.All.Select(stack => new ConceptGuideAvailability(stack.Key, "planned")).ToArray();
+
+    private static IReadOnlyList<ConceptGuideAvailability> EntryPointGuideAvailability { get; } =
+    [
+        new("csharp-dotnet", "available", "program-entry-point"),
+        new("swift", "available", "swift-api-entry-point"),
+        new("react-typescript", "planned"),
+        new("redux", "planned"),
+        new("dapper", "planned"),
+        new("sqlite", "planned"),
+        new("postgresql", "planned"),
+        new("react-native", "planned")
+    ];
+
     public static IReadOnlyList<WikiConcept> All { get; } =
     [
         new(CurrentSchemaVersion, "entry-point", "Entry point", "Where an application is configured and started.", "project-structure", 1, 5,
@@ -157,16 +176,16 @@ public static class SeedConcepts
             [
                 new("aspnet-minimal-api", ["csharp-dotnet"], "csharp", "A habit tracker API returns today's completed entries.", "Register an endpoint after building the app and before Run.", "var builder = WebApplication.CreateBuilder(args);\nvar app = builder.Build();\n\napp.MapGet(\"/habits/today\", () => Results.Ok(new { completed = 2 }));\n\napp.Run();"),
                 new("vapor-api", ["swift"], "swift", "A habit tracker API returns today's completed entries.", "Configure routes before executing the server.", "import Vapor\n\nvar env = try Environment.detect()\nlet app = try await Application.make(env)\ndefer { app.shutdown() }\n\napp.get(\"habits\", \"today\") { _ async throws -> [String: Int] in\n    [\"completed\": 2]\n}\n\ntry await app.execute()")
-            ], ["endpoints", "testing"]),
+            ], ["endpoints", "testing"], EntryPointGuideAvailability),
         new(CurrentSchemaVersion, "endpoints", "Endpoints", "Connect an HTTP method and path to behavior in your application.", "api", 2, 4,
-            [new("Give each route a clear job", "A habit tracker might expose GET /habits/today to retrieve today's entries. The endpoint translates the request into application work and shapes the response.", "An endpoint should make the request and response boundary easy to see.")], [], ["entry-point", "data-models"]),
+            [new("Give each route a clear job", "A habit tracker might expose GET /habits/today to retrieve today's entries. The endpoint translates the request into application work and shapes the response.", "An endpoint should make the request and response boundary easy to see.")], [], ["entry-point", "data-models"], PlannedGuideAvailability),
         new(CurrentSchemaVersion, "data-models", "Data models", "Represent the information your application stores and works with.", "data", 3, 4,
-            [new("Model the real thing", "A habit entry might have an ID, habit name, completion date, and a completed flag. A clear model makes stored data easier to validate and use.", "Keep persistence-specific details separate when they do not belong to the domain.")], [], ["dtos", "data-access"]),
+            [new("Model the real thing", "A habit entry might have an ID, habit name, completion date, and a completed flag. A clear model makes stored data easier to validate and use.", "Keep persistence-specific details separate when they do not belong to the domain.")], [], ["dtos", "data-access"], PlannedGuideAvailability),
         new(CurrentSchemaVersion, "dtos", "DTOs", "Shape the information that crosses an API boundary.", "api", 4, 4,
-            [new("Return only what the screen needs", "A habit list response can include a display name and today's completion state without exposing internal database columns.", "Use request and response types to make the API contract explicit.")], [], ["data-models", "endpoints"]),
+            [new("Return only what the screen needs", "A habit list response can include a display name and today's completion state without exposing internal database columns.", "Use request and response types to make the API contract explicit.")], [], ["data-models", "endpoints"], PlannedGuideAvailability),
         new(CurrentSchemaVersion, "data-access", "Data access", "Read and write application data through a clearly owned persistence boundary.", "data", 5, 5,
-            [new("Keep storage work at the boundary", "When the habit tracker opens today's view, a repository can query today's entries and return them to the application. The screen does not need to know how SQL is written.", "Keep queries parameterized and make the storage dependency explicit.")], [], ["data-models", "testing"]),
+            [new("Keep storage work at the boundary", "When the habit tracker opens today's view, a repository can query today's entries and return them to the application. The screen does not need to know how SQL is written.", "Keep queries parameterized and make the storage dependency explicit.")], [], ["data-models", "testing"], PlannedGuideAvailability),
         new(CurrentSchemaVersion, "testing", "Testing", "Check that application behavior works for expected inputs and important failure cases.", "quality", 6, 4,
-            [new("Test the behavior a learner depends on", "A habit tracker test can verify that today's endpoint returns only today's entries, including when no habits have been completed.", "Tests are easier to trust when they describe observable behavior.")], [], ["endpoints", "data-access"])
+            [new("Test the behavior a learner depends on", "A habit tracker test can verify that today's endpoint returns only today's entries, including when no habits have been completed.", "Tests are easier to trust when they describe observable behavior.")], [], ["endpoints", "data-access"], PlannedGuideAvailability)
     ];
 }
