@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type RefObject } from 'react';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { fetchTopic } from '../wiki/contentSlice';
 import type { PracticeExercise, QuizQuestion, WikiTopic } from '../wiki/types';
-import { advanceQuiz, completeReflection, openTopic, recordQuizResult, revealHint, selectOption, setMode } from '../wiki/wikiSlice';
+import { advanceQuiz, completeReflection, openTopic, recordQuizResult, revealHint, selectOption, setMode, updateReflection } from '../wiki/wikiSlice';
 
 function InlineCodeText({ text }: { text: string }) {
   return <>{text.split(/(`[^`]+`)/g).map((part, index) => part.startsWith('`') && part.endsWith('`') ? <code key={index}>{part.slice(1, -1)}</code> : part)}</>;
@@ -130,11 +130,78 @@ function Quiz({ questions, technology, headingRef, index, selectedOption, quizSu
   const correct = selectedOption === question.correctOptionId;
   const nextQuestion = () => dispatch(advanceQuiz());
   const finishQuestion = () => dispatch(advanceQuiz());
-  return <section className="quiz-panel"><div className="quiz-meta"><span className="eyebrow">KNOWLEDGE CHECK</span><span>QUESTION {index + 1} OF {questions.length}</span></div><p className="quiz-context">Based on a <InlineCodeText text={technology} /> startup example</p><h2 className="learning-step-heading" ref={headingRef} tabIndex={-1}><InlineCodeText text={question.prompt} /></h2>{question.context && <pre className="code-sample" tabIndex={0} role="region" aria-label="Question code example"><code><InlineCodeText text={question.context} /></code></pre>}<div className="answer-list" role="radiogroup" aria-label="Answer choices">{question.options.map((option) => { const chosen = selectedOption === option.id; const resultClass = quizSubmitted && option.id === question.correctOptionId ? ' correct' : quizSubmitted && chosen ? ' incorrect' : ''; return <button role="radio" aria-checked={chosen} disabled={quizSubmitted} className={`answer-option${chosen ? ' chosen' : ''}${resultClass}`} key={option.id} onClick={() => dispatch(selectOption(option.id))}><span className="answer-key">{option.id.toUpperCase()}</span><span><InlineCodeText text={option.text} /></span></button>; })}</div>{quizSubmitted && <div className={correct ? 'feedback correct-feedback' : 'feedback'} role="status" tabIndex={-1} ref={feedbackRef}><strong>{correct ? 'That’s right.' : 'Not quite yet.'}</strong><p><InlineCodeText text={question.explanation} /></p></div>}{!quizSubmitted ? <button className="primary-button" disabled={!selectedOption} onClick={() => dispatch(recordQuizResult(correct))}>Check answer <span aria-hidden="true">→</span></button> : index < questions.length - 1 ? <button className="primary-button" onClick={nextQuestion}>Next question <span aria-hidden="true">→</span></button> : <button className="primary-button" onClick={finishQuestion}>View quiz summary <span aria-hidden="true">→</span></button>}</section>;
+  const chosenOption = question.options.find((option) => option.id === selectedOption);
+  const correctOption = question.options.find((option) => option.id === question.correctOptionId);
+  return <section className="quiz-panel">
+    <div className="quiz-meta"><span className="eyebrow">KNOWLEDGE CHECK</span><span>QUESTION {index + 1} OF {questions.length}</span></div>
+    <p className="quiz-context">Based on this <InlineCodeText text={technology} /> startup example</p>
+    <h2 className="learning-step-heading" ref={headingRef} tabIndex={-1}><InlineCodeText text={question.prompt} /></h2>
+    {question.context && <pre className="code-sample" tabIndex={0} role="region" aria-label="Question code example"><code><InlineCodeText text={question.context} /></code></pre>}
+    <div className="answer-list" role="group" aria-label="Answer choices">
+      {question.options.map((option) => {
+        const chosen = selectedOption === option.id;
+        const resultClass = quizSubmitted && option.id === question.correctOptionId ? ' correct' : quizSubmitted && chosen ? ' incorrect' : '';
+        return <button type="button" aria-pressed={chosen} disabled={quizSubmitted} className={`answer-option${chosen ? ' chosen' : ''}${resultClass}`} key={option.id} onClick={() => dispatch(selectOption(option.id))} onKeyDown={(event) => {
+          if (!quizSubmitted && (event.key === ' ' || event.key === 'Enter')) {
+            event.preventDefault();
+            dispatch(selectOption(option.id));
+          }
+        }}>
+          <span className="answer-key">{option.id.toUpperCase()}</span><span><InlineCodeText text={option.text} /></span>
+        </button>;
+      })}
+    </div>
+    {quizSubmitted && <div className={correct ? 'feedback correct-feedback' : 'feedback'} role="status" tabIndex={-1} ref={feedbackRef}>
+      <strong>{correct ? 'That’s right.' : 'Not quite yet.'}</strong>
+      <p><InlineCodeText text={chosenOption?.explanation ?? question.explanation} /></p>
+      {!correct && correctOption && <><p><strong>Correct answer: <InlineCodeText text={correctOption.text} />.</strong></p><p><InlineCodeText text={correctOption.explanation ?? question.explanation} /></p></>}
+    </div>}
+    {!quizSubmitted ? <button className="primary-button" disabled={!selectedOption} onClick={() => dispatch(recordQuizResult(correct))}>Check answer <span aria-hidden="true">→</span></button> : index < questions.length - 1 ? <button className="primary-button" onClick={nextQuestion}>Next question <span aria-hidden="true">→</span></button> : <button className="primary-button" onClick={finishQuestion}>View quiz summary <span aria-hidden="true">→</span></button>}
+  </section>;
 }
 
 function Practice({ exercise, fileName, language, headingRef }: { exercise: PracticeExercise; fileName: string; language: string; headingRef: RefObject<HTMLHeadingElement | null> }) {
   const dispatch = useAppDispatch();
-  const { hintVisible, reflectionComplete } = useAppSelector((state) => state.wiki);
-  return <section className="practice-panel"><p className="eyebrow">GUIDED BUILD SESSION</p><h2 className="learning-step-heading" ref={headingRef} tabIndex={-1}>{exercise.title}</h2><div className="task-prompt"><span className="task-label">YOUR TASK</span><p><InlineCodeText text={exercise.prompt} /></p></div><div className="editor-heading"><span>{fileName}</span><span>{language} · starter example</span></div><pre className="code-sample editor-sample" tabIndex={0} role="region" aria-label={`${fileName} starter code`}><code><InlineCodeText text={exercise.starterCode} /></code></pre>{hintVisible && <div className="hint-box" role="status"><strong>Hint</strong><p><InlineCodeText text={exercise.hint} /></p></div>}<div className="practice-actions"><button className="secondary-button" onClick={() => dispatch(revealHint())}>{hintVisible ? 'Hint shown' : 'Show me a hint'}</button><button className="primary-button" onClick={() => dispatch(completeReflection())}>{reflectionComplete ? 'Reflection saved ✓' : 'I can explain this change'} <span aria-hidden="true">→</span></button></div>{reflectionComplete && <div className="feedback correct-feedback" role="status"><strong>{exercise.reflection}</strong>{exercise.answerKeyItems?.length ? <ul>{exercise.answerKeyItems.map((item) => <li key={item}><InlineCodeText text={item} /></li>)}</ul> : exercise.answerKey && <p><InlineCodeText text={exercise.answerKey} /></p>}</div>}</section>;
+  const { hintVisible, reflectionText, reflectionComplete } = useAppSelector((state) => state.wiki);
+  const [reflectionError, setReflectionError] = useState(false);
+  const reflectionRef = useRef<HTMLTextAreaElement>(null);
+  const feedbackRef = useRef<HTMLParagraphElement>(null);
+  const previouslyComplete = useRef(reflectionComplete);
+  useEffect(() => {
+    if (reflectionComplete && !previouslyComplete.current) feedbackRef.current?.focus();
+    previouslyComplete.current = reflectionComplete;
+  }, [reflectionComplete]);
+  useEffect(() => {
+    if (reflectionError) reflectionRef.current?.focus();
+  }, [reflectionError]);
+  const saveReflection = () => {
+    if (!reflectionText.trim()) {
+      setReflectionError(true);
+      return;
+    }
+    setReflectionError(false);
+    dispatch(completeReflection());
+  };
+  return <section className="practice-panel">
+    <p className="eyebrow">GUIDED BUILD SESSION</p>
+    <h2 className="learning-step-heading" ref={headingRef} tabIndex={-1}>{exercise.title}</h2>
+    <div className="task-prompt"><span className="task-label">YOUR TASK</span><p><InlineCodeText text={exercise.prompt} /></p></div>
+    <div className="editor-heading"><span>{fileName}</span><span>{language} · starter example</span></div>
+    <pre className="code-sample editor-sample" tabIndex={0} role="region" aria-label={`${fileName} starter code`}><code><InlineCodeText text={exercise.starterCode} /></code></pre>
+    {hintVisible && <div className="hint-box" role="status"><strong>Hint</strong><p><InlineCodeText text={exercise.hint} /></p></div>}
+    <div className="reflection-field">
+      <label htmlFor="topic-reflection">{exercise.reflection}</label>
+      <textarea id="topic-reflection" ref={reflectionRef} rows={4} value={reflectionText} onChange={(event) => { dispatch(updateReflection(event.target.value)); if (event.target.value.trim()) setReflectionError(false); }} aria-describedby={reflectionError ? 'reflection-session-note reflection-error' : 'reflection-session-note'} aria-invalid={reflectionError} />
+      <p id="reflection-session-note" className="field-hint">Your response stays with this topic for the current session.</p>
+      {reflectionError && <p id="reflection-error" className="inline-error" role="alert">Write a short answer before saving.</p>}
+    </div>
+    <div className="practice-actions">
+      <button className="secondary-button" type="button" onClick={() => dispatch(revealHint())}>{hintVisible ? 'Hint shown' : 'Show me a hint'}</button>
+      <button className="primary-button" type="button" onClick={saveReflection}>{reflectionComplete ? 'Reflection saved ✓' : 'Save reflection'} <span aria-hidden="true">→</span></button>
+    </div>
+    {reflectionComplete && <div className="feedback correct-feedback">
+      <p ref={feedbackRef} role="status" tabIndex={-1}>Reflection saved. Compare your work with this self-check list.</p>
+      {exercise.answerKeyItems?.length ? <ul>{exercise.answerKeyItems.map((item) => <li key={item}><InlineCodeText text={item} /></li>)}</ul> : exercise.answerKey && <p><InlineCodeText text={`Self-check: ${exercise.answerKey}`} /></p>}
+    </div>}
+  </section>;
 }

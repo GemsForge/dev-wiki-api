@@ -241,6 +241,10 @@ main[tabindex="0"], .sidebar[tabindex="0"] { scroll-padding-block: 18px; }
 .editor-sample { min-height:132px; margin-top:7px; background:var(--code-bg); color:var(--code-ink); border:0; }
 .hint-box { margin:10px 0; padding:11px; border-left:2px solid var(--gold); background:var(--surface-warm); font-size:11px; }
 .hint-box p { margin:4px 0 0; color:var(--warm-ink); line-height:1.55; }
+.reflection-field { display:grid; gap:7px; margin:18px 0; }
+.reflection-field label { font:600 16px var(--serif); }
+.reflection-field textarea { width:100%; max-width:100%; min-height:96px; resize:vertical; border:1px solid var(--line-strong); border-radius:4px; padding:10px; background:var(--surface-card); color:var(--ink); font:13px/1.5 var(--sans); }
+.reflection-field textarea:focus { outline:3px solid var(--gold); outline-offset:2px; }
 .practice-actions { display:flex; gap:10px; flex-wrap:wrap; }
 .secondary-button { background:transparent; border:1px solid var(--line-strong); border-radius:4px; padding:10px 13px; font-size:12px; font-weight:700; }
 .concept-reader { max-width:1000px; }
