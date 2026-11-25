@@ -63,10 +63,11 @@ describe('Cloudflare Pages API proxy', () => {
   });
 
   it('does not turn an Access redirect into a browser redirect', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => new Response(null, {
+    const fetchMock = vi.fn(async () => new Response(null, {
       status: 302,
       headers: { location: 'https://login.cloudflareaccess.com/' },
-    })));
+    }));
+    vi.stubGlobal('fetch', fetchMock);
 
     const response = await onRequest({
       request: new Request('https://devwiki.example.test/api/health'),
