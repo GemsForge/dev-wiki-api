@@ -1,6 +1,6 @@
 # Roadmap
 
-**Updated:** 2026-11-25. The map of every milestone. Milestones 1–3 are on GitHub. Milestones 4–7 are GemsForge-wide drafts waiting for their home repositories. Product decisions: `../Product-Direction.md`. Design rules: `../../design/DESIGN-BRIEF.md`.
+**Updated:** 2026-11-25. The map of every milestone. Milestones 1–3 are on GitHub in this repo; milestones 4 and 6 are in [GemsForge/ui](https://github.com/GemsForge/ui). Milestones 5 and 7 are drafts waiting for a home repository. Product decisions: `../Product-Direction.md`. Design rules: `../../design/DESIGN-BRIEF.md`.
 
 ## Milestones
 
@@ -9,9 +9,9 @@
 | 1 | MVP: stack-aware developer wiki | devwiki | `MVP-Milestone.md` | On GitHub. Open: #34 (fit site), #36 (design brief), #37 (planning docs) | Nothing |
 | 2 | Learning experience and accounts | devwiki | `Learning-Experience-Milestone.md` | GitHub milestone 2: #40–#59 | Nothing; screens restyle when 6 lands |
 | 3 | Remote testing and automated deploys | devwiki | `Remote-Testing-Environment-Milestone.md` | GitHub milestone 3: #34, #60–#66 | #34 |
-| 4 | GemsForge UI library | GemsForge-wide, own repo | `GemsForge-UI-Library-Milestone.md` | Draft, v0 slice defined; all decisions made | Nothing |
+| 4 | GemsForge UI library | GemsForge/ui | `GemsForge-UI-Library-Milestone.md` | GemsForge/ui milestone 1: #1–#15; v0 = #1, #2, #3, #4, #6, #7, #12 | Nothing |
 | 5 | Agent design contract | GemsForge-wide | `Agent-Design-Contract-Milestone.md` | Draft, 6 stories | Story 5 needs UI library v0 |
-| 6 | Wireframes in real code | GemsForge-wide | `Wireframes-In-Code-Milestone.md` | Draft, 4 stories | UI library v0 |
+| 6 | Wireframes in real code | GemsForge/ui | `Wireframes-In-Code-Milestone.md` | GemsForge/ui milestone 2: #16–#19 | UI library v0 |
 | 7 | GemsForge deploy runbook | GemsForge-wide | `Deploy-Runbook-Milestone.md` | Draft, 5 stories | Nothing; written during 3 |
 
 ## How they connect

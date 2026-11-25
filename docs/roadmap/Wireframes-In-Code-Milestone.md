@@ -2,7 +2,7 @@
 
 **Goal:** Wireframes are built from the UI library's TypeScript components in a grey Wireframe theme, shown in Storybook. They become the production screens instead of throwaway mockups, and they give coding agents an exact contract to follow.
 
-**Status:** Draft. Not yet created on GitHub. **Blocked by UI library v0** (tokens, Wireframe theme, first components, Storybook).
+**Status:** On GitHub in [GemsForge/ui](https://github.com/GemsForge/ui) as milestone 2, stories GemsForge/ui#16–#19 (created 2026-11-25). **Blocked by UI library v0** (tokens, Wireframe theme, first components, Storybook).
 
 ## How it works
 
