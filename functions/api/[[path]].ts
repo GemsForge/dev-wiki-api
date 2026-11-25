@@ -32,7 +32,8 @@ export async function onRequest({ request, env }: PagesContext): Promise<Respons
   }
 
   const apiRoot = env.API_TUNNEL_URL.replace(/\/+$/, '');
-  const upstream = new URL(`${apiRoot}${suffix}`);
+  const apiPath = suffix === '/health' ? '/health' : `/api${suffix}`;
+  const upstream = new URL(`${apiRoot}${apiPath}`);
   upstream.search = incoming.search;
 
   const headers = new Headers(request.headers);
