@@ -10,7 +10,7 @@ const environment = {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('Cloudflare Pages API proxy', () => {
-  it('forwards allowed API reads with the Access token and query string', async () => {
+  it('forwards allowed API reads to the API route with the Access token and query string', async () => {
     const fetchMock = vi.fn(async () => new Response('{"ok":true}', {
       status: 200,
       headers: { 'content-type': 'application/json' },
@@ -30,7 +30,7 @@ describe('Cloudflare Pages API proxy', () => {
     expect(response.status).toBe(200);
     expect(fetchMock).toHaveBeenCalledOnce();
     const [url, init] = fetchMock.mock.calls[0] as unknown as [URL, RequestInit];
-    expect(url.toString()).toBe('https://api.example.test/v1/topics?stack=csharp-dotnet');
+    expect(url.toString()).toBe('https://api.example.test/api/v1/topics?stack=csharp-dotnet');
     const headers = new Headers(init.headers);
     expect(headers.get('CF-Access-Client-Id')).toBe('test-client-id');
     expect(headers.get('CF-Access-Client-Secret')).toBe('test-client-secret');
@@ -74,6 +74,8 @@ describe('Cloudflare Pages API proxy', () => {
     });
 
     expect(response.status).toBe(502);
+    const [url] = fetchMock.mock.calls[0] as unknown as [URL, RequestInit];
+    expect(url.toString()).toBe('https://api.example.test/health');
     expect(response.headers.has('location')).toBe(false);
   });
 });
