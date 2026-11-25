@@ -74,40 +74,59 @@ In Cloudflare Zero Trust, create a Self-hosted Access application for the exact 
 
 If you enable branch previews for this fit-only project, also enable Pages preview Access. Preview Access does not protect the primary `dev-wiki-fit.pages.dev` URL. This setup does not add a custom domain; the eventual production Pages project and domain remain separate.
 
-### 3. Create a named Tunnel for the local API
+### 3. Protect the API hostname and prepare the Pages Function
 
-Install `cloudflared`, authenticate it to your Cloudflare account, create a named Tunnel, and map `devwiki-api.gemsforge.com` to the local service `http://localhost:5110`. Keep the Tunnel credential file under the user's Cloudflare configuration directory; do not put it in the repository.
+Create the API Access application and its service-token policy **before publishing the Tunnel route**. This avoids briefly exposing the API hostname without Access protection.
 
-The API listens on loopback by default. `cloudflared` runs on the same computer and connects to `localhost:5110`; do not bind the API to `0.0.0.0`, configure router port forwarding, or expose port 5110 directly. Start the Tunnel process on the same computer:
+1. In Zero Trust, create a service token named `devwiki-fit-pages` under **Access controls → Service credentials → Service Tokens**. Store the client ID and secret securely; do not paste them into chat, commit them, or put them in browser code.
+2. Create a Self-hosted Access application for the exact hostname `devwiki-api.gemsforge.com`.
+3. Add a policy with action **Service Auth** and include only the `devwiki-fit-pages` service token. Do not add an `Everyone` allow rule.
 
-```sh
-cloudflared tunnel run devwiki-api
+Set the API origin in this repository's `wrangler.toml` under `[vars]`:
+
+```toml
+[vars]
+API_TUNNEL_URL = "https://devwiki-api.gemsforge.com"
 ```
 
-The command assumes you have created a named tunnel called `devwiki-api` and configured its public hostname to forward to `http://localhost:5110`. Keep this process running during the test. Cloudflare Tunnel connects outbound from the machine, so the origin does not need an inbound router port.
+The Pages project reads regular variables from `wrangler.toml`. Because that file manages variables, Cloudflare may lock their dashboard type; do not also add `API_TUNNEL_URL` as a dashboard secret or it will conflict at publish time.
 
-### 4. Protect the API hostname and configure the fit Pages Function
+In **dev-wiki-fit → Settings → Variables and Secrets → Production**, add only these two encrypted secrets:
 
-Create a Self-hosted Access application for `devwiki-api.gemsforge.com`. Add a policy that allows the **service token** created for the Pages Function; do not add an `Everyone` allow rule. The Tunnel hostname is still internet-addressable, but Access rejects API requests without that service token.
-
-In the `dev-wiki-fit` project's **Production** Function variables, set:
-
-| Variable | Value / type |
+| Name | Value / type |
 | --- | --- |
-| `API_TUNNEL_URL` | `https://devwiki-api.gemsforge.com` (origin only, no `/api` path) |
-| `ACCESS_SERVICE_TOKEN_CLIENT_ID` | Access service token client ID (**secret**) |
-| `ACCESS_SERVICE_TOKEN_CLIENT_SECRET` | Access service token secret (**secret**) |
+| `ACCESS_SERVICE_TOKEN_CLIENT_ID` | Access service-token client ID (**secret**) |
+| `ACCESS_SERVICE_TOKEN_CLIENT_SECRET` | Access service-token secret (**secret**) |
 
-Store the client ID and secret as encrypted Pages secrets, and grant the token only to the API Access application. Do not commit the values, paste them into a build variable, or add them to the frontend. Re-deploy the fit project after setting the Function variables; runtime variables are read when requests run.
+These secrets belong only to the fit Pages project's Production Functions. Keep them out of build variables, `VITE_*` variables, browser code, repository files, and screenshots. Redeploy after adding or changing them so the Function runs with the current settings.
 
-These Production variables are scoped to the fit-only `dev-wiki-fit` project. Do not reuse the local Tunnel URL or service token in the separate future production Pages project.
+### 4. Create the named Tunnel connector and publish its route
+
+Install `cloudflared` on the computer that will run the API. On macOS with Homebrew:
+
+```sh
+brew install cloudflared
+```
+
+In Cloudflare Zero Trust, create a named Tunnel called `devwiki-api`. Choose the actual operating system and CPU architecture for the API computer. Run the connector installation command Cloudflare provides and keep the connector running; its tunnel token is a secret. Confirm the Tunnel is **Healthy** before adding its route.
+
+With the API Access application and Service Auth policy from step 3 already saved, add a **Published application** route to the Tunnel:
+
+| Route field | Value |
+| --- | --- |
+| Subdomain | `devwiki-api` |
+| Domain | `gemsforge.com` |
+| Path | blank |
+| Service URL | `http://localhost:5110` |
+
+Cloudflare should create the DNS record for `devwiki-api.gemsforge.com`. The API binds to loopback; do not bind it to `0.0.0.0`, configure router port forwarding, or expose port 5110 directly. The Tunnel makes an outbound connection from the API computer, then forwards requests to its own `localhost:5110`.
 
 ## Run and verify a session
 
 1. From the repository root, start the local API:
 
    ```sh
-   dotnet run --project services/api/DevWiki.Api.csproj
+   ASPNETCORE_ENVIRONMENT=Development dotnet run --project services/api/DevWiki.Api.csproj
    ```
 
    On first start, the API creates and seeds `services/api/.data/dev-wiki.db`. That file remains on the local machine; it is not uploaded by the Pages build.
@@ -118,9 +137,9 @@ These Production variables are scoped to the fit-only `dev-wiki-fit` project. Do
    cloudflared tunnel run devwiki-api
    ```
 
-3. Check the local service and the protected origin. From the API host, `curl http://localhost:5110/health` should return JSON with `"status":"ok"`. A direct unauthenticated request to the API Tunnel hostname should be rejected by Access.
+3. Check the local service and the protected origin. From the API host, `curl http://localhost:5110/health` should return JSON with `"status":"ok"`. A direct unauthenticated request to the API Tunnel hostname should be rejected by Access (typically HTTP 403).
 
-4. Open `dev-wiki-fit.pages.dev` in a private browser session. Confirm each allowed reviewer authenticates, the home screen loads, and a content view loads through `/api/v1/...`. In browser developer tools, the API request should use the `dev-wiki-fit.pages.dev` hostname and should not contain either service-token header. Test with an unapproved identity too; it should not reach the preview. The eventual production URL is a separate project and remains unaffected.
+4. Sign in to `https://dev-wiki-fit.pages.dev/api/v1/concepts` as an approved reviewer. The request should return JSON through the same-origin Pages Function. Confirm the home screen and a content view load through `/api/v1/...`. In browser developer tools, the API request should use the `dev-wiki-fit.pages.dev` hostname and should not contain either service-token header. Test with an unapproved identity too; it should not reach the preview. The eventual production URL is a separate project and remains unaffected.
 
 5. If a Function request returns `502`, check that the local API and Tunnel processes are running and that the Pages service-token secrets match the API Access policy. A `503` from `/api/...` means the Function variables are missing.
 
