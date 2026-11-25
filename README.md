@@ -65,6 +65,12 @@ npm run dev
 
 Open the Vite URL shown in the terminal (normally `http://localhost:5174`). The browser app requests learning content from the local API. Override that address with `VITE_API_URL` if needed.
 
+## Cloudflare E2E preview
+
+For a shared fit review, a separate Cloudflare Pages project can host the static UI at `devwiki-fit.pages.dev` while the API and seeded SQLite database stay on the developer's machine. Cloudflare Access restricts that fit hostname to approved reviewers. Same-origin `/api/*` requests pass through a Pages Function that holds the API Tunnel service token server-side. The API stays bound to loopback, and the Tunnel connects without router port forwarding.
+
+See [Cloudflare fit setup: hosted DevWiki UI, local API](docs/cloudflare-local-api.md) for Pages, fit-only Access, Tunnel setup, verification, teardown, CORS behavior, data location, and limits. No API production deployment or production data migration is part of this test path.
+
 ## API routes
 
 | Method | Route | Purpose |
