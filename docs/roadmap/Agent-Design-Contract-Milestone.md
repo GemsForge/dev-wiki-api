@@ -2,7 +2,7 @@
 
 **Goal:** Codex and Claude Code read the same files and build UI and code the same way in every GemsForge project, without you re-explaining preferences each session.
 
-**Status:** Draft. Not yet created on GitHub. devwiki already has the first pieces: `design/DESIGN-BRIEF.md`, `design/design-prompt-template.md`, and the `devwiki-design` skill (story #36). Partly blocked: `tokens.css` and component rules need the UI library's first release.
+**Status:** On GitHub in private [GemsForge/platform](https://github.com/GemsForge/platform) as milestone 1, stories GemsForge/platform#1–#6 (created 2026-11-25). devwiki already has the first pieces: `design/DESIGN-BRIEF.md`, `design/design-prompt-template.md`, and the `devwiki-design` skill (story #36). Partly blocked: `tokens.css` and component rules need the UI library's first release.
 
 ## The contract: files every project carries
 

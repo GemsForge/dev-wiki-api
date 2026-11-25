@@ -2,7 +2,7 @@
 
 **Goal:** One documented, repeatable way to put any GemsForge app online for $0 on Cloudflare, and to redeploy it on merge without manual steps. devwiki's milestone 3 is the first app through it; Aura Logbook follows, then GemsForgeAPI and the rest.
 
-**Status:** Draft. Not yet created on GitHub. Not blocked: it is written while doing devwiki's #34 and milestone 3, then generalized.
+**Status:** On GitHub in private [GemsForge/platform](https://github.com/GemsForge/platform) as milestone 2, stories GemsForge/platform#7–#11 (created 2026-11-25). Not blocked: it is written while doing devwiki's #34 and milestone 3, then generalized.
 
 ## The standard GemsForge deployment
 
