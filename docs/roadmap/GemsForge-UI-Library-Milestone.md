@@ -2,7 +2,7 @@
 
 **Goal:** One installable design system shared by every GemsForge project. It removes repeat UI decisions: every component, size, variant, theme, form pattern, and layout is decided once, documented as a contract, and reused. Wireframes are built from its real components, so design work becomes production code, and Codex and Claude Code build UI from the same contract.
 
-**Status:** Draft. Not yet created on GitHub. Research:
+**Status:** On GitHub in [GemsForge/ui](https://github.com/GemsForge/ui) (private) as milestone 1, stories GemsForge/ui#1–#15 (created 2026-11-25). v0 stories: #1 workspace, #2 contracts, #3 tokens, #4 themes, #6 adapters, #7 base components, #12 Storybook. Research:
 - `docs/research/2026-11-UI-Audit-Spike.md`
 - `docs/research/2026-11-Aura-GemsForgeAPI-Component-Assessment.md`
 
