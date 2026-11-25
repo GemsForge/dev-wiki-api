@@ -2,7 +2,7 @@
 
 **Goal:** Run a private, always-reachable copy of devwiki so you and your testers can use it from anywhere, for $0, before the app is production ready. Deploys happen on merge without manual steps. Each step is documented as a learning guide.
 
-**Status:** Draft. Not yet created on GitHub.
+**Status:** On GitHub as milestone 3, stories #60–#66 plus #34 (created 2026-11-25).
 
 - **Today:** devwiki is live through a Cloudflare Tunnel from the user's Mac.
 - **Decided 2026-11-25: keep MVP story #34's design.** The web app runs on Cloudflare Pages behind Access, and a Pages Function forwards `/api` through the Tunnel to the .NET API. This milestone builds on #34; it does not replace it.
@@ -42,11 +42,11 @@ flowchart LR
 
 ## Stories
 
-### 1. Finish the fit site (MVP #34)
+### 1. Finish the fit site (#34)
 
 Delivered by #34: the web app on Pages, Access on the fit hostname, and the Pages Function proxy to the local API through the Tunnel.
 
-### 2. Make the proxy safe for sign-in
+### 2. Make the proxy safe for sign-in (#60)
 
 As a developer, I want sign-in, cookies, and rate limiting to work correctly through the Pages Function proxy.
 
@@ -57,7 +57,7 @@ Acceptance criteria:
 - The API hostname rejects any request without the proxy's Access service token.
 - Tests cover sign-in, sign-out, and a blocked direct API call.
 
-### 3. Keep the web app and API in step
+### 3. Keep the web app and API in step (#61)
 
 As a developer, I want to know when the deployed web app and API don't match, since they deploy separately.
 
@@ -66,7 +66,7 @@ Acceptance criteria:
 - The web app checks the API version on load and shows a clear message when the API is offline or incompatible.
 - API changes stay backward compatible for one web release, or bump the version the web app checks.
 
-### 4. Move the API to an always-on host
+### 4. Move the API to an always-on host (#62)
 
 As a developer, I want the API on an always-on machine so testers aren't cut off when my Mac sleeps.
 
@@ -78,7 +78,7 @@ Acceptance criteria:
 - The VM is sized and configured to avoid Oracle's idle reclaim.
 - Cut-over keeps the same public hostnames; the Mac tunnel is retired afterward.
 
-### 5. Back up the SQLite database
+### 5. Back up the SQLite database (#63)
 
 As a developer, I want the database copied off the host continuously so a lost VM doesn't lose tester data.
 
@@ -87,7 +87,7 @@ Acceptance criteria:
 - Changes are replicated continuously to free object storage.
 - A documented restore has been tested once.
 
-### 6. Run end-to-end tests against the fit site
+### 6. Run end-to-end tests against the fit site (#64)
 
 As a developer, I want my E2E suite to run against the fit site from my machine and from CI.
 
@@ -97,7 +97,7 @@ Acceptance criteria:
 - Tests cover onboarding, the concept map, a deck, a check, and sign-in/sign-out.
 - A GitHub Actions workflow runs the suite on demand and after each deploy, and uploads the report.
 
-### 7. Deploy on merge without manual steps
+### 7. Deploy on merge without manual steps (#65)
 
 As a developer, I want merges to `master` to deploy automatically so coding agents can ship through pull requests without me.
 
@@ -107,7 +107,7 @@ Acceptance criteria:
 - A failed deploy leaves the previous version running.
 - Secrets exist only in GitHub and Cloudflare; coding agents never hold server credentials.
 
-### 8. Write the remote testing guide
+### 8. Write the remote testing guide (#66)
 
 As a learner, I want a plain-language guide to Pages, Functions, Tunnel, and Access so I can repeat the setup for Aura Logbook and other apps.
 
