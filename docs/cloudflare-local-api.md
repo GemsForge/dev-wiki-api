@@ -62,9 +62,8 @@ Set the fit project's build variables:
 | Variable | Value |
 | --- | --- |
 | `NODE_VERSION` | `22.12.0` |
-| `VITE_API_URL` | `/api` |
 
-`VITE_API_URL` is compiled into the bundle at build time. The local Vite default remains `http://localhost:5110`. Never put a secret in a Vite variable: every `VITE_*` value is public to anyone who can load the page.
+`VITE_API_URL` is compiled into the bundle at build time and is set to `/api` in the repository's root `wrangler.toml`. The UI appends `/v1/...`, so the Pages Function receives same-origin requests such as `/api/v1/concepts`. For local Vite development, the default is `http://localhost:5110/api`. Never put a secret in a Vite variable: every `VITE_*` value is public to anyone who can load the page.
 
 Do not connect or deploy `master` in this fit project. Build the eventual production UI in its own Pages project after its API route is ready.
 
@@ -87,6 +86,7 @@ Set the API origin in this repository's `wrangler.toml` under `[vars]`:
 ```toml
 [vars]
 API_TUNNEL_URL = "https://devwiki-api.gemsforge.com"
+VITE_API_URL = "/api"
 ```
 
 The Pages project reads regular variables from `wrangler.toml`. Because that file manages variables, Cloudflare may lock their dashboard type; do not also add `API_TUNNEL_URL` as a dashboard secret or it will conflict at publish time.
@@ -150,7 +150,7 @@ Cloudflare should create the DNS record for `devwiki-api.gemsforge.com`. The API
 For a quick, individual browser experiment, the Vite app can call an API URL directly:
 
 ```sh
-VITE_API_URL=https://devwiki-api.example.com npm run build
+VITE_API_URL=https://devwiki-api.example.com/api npm run build
 ```
 
 Set the API host's environment variable to the exact UI origin, separated by semicolons if there is more than one:
