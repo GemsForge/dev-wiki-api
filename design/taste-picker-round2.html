@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>devwiki taste picker, round 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,800&family=Fraunces:opsz,wght,SOFT@9..144,700..900,100&family=Gabarito:wght@700;800;900&family=Unbounded:wght@600;800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F3F1EC;color:#1A1A1A;font:16px/1.5 "Albert Sans",system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:32px 16px 80px}
+h1{font:800 2rem/1.1 "Albert Sans",sans-serif;margin:0 0 8px}
+.lead{max-width:68ch;color:#444;margin:0 0 12px}
+.how{background:#fff;border-radius:14px;padding:14px 18px;max-width:68ch;font-size:15px}
+.how ul{margin:6px 0 0;padding-left:20px}
+section{margin-top:56px}
+section>h2{font:800 1.5rem "Albert Sans",sans-serif;margin:0 0 4px}
+section>p{margin:0 0 18px;color:#555;max-width:72ch}
+.row{display:grid;gap:16px}
+.r5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.r4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.opt{background:#fff;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.code{font:600 13px "IBM Plex Mono",monospace;background:#1A1A1A;color:#fff;border-radius:6px;padding:2px 8px;align-self:start}
+.name{font-weight:800}
+.vocab{font-size:13.5px;color:#555;border-top:1px solid #E5E2DA;padding-top:8px}
+.vocab b{color:#1A1A1A}
+.fit{font-size:12.5px;color:#555}
+.fit b{color:#1F4D3A}
+
+/* TYPE: each option shows a collectible card + a heading */
+.spec{background:#102A20;color:#E9F1EC;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px;min-height:200px}
+.spec h3{margin:0;font-size:1.45rem;line-height:1.05}
+.spec p{margin:0;font:400 14px/1.45 "Albert Sans",sans-serif;color:#BFD6CB}
+.spec code{font:600 12px "IBM Plex Mono",monospace;background:rgba(0,0,0,.3);border-radius:5px;padding:2px 6px;align-self:start}
+.spec .tag{align-self:start;font-size:11px;letter-spacing:.06em;background:#F2E15B;color:#16201C;border-radius:5px;padding:2px 7px}
+.wm{font-size:1.1rem;margin-top:auto;color:#E9F1EC}
+.wm b{font-weight:800}
+.Ta h3,.Ta .tag,.Ta .wm{font-family:"Bricolage Grotesque";font-weight:800}.Ta h3{letter-spacing:-.02em}.Ta .wm{font-weight:400}
+.Tb h3,.Tb .tag,.Tb .wm{font-family:Unbounded;font-weight:800}.Tb h3{font-size:1.15rem;line-height:1.15}.Tb .wm{font-weight:600}
+.Tc h3,.Tc .tag,.Tc .wm{font-family:Gabarito;font-weight:900}.Tc .wm{font-weight:700}
+.Td h3,.Td .tag,.Td .wm{font-family:Fraunces;font-weight:800;font-variation-settings:"SOFT" 100}.Td .wm{font-weight:700}
+.Te h3,.Te .tag,.Te .wm{font-family:"Albert Sans";font-weight:800}.Te .wm{font-weight:400}
+
+/* PALETTE: mini screen */
+.screen{border-radius:12px;padding:12px;display:grid;grid-template-columns:1fr;gap:10px;min-height:210px}
+.screen .card{width:72%;justify-self:center;min-height:110px}
+.mapbox{border-radius:10px;padding:6px;display:flex;align-items:center}
+.mapbox svg{width:100%;height:auto;display:block}
+.screen .title{grid-column:1/-1;font:800 15px "Albert Sans",sans-serif;display:flex;justify-content:space-between;align-items:center}
+.screen .title span{font:600 11px "IBM Plex Mono",monospace;border-radius:5px;padding:2px 6px}
+.card{border-radius:9px;overflow:hidden;display:flex;flex-direction:column;font-size:11px;border-width:3px;border-style:solid}
+.card .band{font:800 10px "Bricolage Grotesque",sans-serif;padding:3px 6px;display:flex;justify-content:space-between}
+.card .q{font:800 12px/1.15 "Bricolage Grotesque",sans-serif;padding:6px}
+.card .rar{margin-top:auto;padding:4px 6px;font:600 9px "IBM Plex Mono",monospace}
+.sw{display:flex;height:22px;border-radius:6px;overflow:hidden}
+.sw i{flex:1}
+.fb{margin-top:40px;background:#fff;border-radius:16px;padding:16px 18px}
+.fb pre{margin:8px 0 0;font:14px/1.6 "IBM Plex Mono",monospace;background:#F3F1EC;border-radius:10px;padding:12px;white-space:pre-wrap}
+@media (max-width:1000px){.r5,.r4{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.r5,.r4{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Round 2: narrowing it down</h1>
+  <p class="lead">Your picks so far: <b>T3</b> (character), <b>P1</b> with P3 second, <b>C3</b> collectible cards, <b>M2</b> circuit-board map. This round only shows variations around those, already combined, so you can judge the whole look and not just one piece.</p>
+  <div class="how"><b>Two things to know:</b>
+    <ul>
+      <li>devwiki will become one <b>theme</b> of the shared GemsForge look (the Prism Garden system from Aura Logbook). The <b>body font</b> (Albert Sans) and <b>code font</b> (IBM Plex Mono) are shared across all your apps. devwiki can still have its own <b>display font</b>: the one used for big headings, cards and the logo word.</li>
+      <li>Every option here is free on Google Fonts. "Canva" notes say whether it's confirmed to be in Canva's free library.</li>
+    </ul>
+  </div>
+
+  <section>
+    <h2>1. Display font (headings and card titles)</h2>
+    <p>You liked T3's character and mentioned Avenir Next and Comfortaa. Those two are <b>geometric</b> (built from circles and straight lines) and Comfortaa is also <b>rounded</b>. These five sit between "character" and "geometric".</p>
+    <div class="row r5">
+      <div class="opt Ta"><span class="code">T3</span>
+        <div class="spec"><span class="tag">ENTRY POINT</span><h3>Every app has an entry point</h3><p>It starts the app, plugs in the parts, then listens.</p><code>Program.cs</code><div class="wm"><b>dev</b>wiki</div></div>
+        <div class="name">Bricolage Grotesque</div>
+        <div class="vocab">Your round-1 pick, now with the shared body font. <b>Expressive grotesque</b>: slightly irregular, tight, editorial.</div>
+        <div class="fit">Canva: <b>not confirmed</b></div></div>
+      <div class="opt Tb"><span class="code">T6</span>
+        <div class="spec"><span class="tag">ENTRY POINT</span><h3>Every app has an entry point</h3><p>It starts the app, plugs in the parts, then listens.</p><code>Program.cs</code><div class="wm"><b>dev</b>wiki</div></div>
+        <div class="name">Unbounded</div>
+        <div class="vocab"><b>Wide geometric display</b>. Extended letters, rounded counters. Loud, game-like, made for card titles and badges. Too wide for long headings.</div>
+        <div class="fit">Canva: <b>not confirmed</b></div></div>
+      <div class="opt Tc"><span class="code">T7</span>
+        <div class="spec"><span class="tag">ENTRY POINT</span><h3>Every app has an entry point</h3><p>It starts the app, plugs in the parts, then listens.</p><code>Program.cs</code><div class="wm"><b>dev</b>wiki</div></div>
+        <div class="name">Gabarito</div>
+        <div class="vocab"><b>Geometric sans with quirks</b>. The closest to Avenir Next in shape, with friendlier details. A middle ground between T3 and Avenir.</div>
+        <div class="fit">Canva: <b>not confirmed</b></div></div>
+      <div class="opt Td"><span class="code">T8</span>
+        <div class="spec"><span class="tag">ENTRY POINT</span><h3>Every app has an entry point</h3><p>It starts the app, plugs in the parts, then listens.</p><code>Program.cs</code><div class="wm"><b>dev</b>wiki</div></div>
+        <div class="name">Fraunces (soft)</div>
+        <div class="vocab"><b>Soft serif</b>: has small "feet" (serifs) but rounded off. The font research's pick for the whole GemsForge family. Bookish, warm.</div>
+        <div class="fit">Canva: <b>confirmed free</b></div></div>
+      <div class="opt Te"><span class="code">T9</span>
+        <div class="spec"><span class="tag">ENTRY POINT</span><h3>Every app has an entry point</h3><p>It starts the app, plugs in the parts, then listens.</p><code>Program.cs</code><div class="wm"><b>dev</b>wiki</div></div>
+        <div class="name">Albert Sans only</div>
+        <div class="vocab"><b>One family throughout</b>: the shared body font, made heavy for headings. Clean, geometric like Avenir, least character.</div>
+        <div class="fit">Canva: <b>confirmed free</b></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>2. Color world, shown on the real pieces</h2>
+    <p>Each option shows the circuit-board map and a collectible card together. Card frame colors here show <b>rarity</b> (how hard a card was to earn), the way trading cards do.</p>
+    <div class="row r4">
+
+      <div class="opt"><span class="code">P1</span>
+        <div class="screen" style="background:#EEF3F0;color:#16201C">
+          <div class="title">Your system <span style="background:#F2E15B">2 / 5</span></div>
+          <div class="mapbox" style="background:#102A20"><svg viewBox="0 0 160 90" font-family="IBM Plex Mono" font-size="7" fill="#CFE3F5"><path d="M10 20 H45 V55 H85 V20 H125 V55 H150" fill="none" stroke="#2F5446" stroke-width="3"/><path d="M10 20 H45 V55 H85" fill="none" stroke="#F2E15B" stroke-width="3"/><g fill="#102A20" stroke-width="2"><rect x="4" y="14" width="12" height="12" rx="2" stroke="#F2E15B"/><rect x="39" y="14" width="12" height="12" rx="2" stroke="#F2E15B"/><rect x="79" y="49" width="12" height="12" rx="2" stroke="#F2E15B"/><rect x="119" y="14" width="12" height="12" rx="2" stroke="#2F5446"/><rect x="144" y="49" width="12" height="12" rx="2" stroke="#2F5446"/></g><g stroke-width="2"><line x1="6" y1="74" x2="154" y2="74" stroke="#E0735F"/><line x1="6" y1="80" x2="154" y2="80" stroke="#4F86C6"/><line x1="6" y1="86" x2="154" y2="86" stroke="#7BA33A"/></g></svg></div>
+          <div class="card" style="background:#1F4D3A;color:#fff;border-color:#F2E15B"><div class="band" style="background:#F2E15B;color:#16201C"><span>ENTRY</span><span>#01</span></div><div class="q">What does the entry point do?</div><div class="rar" style="background:rgba(0,0,0,.25)">rare</div></div>
+        </div>
+        <div class="sw"><i style="background:#EEF3F0"></i><i style="background:#102A20"></i><i style="background:#1F4D3A"></i><i style="background:#F2E15B"></i><i style="background:#E0735F"></i><i style="background:#4F86C6"></i><i style="background:#7BA33A"></i></div>
+        <div class="name">Forest and trail yellow</div>
+        <div class="vocab">Your round-1 pick, unchanged. Cool mist page, dark map, one yellow <b>accent</b>.</div></div>
+
+      <div class="opt"><span class="code">P5</span>
+        <div class="screen" style="background:#F7F2EA;color:#352D2C">
+          <div class="title">Your system <span style="background:#F2E15B">2 / 5</span></div>
+          <div class="mapbox" style="background:#16261F"><svg viewBox="0 0 160 90" font-size="7"><path d="M10 20 H45 V55 H85 V20 H125 V55 H150" fill="none" stroke="#33493F" stroke-width="3"/><path d="M10 20 H45 V55 H85" fill="none" stroke="#F2E15B" stroke-width="3"/><g fill="#16261F" stroke-width="2"><rect x="4" y="14" width="12" height="12" rx="2" stroke="#F2E15B"/><rect x="39" y="14" width="12" height="12" rx="2" stroke="#F2E15B"/><rect x="79" y="49" width="12" height="12" rx="2" stroke="#F2E15B"/><rect x="119" y="14" width="12" height="12" rx="2" stroke="#33493F"/><rect x="144" y="49" width="12" height="12" rx="2" stroke="#33493F"/></g><g stroke-width="2"><line x1="6" y1="74" x2="154" y2="74" stroke="#C87961"/><line x1="6" y1="80" x2="154" y2="80" stroke="#2D7180"/><line x1="6" y1="86" x2="154" y2="86" stroke="#87917B"/></g></svg></div>
+          <div class="card" style="background:#1F4D3A;color:#fff;border-color:#815F7E"><div class="band" style="background:#815F7E;color:#fff"><span>ENTRY</span><span>#01</span></div><div class="q">What does the entry point do?</div><div class="rar" style="background:rgba(0,0,0,.25)">epic</div></div>
+        </div>
+        <div class="sw"><i style="background:#F7F2EA"></i><i style="background:#16261F"></i><i style="background:#1F4D3A"></i><i style="background:#F2E15B"></i><i style="background:#C87961"></i><i style="background:#2D7180"></i><i style="background:#815F7E"></i></div>
+        <div class="name">Forest on linen</div>
+        <div class="vocab">P1 moved into the shared family: <b>warm neutrals</b> (linen, stone) from Prism Garden, Prism's <b>jewel tones</b> for layers and rarity. Warmer, calmer, still devwiki.</div></div>
+
+      <div class="opt"><span class="code">P6</span>
+        <div class="screen" style="background:#0E1A15;color:#E9F1EC">
+          <div class="title">Your system <span style="background:#F2E15B;color:#16201C">2 / 5</span></div>
+          <div class="mapbox" style="background:#14261E;border:1px solid #2F5446"><svg viewBox="0 0 160 90" font-size="7"><path d="M10 20 H45 V55 H85 V20 H125 V55 H150" fill="none" stroke="#2F5446" stroke-width="3"/><path d="M10 20 H45 V55 H85" fill="none" stroke="#F2E15B" stroke-width="3"/><g fill="#14261E" stroke-width="2"><rect x="4" y="14" width="12" height="12" rx="2" stroke="#F2E15B"/><rect x="39" y="14" width="12" height="12" rx="2" stroke="#F2E15B"/><rect x="79" y="49" width="12" height="12" rx="2" stroke="#F2E15B"/><rect x="119" y="14" width="12" height="12" rx="2" stroke="#2F5446"/><rect x="144" y="49" width="12" height="12" rx="2" stroke="#2F5446"/></g><g stroke-width="2"><line x1="6" y1="74" x2="154" y2="74" stroke="#FF6B4A"/><line x1="6" y1="80" x2="154" y2="80" stroke="#4FA3FF"/><line x1="6" y1="86" x2="154" y2="86" stroke="#8BD450"/></g></svg></div>
+          <div class="card" style="background:#1F4D3A;color:#fff;border-color:#4FA3FF"><div class="band" style="background:#4FA3FF;color:#0E1A15"><span>ENTRY</span><span>#01</span></div><div class="q">What does the entry point do?</div><div class="rar" style="background:rgba(0,0,0,.25)">rare</div></div>
+        </div>
+        <div class="sw"><i style="background:#0E1A15"></i><i style="background:#14261E"></i><i style="background:#1F4D3A"></i><i style="background:#F2E15B"></i><i style="background:#FF6B4A"></i><i style="background:#4FA3FF"></i><i style="background:#8BD450"></i></div>
+        <div class="name">Forest game night</div>
+        <div class="vocab">P1 and P3 blended: forest-black page with P3's <b>high-saturation</b> layer colors. The most "game" option. This would be the dark mode either way.</div></div>
+
+      <div class="opt"><span class="code">P7</span>
+        <div class="screen" style="background:#EEF3F0;color:#16201C">
+          <div class="title">Your system <span style="background:#F2E15B">2 / 5</span></div>
+          <div class="mapbox" style="background:#0E1A15"><svg viewBox="0 0 160 90" font-size="7"><path d="M10 20 H45 V55 H85 V20 H125 V55 H150" fill="none" stroke="#2F5446" stroke-width="3"/><path d="M10 20 H45 V55 H85" fill="none" stroke="#F2E15B" stroke-width="3"/><g fill="#0E1A15" stroke-width="2"><rect x="4" y="14" width="12" height="12" rx="2" stroke="#F2E15B"/><rect x="39" y="14" width="12" height="12" rx="2" stroke="#F2E15B"/><rect x="79" y="49" width="12" height="12" rx="2" stroke="#F2E15B"/><rect x="119" y="14" width="12" height="12" rx="2" stroke="#2F5446"/><rect x="144" y="49" width="12" height="12" rx="2" stroke="#2F5446"/></g><g stroke-width="2"><line x1="6" y1="74" x2="154" y2="74" stroke="#FF6B4A"/><line x1="6" y1="80" x2="154" y2="80" stroke="#4FA3FF"/><line x1="6" y1="86" x2="154" y2="86" stroke="#8BD450"/></g></svg></div>
+          <div class="card" style="background:#14161F;color:#fff;border-color:#FF6B4A"><div class="band" style="background:#FF6B4A;color:#14161F"><span>ENTRY</span><span>#01</span></div><div class="q">What does the entry point do?</div><div class="rar" style="background:rgba(255,255,255,.1)">legendary</div></div>
+        </div>
+        <div class="sw"><i style="background:#EEF3F0"></i><i style="background:#0E1A15"></i><i style="background:#14161F"></i><i style="background:#F2E15B"></i><i style="background:#FF6B4A"></i><i style="background:#4FA3FF"></i><i style="background:#8BD450"></i></div>
+        <div class="name">Calm page, loud pieces</div>
+        <div class="vocab">A <b>split</b>: the page stays light and calm (P1), but the map and cards use P3's bright game colors. Color is saved for the things you collect and walk.</div></div>
+    </div>
+  </section>
+
+  <div class="fb">
+    <b>Copy this, fill it in, and send it back:</b>
+<pre>Display font: T_  because …
+Colors:       P_  because …
+Closer, but still missing: …</pre>
+  </div>
+</div>
+</body>
+</html>
