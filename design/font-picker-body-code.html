@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>devwiki body and code font picker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=Albert+Sans:wght@400;700&family=Figtree:wght@400;700&family=Source+Sans+3:wght@400;700&family=Manrope:wght@400;700&family=IBM+Plex+Mono:wght@400;600&family=JetBrains+Mono:wght@400;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--forest:#1F4D3A;--night:#102A20;--ink:#16201C;--sub:#4A5852;--page:#EEF3F0;--surface:#FFFFFF;--line:#D3DDD8;--trail:#F2E15B;--rare:#4F86C6;
+  --display:"Bricolage Grotesque",system-ui,sans-serif;--neutral:system-ui,-apple-system,"Segoe UI",sans-serif;--neutral-mono:ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 var(--neutral)}
+.wrap{max-width:1200px;margin:0 auto;padding:36px 18px 90px}
+h1,h2,h3{font-family:var(--display);letter-spacing:-.015em;margin:0}
+h1{font-weight:800;font-size:2.2rem;line-height:1.05}
+h2{font-weight:800;font-size:1.55rem;margin-bottom:4px}
+.lead{max-width:70ch;color:var(--sub);margin:10px 0 0}
+.note{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px;max-width:70ch;font-size:15px}
+section{margin-top:52px}
+section>p{margin:0 0 18px;color:var(--sub);max-width:72ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:18px}
+.opt{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.head{display:flex;align-items:center;gap:10px}
+.code{font:600 13px var(--neutral-mono);background:var(--ink);color:#fff;border-radius:6px;padding:2px 8px}
+.fname{font-weight:700;font-size:1.05rem;font-family:var(--neutral)}
+.tag{font:600 11px var(--neutral-mono);color:var(--sub);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+.lesson h3{font-weight:800;font-size:1.35rem;line-height:1.1;margin-bottom:6px}
+.lesson p{margin:0 0 8px;max-width:60ch}
+.p16{font-size:16px;line-height:1.5}.p18{font-size:18px;line-height:1.5}
+.size{font:600 11px var(--neutral-mono);color:var(--sub);display:block;margin-bottom:2px}
+.ui{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:14px}
+.btn{border:0;border-radius:10px;padding:9px 14px;font:inherit;font-weight:700;background:var(--trail);color:var(--ink)}
+.chip{border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+.card{border:5px solid var(--rare);border-radius:12px;background:var(--forest);color:#fff;overflow:hidden;max-width:250px}
+.card .band{background:var(--rare);font:800 12px var(--display);padding:5px 9px;display:flex;justify-content:space-between}
+.card .q{font:700 1.05rem/1.2 var(--display);padding:9px 10px 2px;margin:0}
+.card .a{font-size:14px;line-height:1.4;padding:0 10px 10px;margin:0;color:#DCEAE2}
+.mono-line{background:var(--night);color:#E9F1EC;border-radius:10px;padding:10px 12px;font-size:14px;white-space:pre;overflow-x:auto}
+.mono-line .k{color:#F2E15B}.mono-line .c{color:#86A396}
+.schem{background:var(--night);border-radius:10px;padding:10px}
+.schem svg{width:100%;height:auto;display:block}
+.files{display:flex;gap:6px;flex-wrap:wrap}
+.files span{background:#E4ECE7;border-radius:6px;padding:3px 8px;font-size:13px}
+.files small{font-family:var(--neutral);color:var(--sub);margin-left:4px}
+table{border-collapse:collapse;font-size:13.5px;width:100%}
+td,th{text-align:left;padding:4px 6px;border-top:1px solid var(--line)}
+th{font-weight:700;color:var(--sub);width:42%}
+.y{color:#2E6B52;font-weight:700}.u{color:#9A5B12}
+.vocab{font-size:13.5px;color:var(--sub)}
+.vocab b{color:var(--ink)}
+.fb{margin-top:44px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.fb pre{margin:8px 0 0;font:14px/1.6 var(--neutral-mono);background:var(--page);border-radius:10px;padding:12px;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Pick the reading font and the code font</h1>
+  <p class="lead">You chose <b>Bricolage Grotesque</b> (T3) for headings. The fonts for reading text and for code were never chosen. Earlier pages showed Albert Sans and IBM Plex Mono as if they were settled. They were only proposals, so they're shown here as options alongside the others.</p>
+  <div class="note">Result: B5 Manrope and K1 IBM Plex Mono, now the shared GemsForge body/code fonts for every app. Heading fonts stay per app (devwiki: Bricolage Grotesque; Aura Logbook: Cormorant Garamond). Every option uses Bricolage headings, P1 colors and real devwiki content. Read the paragraphs at both sizes. The platform notes come from <code>docs/research/2026-11-Brand-Font-Research.md</code>. "Unconfirmed" means nobody has checked yet.</div>
+
+  <section>
+    <h2>1. Reading font (body)</h2>
+    <p>This font is used for lessons, card answers, buttons and labels: most of the words on screen. The code samples in this section use a neutral system mono, so only the reading font changes.</p>
+    <div class="grid" id="body"></div>
+  </section>
+
+  <section>
+    <h2>2. Code font</h2>
+    <p>This font is used for file names, code lines, schematic labels and card numbers. Surrounding text uses a neutral system font, so only the code font changes.</p>
+    <div class="grid" id="code"></div>
+  </section>
+
+  <div class="fb"><b>Copy this, fill it in, and send it back:</b>
+<pre>Reading font: B_  because …
+Code font:    K_  because …</pre></div>
+</div>
+
+<script>
+const Y='<span class="y">Yes</span>', U='<span class="u">Unconfirmed</span>';
+const body=[
+ {c:'B1',f:'Atkinson Hyperlegible',why:'Shown under T3 in round 1, so the only reading font you\'ve actually seen with your pick.',v:'<b>Hyperlegible</b>: designed with the Braille Institute so similar letters (I l 1, O 0) can\'t be confused. Slightly quirky.',canva:U,docs:U,note:'',},
+ {c:'B2',f:'Albert Sans',why:'The font research\'s proposal for all GemsForge apps. Previously shown as "shared"; that was a proposal.',v:'<b>Geometric grotesk</b>: clean and calm, close to Avenir Next.',canva:Y,docs:U},
+ {c:'B3',f:'Figtree',why:'Friendly and geometric, with a little warmth.',v:'<b>Geometric sans</b> with open, round letters. Close to Avenir, a bit softer.',canva:U,docs:U},
+ {c:'B4',f:'Source Sans 3',why:'Adobe\'s workhorse reading font, used across lots of docs and tools.',v:'<b>Humanist sans</b>: shapes follow handwriting, so long paragraphs read easily. The most neutral option.',canva:Y,docs:U},
+ {c:'B5',f:'Manrope',why:'Modern and a little technical, with a dev-tool feel.',v:'<b>Semi-geometric sans</b> with squarish curves. Crisp. Has no italics.',canva:Y,docs:U},
+];
+const code=[
+ {c:'K1',f:'IBM Plex Mono',why:'The font research\'s proposal for all GemsForge apps.',v:'<b>Engineered mono</b> with slight serifs on i, l and r. Precise, a bit corporate.',canva:Y,docs:U},
+ {c:'K2',f:'JetBrains Mono',why:'Used in your earlier devwiki mockups.',v:'<b>Coding mono</b> with tall letters and clear 0/O and 1/l. Feels like an IDE.',canva:U,docs:U},
+ {c:'K3',f:'DM Mono',why:'Softer and lighter than the other two.',v:'<b>Geometric mono</b>: round and quiet. Pairs well with geometric reading fonts.',canva:Y,docs:U},
+];
+const plat=(o)=>`<table>
+ <tr><th>Canva (free library)</th><td>${o.canva}</td></tr>
+ <tr><th>Google Docs ("More fonts")</th><td>${o.docs} <small>(on Google Fonts)</small></td></tr>
+ <tr><th>CapCut (import .ttf)</th><td>${U} <small>(free .ttf exists)</small></td></tr>
+ <tr><th>Apple apps (install)</th><td>${Y} <small>(free .ttf)</small></td></tr>
+</table>`;
+const lesson=`<h3>Every app has an entry point</h3>
+ <span class="size">16px</span><p class="p16">The entry point starts the app. It reads your settings, plugs in the parts, then starts listening for requests. Keep it short: the real work lives in the modules it registers.</p>
+ <span class="size">18px</span><p class="p18">Where do passwords and API keys come from at startup? From the environment or a secret store, never from code you commit.</p>`;
+const card=`<div class="card"><div class="band"><span>ENTRY POINT</span><span class="num">#01</span></div><p class="q">Why should the entry point stay short?</p><p class="a">It only connects parts. The work lives in modules it registers, so you can swap them.</p></div>`;
+const schem=(mono)=>`<div class="schem"><svg viewBox="0 0 300 64" font-family="'${mono}', ui-monospace, monospace" font-size="12"><path d="M10 20 H70 V44 H150 V20 H230" fill="none" stroke="#2F5446" stroke-width="3"/><path d="M10 20 H70 V44 H150" fill="none" stroke="#F2E15B" stroke-width="3"/><rect x="38" y="8" width="64" height="24" rx="3" fill="#F2E15B"/><text x="70" y="24" text-anchor="middle" fill="#16201C" font-weight="600">entry</text><rect x="118" y="32" width="64" height="24" rx="3" fill="#F2E15B"/><text x="150" y="48" text-anchor="middle" fill="#16201C" font-weight="600">routing</text><rect x="198" y="8" width="64" height="24" rx="3" fill="#18392C" stroke="#F2E15B" stroke-width="2"/><text x="230" y="24" text-anchor="middle" fill="#E9F1EC">logic</text></svg></div>`;
+const codeLine=(mono)=>`<div class="mono-line" style="font-family:${mono}"><span class="c">// Program.cs</span>
+<span class="k">var</span> app = builder.Build();
+app.MapGet(<span class="k">"/habits/today"</span>, GetToday);
+<span class="c">// 0O 1lI {}[] =&gt; !=</span></div>`;
+const files=(mono)=>`<div class="files" style="font-family:${mono}"><span>Program.cs<small>.NET</small></span><span>index.ts<small>Express</small></span><span>main.py<small>FastAPI</small></span></div>`;
+
+document.getElementById('body').innerHTML=body.map(o=>`<div class="opt" style="font-family:'${o.f}',system-ui,sans-serif">
+ <div class="head"><span class="code">${o.c}</span><span class="fname">${o.f}</span>${o.c==='B2'?'<span class="tag">research proposal</span>':''}${o.c==='B1'?'<span class="tag">seen with T3</span>':''}</div>
+ <div class="lesson">${lesson}</div>
+ <div class="ui"><button class="btn">Study Routing</button><span class="chip">Still learning</span><span class="chip">Got it</span></div>
+ ${card}
+ ${codeLine('var(--neutral-mono)')}
+ <div class="vocab">${o.v} ${o.why}</div>
+ ${plat(o)}</div>`).join('');
+
+document.getElementById('code').innerHTML=code.map(o=>{const m=`'${o.f}',ui-monospace,monospace`;return `<div class="opt">
+ <div class="head"><span class="code">${o.c}</span><span class="fname">${o.f}</span>${o.c==='K1'?'<span class="tag">research proposal</span>':''}${o.c==='K2'?'<span class="tag">earlier mockups</span>':''}</div>
+ ${codeLine(m)}
+ ${schem(o.f)}
+ ${files(m)}
+ <div class="card" style="--x:0"><div class="band"><span>ROUTING</span><span style="font-family:${m};font-weight:600">#08</span></div><p class="q">What decides which code runs?</p><p class="a">The router matches <span style="font-family:${m}">GET /habits/today</span> to one handler.</p></div>
+ <div class="vocab">${o.v} ${o.why}</div>
+ ${plat(o)}</div>`}).join('');
+</script>
+</body>
+</html>
