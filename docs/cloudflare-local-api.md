@@ -91,14 +91,16 @@ VITE_API_URL = "/api"
 
 The Pages project reads regular variables from `wrangler.toml`. Because that file manages variables, Cloudflare may lock their dashboard type; do not also add `API_TUNNEL_URL` as a dashboard secret or it will conflict at publish time.
 
-In **dev-wiki-fit → Settings → Variables and Secrets → Production**, add only these two encrypted secrets:
+In **dev-wiki-fit → Settings → Variables and Secrets**, add these two encrypted secrets to the **Production** environment:
 
 | Name | Value / type |
 | --- | --- |
 | `ACCESS_SERVICE_TOKEN_CLIENT_ID` | Access service-token client ID (**secret**) |
 | `ACCESS_SERVICE_TOKEN_CLIENT_SECRET` | Access service-token secret (**secret**) |
 
-These secrets belong only to the fit Pages project's Production Functions. Keep them out of build variables, `VITE_*` variables, browser code, repository files, and screenshots. Redeploy after adding or changing them so the Function runs with the current settings.
+If you use a commit-specific or branch **Preview** URL, add the same two secrets separately to the **Preview** environment as well. Pages keeps Production and Preview Function bindings separate; the hash-based preview runs in Preview and will not inherit Production secrets. Cloudflare's dashboard lets you select the environment in project settings.
+
+Keep both secrets out of build variables, `VITE_*` variables, browser code, repository files, and screenshots. Redeploy after adding or changing them so the Function runs with the current settings. If you no longer have the token's plaintext secret, create a new Access service token, include it in the Service Auth policy, then save its ID and secret in each environment that needs it.
 
 ### 4. Create the named Tunnel connector and publish its route
 
