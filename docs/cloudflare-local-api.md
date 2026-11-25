@@ -4,7 +4,7 @@
 > Let a reviewer open the DevWiki web interface from Cloudflare while the ASP.NET Core API and its seeded SQLite database stay on the developer's computer. This is an E2E and observation setup. It does not deploy the API or copy its database to Cloudflare.
 
 > **Environment boundary**
-> Use a separate Cloudflare Pages project named `devwiki-fit` as the fit environment. Its primary URL is `devwiki-fit.pages.dev`, protected by Cloudflare Access. The repository's master branch and eventual production site remain separate.
+> Use a separate Cloudflare Pages project named `dev-wiki-fit` as the fit environment. Its primary URL is `dev-wiki-fit.pages.dev`, protected by Cloudflare Access. The repository's master branch and eventual production site remain separate.
 
 > **Recommended request path**
 > Browser → Access-protected Cloudflare Pages site → same-origin Pages Function → Access-protected Tunnel → local .NET API → local SQLite file.
@@ -47,7 +47,7 @@ The API still has a configurable exact-origin CORS policy for direct local brows
 
 ### 1. Connect a fit-only Pages project
 
-Create a Cloudflare Pages Git-integrated project named `devwiki-fit`, connect only `GemsForge/dev-wiki-api`, and use `feat/34-cloudflare-local-api` as this fit project's production branch. The Pages project's `Production` environment is the fit environment; this does not deploy `master` or change the existing `gemsforge.com` route. Its primary URL is `devwiki-fit.pages.dev`.
+Create a Cloudflare Pages Git-integrated project named `dev-wiki-fit`, connect only `GemsForge/dev-wiki-api`, and use `feat/34-cloudflare-local-api` as this fit project's production branch. The Pages project's `Production` environment is the fit environment; this does not deploy `master` or change the existing `gemsforge.com` route. Its primary URL is `dev-wiki-fit.pages.dev`.
 
 Use these Pages build settings:
 
@@ -70,9 +70,9 @@ Do not connect or deploy `master` in this fit project. Build the eventual produc
 
 ### 2. Put Access in front of the fit site
 
-In Cloudflare Zero Trust, create a Self-hosted Access application for the exact hostname `devwiki-fit.pages.dev`. Add an allow policy for the reviewer identities approved for this fit run. Keep reviewer addresses in Cloudflare Access, not in repository files. Verify each allowed reviewer can sign in and an unapproved identity is denied.
+In Cloudflare Zero Trust, create a Self-hosted Access application for the exact hostname `dev-wiki-fit.pages.dev`. Add an allow policy for the reviewer identities approved for this fit run. Keep reviewer addresses in Cloudflare Access, not in repository files. Verify each allowed reviewer can sign in and an unapproved identity is denied.
 
-If you enable branch previews for this fit-only project, also enable Pages preview Access. Preview Access does not protect the primary `devwiki-fit.pages.dev` URL. This setup does not add a custom domain; the eventual production Pages project and domain remain separate.
+If you enable branch previews for this fit-only project, also enable Pages preview Access. Preview Access does not protect the primary `dev-wiki-fit.pages.dev` URL. This setup does not add a custom domain; the eventual production Pages project and domain remain separate.
 
 ### 3. Create a named Tunnel for the local API
 
@@ -90,7 +90,7 @@ The command assumes you have created a named tunnel called `devwiki-api` and con
 
 Create a Self-hosted Access application for `devwiki-api.gemsforge.com`. Add a policy that allows the **service token** created for the Pages Function; do not add an `Everyone` allow rule. The Tunnel hostname is still internet-addressable, but Access rejects API requests without that service token.
 
-In the `devwiki-fit` project's **Production** Function variables, set:
+In the `dev-wiki-fit` project's **Production** Function variables, set:
 
 | Variable | Value / type |
 | --- | --- |
@@ -100,7 +100,7 @@ In the `devwiki-fit` project's **Production** Function variables, set:
 
 Store the client ID and secret as encrypted Pages secrets, and grant the token only to the API Access application. Do not commit the values, paste them into a build variable, or add them to the frontend. Re-deploy the fit project after setting the Function variables; runtime variables are read when requests run.
 
-These Production variables are scoped to the fit-only `devwiki-fit` project. Do not reuse the local Tunnel URL or service token in the separate future production Pages project.
+These Production variables are scoped to the fit-only `dev-wiki-fit` project. Do not reuse the local Tunnel URL or service token in the separate future production Pages project.
 
 ## Run and verify a session
 
@@ -120,7 +120,7 @@ These Production variables are scoped to the fit-only `devwiki-fit` project. Do 
 
 3. Check the local service and the protected origin. From the API host, `curl http://localhost:5110/health` should return JSON with `"status":"ok"`. A direct unauthenticated request to the API Tunnel hostname should be rejected by Access.
 
-4. Open `devwiki-fit.pages.dev` in a private browser session. Confirm each allowed reviewer authenticates, the home screen loads, and a content view loads through `/api/v1/...`. In browser developer tools, the API request should use the `devwiki-fit.pages.dev` hostname and should not contain either service-token header. Test with an unapproved identity too; it should not reach the preview. The eventual production URL is a separate project and remains unaffected.
+4. Open `dev-wiki-fit.pages.dev` in a private browser session. Confirm each allowed reviewer authenticates, the home screen loads, and a content view loads through `/api/v1/...`. In browser developer tools, the API request should use the `dev-wiki-fit.pages.dev` hostname and should not contain either service-token header. Test with an unapproved identity too; it should not reach the preview. The eventual production URL is a separate project and remains unaffected.
 
 5. If a Function request returns `502`, check that the local API and Tunnel processes are running and that the Pages service-token secrets match the API Access policy. A `503` from `/api/...` means the Function variables are missing.
 
@@ -149,7 +149,7 @@ Stop the API and `cloudflared` processes with Ctrl+C. The UI may remain deployed
 ## Limits and cost
 
 - This fit preview is not a durable API environment: the API and local SQLite file exist on the developer's machine, and the API is unavailable when that machine or Tunnel is stopped.
-- The `devwiki-fit.pages.dev` hostname is the fit environment. Its exact-host Access policy does not apply to the separate future production project or custom domain.
+- The `dev-wiki-fit.pages.dev` hostname is the fit environment. Its exact-host Access policy does not apply to the separate future production project or custom domain.
 - A Tunnel hostname is not an authorization control by itself. Access policies and a server-side service token are required for this shared configuration.
 - The Pages Function is a thin authenticated proxy. The .NET API and its content/data contract still run locally.
 - Cloudflare account plans and usage limits can change. Review the current Pages, Workers/Functions, Access, and Tunnel terms and pricing for the account before sharing broadly; no cost estimate is assumed here.
