@@ -98,6 +98,19 @@ export interface WikiConcept {
   examples: ConceptExample[];
   relatedConcepts: string[];
   guideAvailability?: ConceptGuideAvailability[];
+  plainExplanation?: string;
+  goDeeper?: ConceptDeeperLayer;
+  scenario?: string;
+}
+
+export interface ConceptStackDifference {
+  stackKey: string;
+  note: string;
+}
+
+export interface ConceptDeeperLayer {
+  tradeOffs: string[];
+  stackDifferences: ConceptStackDifference[];
 }
 
 export interface StackOption {
