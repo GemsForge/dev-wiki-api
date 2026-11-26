@@ -171,6 +171,25 @@ describe('onboarding project context', () => {
     await act(async () => root.unmount()); container.remove();
   });
 
+  it('announces a stack change once, with the action and the new count together', async () => {
+    const { store, container, root } = setup();
+    await render(store, root);
+
+    const add = container.querySelector<HTMLButtonElement>('button[aria-label="Use SQLite instead of Dapper"]')!;
+    await act(async () => { add.click(); });
+
+    const statuses = Array.from(container.querySelectorAll('[role="status"]'));
+    expect(statuses).toHaveLength(1);
+    expect(statuses[0].textContent).toBe('SQLite added instead of Dapper. 3 technologies selected.');
+    expect(container.querySelector('.setup-footer > span .sr-only')?.textContent).toBe('SQLite added instead of Dapper. ');
+
+    const chip = Array.from(container.querySelectorAll<HTMLButtonElement>('.stack-chip')).find((item) => item.textContent?.trim() === 'Redux')!;
+    await act(async () => { chip.click(); });
+    expect(statuses[0].textContent).toBe('4 technologies selected.');
+
+    await act(async () => root.unmount()); container.remove();
+  });
+
   it('keeps the heading outside the hero disclosure and reports the selection count', async () => {
     const { store, container, root } = setup();
     store.dispatch(setStack(['React']));
