@@ -18,8 +18,8 @@ public sealed class WikiConceptRepositoryTests
         var concepts = await repository.GetConceptsAsync();
         var entryPoint = await repository.GetConceptAsync("entry-point");
 
-        Assert.Equal(6, concepts.Count);
-        Assert.Equal(new[] { "entry-point", "endpoints", "data-models", "dtos", "data-access", "testing" },
+        Assert.Equal(8, concepts.Count);
+        Assert.Equal(new[] { "entry-point", "endpoints", "data-models", "dtos", "data-access", "testing", "http-request", "application-logic" },
             concepts.OrderBy(item => item.Order).Select(item => item.Id));
         Assert.NotNull(entryPoint);
         Assert.Equal(1, entryPoint.SchemaVersion);

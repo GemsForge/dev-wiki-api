@@ -67,5 +67,6 @@ app.MapGet("/api/v1/concepts/{id}", async (string id, CancellationToken cancella
         return Results.Problem("Stored concept content is invalid.", statusCode: StatusCodes.Status500InternalServerError);
     }
 });
+app.MapGet("/api/v1/maps/{projectType}", ProjectMapEndpoints.GetByProjectTypeAsync);
 
 app.Run();
