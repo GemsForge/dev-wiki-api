@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>devwiki concept map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --forest:#1F4D3A; --forest-2:#2E6B52; --night:#102A20; --ink:#16201C; --sub:#4A5852;
+  --mist:#EEF3F0; --paper:#FFFFFF; --line:#D3DDD8;
+  --hi:#F2E15B; --sky:#CFE3F5; --rose:#F7D9D2; --lime:#E2EFC4; --lilac:#E3DDF5;
+  --sec:#E0735F; --mod:#4F86C6; --test:#7BA33A;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--mist);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--forest-2);outline-offset:3px;border-radius:6px}
+.logo{display:inline-flex;align-items:center;gap:10px;text-decoration:none}
+.logo .mark{width:36px;height:36px;border-radius:50%;background:var(--forest);color:#fff;display:grid;place-items:center;font:800 15px "Bricolage Grotesque",sans-serif}
+.logo .word{font:400 20px "Bricolage Grotesque",sans-serif}
+.logo .word b{font-weight:800}
+h1,h2,h3,h4{font-family:"Bricolage Grotesque",sans-serif;letter-spacing:-.015em;margin:0}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line)}
+.top-in{max-width:1200px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:24px}
+.tabs{display:flex;gap:4px;margin-left:16px}
+.tabs a{text-decoration:none;padding:8px 14px;border-radius:10px;font-weight:700;color:var(--sub)}
+.tabs a[aria-current="page"]{background:var(--mist);color:var(--ink)}
+.streak{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--sub)}
+.streak b{background:var(--hi);color:var(--ink);border-radius:8px;padding:3px 9px}
+
+.page{max-width:1200px;margin:0 auto;padding:32px 16px 96px}
+.screen{margin-top:72px;scroll-margin-top:80px}
+.screen:first-child{margin-top:0}
+.screen-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px 32px;margin-bottom:24px}
+.screen-head h2{font-weight:800;font-size:clamp(1.9rem,4.5vw,3rem);line-height:1.02}
+.screen-head p{margin:8px 0 0;color:var(--sub);max-width:58ch}
+.lens-note{font-size:14px;color:var(--sub);display:flex;align-items:center;gap:8px}
+.lens-note span{background:var(--paper);border:1.5px solid var(--line);border-radius:999px;padding:5px 12px;color:var(--ink);font-weight:700}
+
+/* ---------- MAP ---------- */
+.map{background:var(--night);color:#E9F1EC;border-radius:26px;padding:32px 28px 28px;overflow:hidden}
+.map-scroll{overflow-x:auto;padding-bottom:6px}
+.map-grid{min-width:880px;display:grid;grid-template-columns:120px repeat(6,1fr);column-gap:0}
+.flow-label{font-size:13px;color:#86A396;align-self:center}
+.node-cell{position:relative;display:flex;justify-content:center;padding:0 6px}
+.node-cell::before{content:"";position:absolute;top:50%;left:0;right:0;height:4px;margin-top:-2px;background:#2F5446}
+.node-cell.walked::before{background:var(--hi)}
+.node-cell:first-of-type::before{left:50%}
+.node-cell:last-of-type::before{right:50%}
+.node{position:relative;z-index:1;width:100%;max-width:138px;background:#18392C;border:2px solid #2F5446;border-radius:16px;padding:12px;text-align:left;cursor:pointer;color:#E9F1EC;transition:transform .15s,border-color .15s}
+.node:hover{transform:translateY(-2px);border-color:#5C8F79}
+.node[aria-pressed="true"]{background:var(--hi);border-color:var(--hi);color:var(--ink)}
+.node .n{font:800 1.05rem/1.15 "Bricolage Grotesque",sans-serif;display:block;padding-right:20px}
+.node .d{font-size:12.5px;line-height:1.35;color:#A9C2B6;display:block;margin-top:4px}
+.node[aria-pressed="true"] .d{color:#3D3A12}
+.node.edge{background:transparent;border-style:dashed;cursor:default}
+.node.edge:hover{transform:none;border-color:#2F5446}
+.ring{position:absolute;top:10px;right:10px;width:18px;height:18px;border-radius:50%;background:conic-gradient(var(--hi) calc(var(--p)*1%),#2F5446 0)}
+.ring::after{content:"";position:absolute;inset:4px;border-radius:50%;background:#18392C}
+.node[aria-pressed="true"] .ring{background:conic-gradient(var(--forest) calc(var(--p)*1%),rgba(0,0,0,.15) 0)}
+.node[aria-pressed="true"] .ring::after{background:var(--hi)}
+.layers-title{grid-column:1/-1;margin:28px 0 10px;font-size:14px;color:#A9C2B6}
+.layers-title b{color:#E9F1EC}
+.layer-name{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;padding:6px 0;background:none;border:0;cursor:pointer;color:#E9F1EC;text-align:left}
+.layer-name i{width:10px;height:10px;border-radius:3px;background:var(--c)}
+.layer-cell{position:relative;display:flex;align-items:center;justify-content:center;min-height:38px}
+.layer-cell::before{content:"";position:absolute;left:0;right:0;top:50%;height:10px;margin-top:-5px;background:var(--c);opacity:.22}
+.layer-row-first::before{border-radius:5px 0 0 5px}
+.touch{position:relative;z-index:1;font-size:11.5px;line-height:1.2;background:var(--c);color:#fff;border-radius:8px;padding:4px 8px;max-width:128px;text-align:center}
+.layer-on .touch{outline:2px solid #fff;outline-offset:2px}
+.map-foot{margin-top:22px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;border-top:1px solid #24443A;padding-top:18px}
+.map-foot p{margin:0;color:#A9C2B6;font-size:15px}
+.map-foot p b{color:#E9F1EC}
+.btn{border:0;border-radius:12px;padding:12px 18px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.primary{background:var(--hi);color:var(--ink)}
+.btn.dark{background:var(--forest);color:#fff}
+.btn.soft{background:var(--paper);color:var(--ink);border:2px solid var(--ink)}
+
+/* ---------- DECK ---------- */
+.deck{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:32px;align-items:start}
+.deck-main{display:flex;flex-direction:column;align-items:center;gap:18px}
+.bar-progress{display:flex;gap:6px;width:100%;max-width:660px}
+.bar-progress span{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.bar-progress span.known{background:var(--forest)}
+.bar-progress span.now{background:var(--hi)}
+.deck-meta{width:100%;max-width:660px;display:flex;justify-content:space-between;font-size:14px;color:var(--sub)}
+.card{perspective:1600px;width:100%;max-width:660px;height:430px;cursor:pointer;border:0;background:none;padding:0;text-align:left}
+.card-in{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.card.flipped .card-in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:26px;padding:34px 36px;display:flex;flex-direction:column}
+.front{background:var(--paper);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--ink)}
+.front .tag{align-self:start;font-size:13px;font-weight:700;background:var(--sky);border-radius:8px;padding:4px 10px}
+.front .q{font:600 clamp(1.5rem,3.4vw,2.3rem)/1.18 "Bricolage Grotesque",sans-serif;margin:18px 0 0}
+.front .hint{margin-top:auto;color:var(--sub);font-size:14px;display:flex;justify-content:space-between;gap:12px}
+.back{background:var(--forest);color:#fff;transform:rotateY(180deg);gap:16px;box-shadow:6px 6px 0 var(--ink)}
+.back .ans{font:600 clamp(1.25rem,2.6vw,1.6rem)/1.25 "Bricolage Grotesque",sans-serif;margin:0}
+.mini-flow{display:flex;align-items:stretch;gap:0;flex-wrap:wrap}
+.mini-flow div{background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.3);border-radius:12px;padding:10px 12px;font-size:14px;flex:1 1 120px;position:relative}
+.mini-flow div+div{margin-left:22px}
+.mini-flow div+div::before{content:"";position:absolute;left:-20px;top:50%;width:16px;height:2px;background:var(--hi)}
+.mini-flow b{display:block;color:var(--hi);font-size:13px}
+.looks{margin-top:auto}
+.looks p{margin:0 0 8px;font-size:13px;color:#BFD6CB}
+.looks ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.looks li{font:600 12.5px "JetBrains Mono",monospace;background:rgba(0,0,0,.25);border-radius:8px;padding:5px 9px}
+.looks li span{font-family:"Atkinson Hyperlegible",sans-serif;font-weight:400;color:#BFD6CB;margin-left:6px}
+.rate{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.rate button{border:2px solid var(--ink);background:var(--paper);border-radius:14px;padding:11px 18px;font-weight:700;cursor:pointer}
+.rate button.good{background:var(--hi)}
+.rate[hidden]{display:none}
+.side h3{font-size:1.1rem;margin:0 0 12px}
+.side section+section{margin-top:28px}
+.terms{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.terms li{background:var(--paper);border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.terms .s{font-size:13px;color:var(--sub)}
+.terms .s.learn{color:#9A5B12}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.modes a{display:block;text-decoration:none;border-radius:14px;padding:14px;font-weight:700;font-size:15px}
+.modes small{display:block;font-weight:400;color:var(--sub);font-size:13px}
+.modes a:nth-child(1){background:var(--sky)}
+.modes a:nth-child(2){background:var(--rose)}
+.modes a:nth-child(3){background:var(--lime)}
+.modes a:nth-child(4){background:var(--lilac)}
+
+/* ---------- CHECK ---------- */
+.check{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.panel{background:var(--paper);border-radius:22px;padding:26px;border:1.5px solid var(--line)}
+.panel h3{font-size:1.35rem;margin-bottom:6px}
+.panel>p{margin:0 0 18px;color:var(--sub);font-size:15px}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.match .col{display:grid;gap:8px;align-content:start}
+.tile{border:2px solid var(--line);background:var(--mist);border-radius:12px;padding:12px;cursor:pointer;text-align:left;min-height:52px;transition:background .15s,border-color .15s,opacity .3s}
+.tile.code{font:600 13.5px "JetBrains Mono",monospace;background:var(--paper)}
+.tile small{display:block;font:400 12px "Atkinson Hyperlegible",sans-serif;color:var(--sub);margin-top:2px}
+.tile[aria-pressed="true"]{border-color:var(--ink);background:var(--hi)}
+.tile.ok{background:var(--lime);border-color:var(--test);cursor:default}
+.tile.no{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.result{margin-top:14px;font-weight:700;min-height:1.5em}
+.place{position:relative}
+.place-flow{display:grid;gap:8px;counter-reset:s}
+.slot{display:flex;align-items:center;gap:12px;border:2px dashed var(--line);border-radius:12px;padding:6px 6px 6px 14px;min-height:52px}
+.slot .lbl{flex:1;font-weight:700}
+.slot .lbl small{display:block;font-weight:400;color:var(--sub);font-size:13px}
+.slot button{border:0;border-radius:10px;padding:9px 12px;background:var(--mist);font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
+.slot.right{border-style:solid;border-color:var(--test);background:#F2F8E6}
+.slot.right button{background:var(--test);color:#fff}
+.slot.wrong button{background:var(--rose)}
+.explain{margin-top:14px;background:var(--mist);border-radius:14px;padding:14px 16px;font-size:15px}
+.explain[hidden]{display:none}
+.explain b{display:block;margin-bottom:2px}
+
+.legend{margin-top:56px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.legend div{background:var(--paper);border-radius:16px;padding:16px 18px;font-size:15px;color:var(--sub)}
+.legend b{display:block;color:var(--ink);font-family:"Bricolage Grotesque",sans-serif;font-size:1.05rem;margin-bottom:4px}
+
+@media (max-width:900px){
+  .deck,.check,.legend{grid-template-columns:1fr}
+  .tabs{display:none}
+  .card{height:500px}
+  .face{padding:24px}
+  .map{padding:22px 16px}
+}
+@media (max-width:520px){
+  .match{grid-template-columns:1fr}
+  .streak span{display:none}
+}
+@media (prefers-reduced-motion:reduce){.card-in,.node,.tile{transition:none}.tile.no{animation:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="logo" href="#map"><span class="mark">d.</span><span class="word"><b>dev</b>wiki</span></a>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#map" aria-current="page">Map</a>
+      <a href="#deck">Decks</a>
+      <a href="#check">Check</a>
+    </nav>
+    <div class="streak"><span>Due for review</span><b>8 cards</b></div>
+  </div>
+</header>
+
+<main class="page">
+  <!-- MAP -->
+  <section class="screen" id="map" aria-labelledby="map-h">
+    <div class="screen-head">
+      <div>
+        <h2 id="map-h">How any web API fits together</h2>
+        <p>Follow a request from the moment it arrives to the moment it leaves. Pick a stop to study it. The layers underneath apply at every stop, in every language.</p>
+      </div>
+      <div class="lens-note">Showing <span>Any stack</span></div>
+    </div>
+
+    <div class="map">
+      <div class="map-scroll">
+        <div class="map-grid" id="grid">
+          <div class="flow-label">The request</div>
+        </div>
+      </div>
+      <div class="map-foot">
+        <p id="map-status">You've walked <b>2 of 5</b> stops. Next up: <b>Routing</b>.</p>
+        <a class="btn primary" href="#deck" id="study-btn">Study Entry point</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- DECK -->
+  <section class="screen" id="deck" aria-labelledby="deck-h">
+    <div class="screen-head">
+      <div>
+        <h2 id="deck-h">Entry point deck</h2>
+        <p>One idea per card. Flip it, then be honest about how well you knew it. Cards you miss come back sooner.</p>
+      </div>
+    </div>
+    <div class="deck">
+      <div class="deck-main">
+        <div class="deck-meta"><span id="card-count">Card 1 of 6</span><span>Space flips the card</span></div>
+        <div class="bar-progress" id="bar" aria-hidden="true"></div>
+        <button class="card" id="card" aria-label="Flip card">
+          <div class="card-in">
+            <div class="face front">
+              <span class="tag" id="c-tag"></span>
+              <p class="q" id="c-q"></p>
+              <div class="hint"><span>Think of your answer, then flip</span><span id="c-layer"></span></div>
+            </div>
+            <div class="face back">
+              <p class="ans" id="c-a"></p>
+              <div class="mini-flow" id="c-flow"></div>
+              <div class="looks">
+                <p>Where you'll find it</p>
+                <ul id="c-looks"></ul>
+              </div>
+            </div>
+          </div>
+        </button>
+        <div class="rate" id="rate" hidden>
+          <button data-r="learn">Still learning</button>
+          <button data-r="almost">Almost</button>
+          <button class="good" data-r="known">Got it</button>
+        </div>
+      </div>
+      <aside class="side">
+        <section>
+          <h3>In this deck</h3>
+          <ul class="terms" id="terms"></ul>
+        </section>
+        <section>
+          <h3>Other ways to study</h3>
+          <div class="modes">
+            <a href="#deck">Flashcards<small>Flip and rate</small></a>
+            <a href="#check">Match<small>Files to ideas</small></a>
+            <a href="#check">Place it<small>Find it on the map</small></a>
+            <a href="#map">Map<small>See the whole system</small></a>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </section>
+
+  <!-- CHECK -->
+  <section class="screen" id="check" aria-labelledby="check-h">
+    <div class="screen-head">
+      <div>
+        <h2 id="check-h">Check what you know</h2>
+        <p>Different languages, same ideas. If you can spot the idea in a stack you've never used, you've got it.</p>
+      </div>
+    </div>
+    <div class="check">
+      <div class="panel">
+        <h3>Match the file to its job</h3>
+        <p>Pick a file, then the idea it belongs to.</p>
+        <div class="match">
+          <div class="col" id="files"></div>
+          <div class="col" id="ideas"></div>
+        </div>
+        <div class="result" id="match-result" role="status"></div>
+      </div>
+      <div class="panel place">
+        <h3>Where does it belong?</h3>
+        <p>A user sends <code>{"name": ""}</code> to create a habit. Where should the request be rejected?</p>
+        <div class="place-flow" id="slots"></div>
+        <div class="explain" id="explain" hidden role="status"></div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <div><b>Map</b>The system as a flow. Ideas first, no syntax until you ask for it.</div>
+      <div><b>Decks</b>Each stop on the map is a deck. Missed cards come back for review.</div>
+      <div><b>Check</b>Questions use several stacks at once, so you learn the idea, not one language.</div>
+    </div>
+  </section>
+</main>
+
+<script>
+const stops=[
+  {id:'req',name:'Request',d:'Someone calls your API',edge:true},
+  {id:'entry',name:'Entry point',d:'Start the app and wire it up',p:80,walked:true},
+  {id:'route',name:'Routing',d:'Send each URL to the right code',p:40,walked:true},
+  {id:'logic',name:'Logic',d:'Decide what should happen',p:10},
+  {id:'data',name:'Data',d:'Read and save information',p:0},
+  {id:'res',name:'Response',d:'Send back a result',p:0},
+];
+const layers=[
+  {id:'sec',name:'Security',c:'var(--sec)',t:{req:'HTTPS only',entry:'Load secrets safely',route:'Who is calling?',logic:'Validate input',data:'Safe queries',res:'Hide internal errors'}},
+  {id:'mod',name:'Modularity',c:'var(--mod)',t:{entry:'Register parts',route:'One file per feature',logic:'Small services',data:'Repository boundary',res:'Shared shapes'}},
+  {id:'test',name:'Testing',c:'var(--test)',t:{entry:'App starts',route:'Right status codes',logic:'Rules hold',data:'Saves round-trip'}},
+];
+const grid=document.getElementById('grid');
+stops.forEach(s=>{
+  const cell=document.createElement('div');
+  cell.className='node-cell'+(s.walked?' walked':'');
+  const b=document.createElement('button');
+  b.className='node'+(s.edge?' edge':'');
+  b.innerHTML=(s.edge?'':`<span class="ring" style="--p:${s.p}" aria-hidden="true"></span>`)+`<span class="n">${s.name}</span><span class="d">${s.d}</span>`;
+  if(s.edge){b.disabled=true}else{b.setAttribute('aria-pressed',s.id==='entry');b.dataset.id=s.id;b.addEventListener('click',()=>selectStop(s.id))}
+  cell.appendChild(b);grid.appendChild(cell);
+});
+const lt=document.createElement('div');lt.className='layers-title';lt.innerHTML='<b>Always on.</b> These layers matter at every stop, whatever the language.';grid.appendChild(lt);
+layers.forEach(l=>{
+  const n=document.createElement('button');n.className='layer-name';n.style.setProperty('--c',l.c);n.innerHTML=`<i></i>${l.name}`;
+  n.addEventListener('click',()=>{grid.querySelectorAll(`[data-layer]`).forEach(x=>x.classList.toggle('layer-on',x.dataset.layer===l.id&&!x.classList.contains('layer-on')))});
+  grid.appendChild(n);
+  stops.forEach((s,i)=>{const c=document.createElement('div');c.className='layer-cell'+(i===0?' layer-row-first':'');c.dataset.layer=l.id;c.style.setProperty('--c',l.c);if(l.t[s.id])c.innerHTML=`<span class="touch">${l.t[s.id]}</span>`;grid.appendChild(c)});
+});
+
+const decks={
+  entry:{title:'Entry point',cards:[
+    {tag:'Entry point',layer:'',q:'Every project has exactly one. What does it do?',a:'It starts the app: read settings, plug in the parts, then start listening.',flow:[['First','Read settings'],['Then','Plug in parts'],['Last','Start listening']],looks:[['Program.cs','.NET'],['main.swift','Vapor'],['index.ts','Express'],['main.py','FastAPI'],['main.go','Go']]},
+    {tag:'Entry point',layer:'Modularity',q:'Why should the entry point stay short?',a:'It only connects parts. The work lives in modules it registers, so you can swap them.',flow:[['Entry','Registers'],['Module','Does the work'],['Swap','Without touching entry']],looks:[['AddScoped<…>','.NET'],['app.register()','Fastify'],['Depends()','FastAPI']]},
+    {tag:'Entry point',layer:'Security',q:'Where do passwords and API keys come from at startup?',a:'From the environment or a secret store, never from code you commit.',flow:[['Store','Env or vault'],['Load','At startup'],['Use','Through config']],looks:[['appsettings + user-secrets','.NET'],['.env + dotenv','Node'],['Environment.get','Vapor']]},
+  ],terms:[['Settings','known'],['Register parts','known'],['Start listening','known'],['Secrets','learn'],['Lifetimes','learn'],['Shutdown','learn']]},
+  route:{title:'Routing',cards:[
+    {tag:'Routing',layer:'',q:'A request arrives for GET /habits/today. What decides which code runs?',a:'The router matches the method and path to one handler.',flow:[['Match','Method + path'],['Pick','One handler'],['Run','Return a result']],looks:[['MapGet','.NET'],['app.get','Express / Vapor'],['@app.get','FastAPI']]},
+    {tag:'Routing',layer:'Security',q:'Where should "is this user allowed?" be checked?',a:'Before the handler runs, in a shared step every route passes through.',flow:[['Request','Arrives'],['Gate','Check identity'],['Handler','Only if allowed']],looks:[['RequireAuthorization','.NET'],['middleware','Express'],['Depends(auth)','FastAPI']]},
+  ],terms:[['Method + path','known'],['Handlers','learn'],['Route groups','learn'],['Middleware','learn']]},
+  logic:{title:'Logic',cards:[{tag:'Logic',layer:'Security',q:'Who should you trust: the data a user sent, or your own rules?',a:'Your rules. Check every input before acting on it.',flow:[['Input','Untrusted'],['Validate','Against rules'],['Act','Only on clean data']],looks:[['FluentValidation','.NET'],['zod','TypeScript'],['pydantic','Python']]}],terms:[['Validation','learn'],['Services','learn']]},
+  data:{title:'Data',cards:[{tag:'Data',layer:'Modularity',q:'Why put database code behind one boundary?',a:'So the rest of the app asks for data without knowing where it lives.',flow:[['Logic','Asks for habits'],['Repository','Knows the database'],['Store','SQLite, Postgres…']],looks:[['IHabitRepository','.NET'],['HabitRepo','TypeScript'],['Fluent model','Vapor']]}],terms:[['Repositories','learn'],['Queries','learn']]},
+  res:{title:'Response',cards:[{tag:'Response',layer:'Security',q:'Something crashed. What should the caller see?',a:'A clear status and a safe message. Never stack traces or internals.',flow:[['Fail','Inside the app'],['Log','Full detail, privately'],['Reply','Safe message']],looks:[['ProblemDetails','.NET'],['error handler','Express'],['HTTPException','FastAPI']]}],terms:[['Status codes','learn'],['Error shape','learn']]},
+};
+let cur='entry',idx=0;
+const $=id=>document.getElementById(id);
+const card=$('card');
+function render(){
+  const dk=decks[cur],c=dk.cards[idx];
+  card.classList.remove('flipped');$('rate').hidden=true;
+  $('deck-h').textContent=dk.title+' deck';
+  $('c-tag').textContent=c.tag;$('c-q').textContent=c.q;$('c-a').textContent=c.a;
+  $('c-layer').textContent=c.layer?c.layer+' layer':'';
+  $('c-flow').innerHTML=c.flow.map(f=>`<div><b>${f[0]}</b>${f[1]}</div>`).join('');
+  $('c-looks').innerHTML=c.looks.map(l=>`<li>${l[0].replace(/</g,'&lt;')}<span>${l[1]}</span></li>`).join('');
+  $('card-count').textContent=`Card ${idx+1} of ${dk.cards.length}`;
+  $('bar').innerHTML=dk.cards.map((_,i)=>`<span class="${i<idx?'known':i===idx?'now':''}"></span>`).join('');
+  $('terms').innerHTML=dk.terms.map(t=>`<li>${t[0]}<span class="s ${t[1]==='learn'?'learn':''}">${t[1]==='known'?'Known':'Learning'}</span></li>`).join('');
+}
+function flip(){card.classList.toggle('flipped');$('rate').hidden=!card.classList.contains('flipped')}
+card.addEventListener('click',flip);
+$('rate').addEventListener('click',e=>{if(!e.target.dataset.r)return;idx=(idx+1)%decks[cur].cards.length;render()});
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&document.activeElement===document.body){const r=card.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0){e.preventDefault();flip()}}});
+function selectStop(id){
+  cur=id;idx=0;render();
+  grid.querySelectorAll('.node[data-id]').forEach(n=>n.setAttribute('aria-pressed',n.dataset.id===id));
+  $('study-btn').textContent='Study '+decks[id].title;
+}
+render();
+
+/* match */
+const pairs=[['Program.cs','.NET','Entry point'],['routes/habits.ts','Express','Routing'],['HabitRepository.swift','Vapor','Data'],['validators.py','FastAPI','Logic']];
+const shuffled=[...pairs].sort((a,b)=>a[2]>b[2]?1:-1);
+let pickedFile=null,matched=0;
+$('files').innerHTML=pairs.map((p,i)=>`<button class="tile code" data-i="${i}" aria-pressed="false">${p[0]}<small>${p[1]}</small></button>`).join('');
+$('ideas').innerHTML=shuffled.map(p=>`<button class="tile" data-idea="${p[2]}" aria-pressed="false">${p[2]}</button>`).join('');
+$('files').addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t||t.classList.contains('ok'))return;$('files').querySelectorAll('.tile').forEach(x=>x.setAttribute('aria-pressed',x===t));pickedFile=+t.dataset.i});
+$('ideas').addEventListener('click',e=>{
+  const t=e.target.closest('.tile');if(!t||t.classList.contains('ok'))return;
+  if(pickedFile===null){$('match-result').textContent='Pick a file first.';return}
+  const f=$('files').querySelector(`[data-i="${pickedFile}"]`);
+  if(pairs[pickedFile][2]===t.dataset.idea){[f,t].forEach(x=>{x.classList.add('ok');x.setAttribute('aria-pressed','false')});matched++;$('match-result').textContent=matched===pairs.length?'All matched. Four languages, four ideas you already knew.':`${matched} of ${pairs.length} matched.`}
+  else{t.classList.remove('no');void t.offsetWidth;t.classList.add('no');$('match-result').textContent=`Not quite. ${pairs[pickedFile][0]} doesn't do that job.`}
+  pickedFile=null;
+});
+
+/* place it */
+const slots=[['Entry point','At startup',false,'Startup runs once, before any request arrives. It can\'t see this name.'],['Routing','Picks the handler',false,'The router only knows the URL. It doesn\'t look inside the body.'],['Logic','Applies your rules',true,'Right. Your rules decide that a habit needs a name, so validation lives with the logic, before anything is saved.'],['Data','Saves the habit',false,'Too late. By now you\'re trusting bad input. The database is a last safety net, not the check.']];
+$('slots').innerHTML=slots.map((s,i)=>`<div class="slot" data-i="${i}"><span class="lbl">${s[0]}<small>${s[1]}</small></span><button data-i="${i}">Reject here</button></div>`).join('');
+$('slots').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const s=slots[+b.dataset.i];const row=b.parentElement;
+  $('slots').querySelectorAll('.slot').forEach(r=>r.classList.remove('wrong'));
+  row.classList.add(s[2]?'right':'wrong');if(s[2])b.textContent='Correct';
+  $('explain').hidden=false;$('explain').innerHTML=`<b>${s[2]?'Correct':'Not here'}</b>${s[3]}`;
+});
+</script>
+</body>
+</html>

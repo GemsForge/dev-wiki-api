@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>devwiki design selection</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --forest:#1F4D3A;--forest-2:#2E6B52;--night:#102A20;--night-raised:#18392C;--night-line:#2F5446;
+  --ink:#16201C;--sub:#4A5852;--page:#FAFCFB;--surface:#FFFFFF;--surface-soft:#E4ECE7;--line:#D3DDD8;--mist:#DCE8E1;
+  --trail:#F2E15B;--sec:#E0735F;--mod:#4F86C6;--test:#7BA33A;
+  --common:#A9C2B6;--rare:#4F86C6;--epic:#8B6FC6;--legendary:#F2E15B;
+  --display:"Bricolage Grotesque",system-ui,sans-serif;
+  --body:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 var(--body)}
+.wrap{max-width:1120px;margin:0 auto;padding:40px 20px 96px}
+h1,h2,h3{font-family:var(--display);letter-spacing:-.015em;margin:0}
+h1{font-weight:800;font-size:clamp(2rem,5vw,3rem);line-height:1.05}
+h2{font-weight:800;font-size:1.6rem;margin-bottom:6px}
+h3{font-weight:700;font-size:1.1rem}
+.logo{display:inline-flex;align-items:center;gap:10px;margin-bottom:20px}
+.logo .mark{width:36px;height:36px;border-radius:50%;background:var(--forest);color:#fff;display:grid;place-items:center;font:800 15px var(--display)}
+.logo .word{font:400 20px var(--display)}.logo .word b{font-weight:800}
+.lead{max-width:64ch;color:var(--sub);margin:10px 0 0}
+.picks{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.picks span{font:600 13px var(--mono);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:4px 10px}
+.picks span b{color:var(--forest)}
+section{margin-top:64px}
+section>p{margin:0 0 20px;color:var(--sub);max-width:70ch}
+.why{font-size:14px;color:var(--sub);background:var(--surface-soft);border-radius:10px;padding:10px 14px;margin-top:14px;max-width:70ch}
+.why b{color:var(--ink)}
+code{font-family:var(--mono);font-size:.9em}
+
+/* signature: schematic */
+.schem{background:var(--night);border-radius:22px;padding:24px;color:#E9F1EC}
+.schem svg{width:100%;height:auto;display:block}
+.schem-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center;border-top:1px solid #24443A;margin-top:16px;padding-top:14px;font-size:15px;color:#A9C2B6}
+.schem-foot b{color:#E9F1EC}
+.btn{border:0;border-radius:10px;padding:11px 16px;font:700 15px var(--body);background:var(--trail);color:#16201C}
+
+/* cards */
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.card{border-radius:12px;border:5px solid var(--f);background:var(--forest);color:#fff;display:flex;flex-direction:column;min-height:250px;overflow:hidden}
+.card .band{background:var(--f);color:var(--bt,#fff);font:800 13px var(--display);padding:6px 10px;display:flex;justify-content:space-between;letter-spacing:.02em}
+.card .band span:last-child{font-family:var(--mono);font-weight:600}
+.card .q{font:700 1.15rem/1.2 var(--display);padding:12px 12px 0;margin:0}
+.card .stacks{display:flex;gap:4px;padding:0 10px;margin-top:auto}
+.card .stacks span{flex:1;text-align:center;background:rgba(255,255,255,.13);border-radius:5px;font:600 11px var(--mono);padding:3px 0}
+.card .rar{display:flex;justify-content:space-between;font:600 11px var(--mono);padding:8px 10px 9px;color:#CFE0D7}
+.card.legendary{--bt:#16201C}
+.collection{margin-top:20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 18px;font-size:15px}
+.collection .slots{display:flex;gap:6px}
+.collection .slots i{width:22px;height:30px;border-radius:4px;border:2px solid var(--line)}
+.collection .slots i.on{border-color:var(--common);background:var(--forest)}
+.collection .slots i.on.r{border-color:var(--rare)}
+.badge{display:inline-flex;align-items:center;gap:6px;font:700 13px var(--body);background:var(--mist);border-radius:999px;padding:4px 12px;color:var(--forest)}
+
+/* palette */
+.themes{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.theme{border-radius:16px;padding:18px;border:1px solid var(--line)}
+.theme.dark{background:#0E1A15;color:#E9F1EC;border-color:#2A4136}
+.theme.light{background:var(--page)}
+.theme h3{margin-bottom:12px}
+.sw{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sw div{font:600 11px/1.3 var(--mono);display:flex;flex-direction:column;gap:4px}
+.sw i{display:block;height:44px;border-radius:8px;border:1px solid rgba(0,0,0,.08)}
+.dark .sw i{border-color:rgba(255,255,255,.1)}
+.sw span{opacity:.75;font-weight:400}
+.group{font:700 12px var(--body);text-transform:uppercase;letter-spacing:.06em;opacity:.7;margin:16px 0 8px}
+
+/* type */
+.type{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.tcard{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.tcard .role{font:600 12px var(--mono);color:var(--sub)}
+.tcard .big{font-size:2.3rem;line-height:1.05}
+.d .big{font:800 2.3rem/1.05 var(--display);letter-spacing:-.02em}
+.b .big{font:700 2.1rem/1.1 var(--body)}
+.m .big{font:600 1.6rem/1.2 var(--mono)}
+.tcard p{margin:0;font-size:14px;color:var(--sub)}
+.scale{margin-top:18px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:6px}
+.scale div{display:flex;align-items:baseline;gap:16px}
+.scale small{font:600 12px var(--mono);color:var(--sub);width:70px;flex:none}
+.scale span{font-family:var(--display);font-weight:700;line-height:1.1}
+
+/* rejected */
+.rej{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.rej div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:14.5px;color:var(--sub)}
+.rej b{display:block;color:var(--ink);font-family:var(--display);font-size:1rem;margin-bottom:2px}
+.rej code{background:var(--surface-soft);border-radius:4px;padding:1px 5px}
+
+footer{margin-top:64px;font-size:14px;color:var(--sub);border-top:1px solid var(--line);padding-top:16px}
+
+@media (max-width:900px){.cards{grid-template-columns:1fr 1fr}.themes,.type,.rej{grid-template-columns:1fr}}
+@page{size:A4;margin:12mm}
+@media print{body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.wrap{padding:0}section{margin-top:36px}h2{break-after:avoid}section>p{break-after:avoid}.schem,.card,.theme,.tcard,.scale,.rej div,.why,.collection{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="logo"><span class="mark">d.</span><span class="word"><b>dev</b>wiki</span></div>
+  <h1>Design selection</h1>
+  <p class="lead">The look chosen through two rounds of side-by-side options. A map of a real system, cards worth collecting, and colors that stay fresh and soft, because coding is already hard. The full rules live in <code>design/DESIGN-BRIEF.md</code>.</p>
+  <div class="picks"><span>Display font <b>T3</b></span><span>Colors <b>P1</b> (P3 second)</span><span>Cards <b>C3</b></span><span>Map <b>M2</b></span><span>Body font <b>B5</b></span><span>Code font <b>K1</b></span></div>
+  <p class="lead" style="font-size:14px">Bold codes are your picks. Anything labeled <b>proposed</b> on this page is a suggestion, not a decision.</p>
+
+  <!-- MAP -->
+  <section>
+    <h2>The system schematic</h2>
+    <p>The map is drawn like a circuit board: parts are small boxes joined by right-angle wiring, with monospace labels. It branches, because there's more than one way to build a system. Wiring lights up yellow as you learn. Security, modularity and testing run underneath as three traces.</p>
+    <div class="schem">
+      <svg viewBox="0 0 1000 330" font-family="'IBM Plex Mono', monospace" font-size="15" role="img" aria-label="Schematic: Request, Entry point, Routing, then Logic either via a filter or a service, Data, Response. Entry point and Routing done; Logic is next.">
+        <!-- unlit wiring -->
+        <g fill="none" stroke="#2F5446" stroke-width="4">
+          <path d="M70 80 H200"/><path d="M290 80 H340 V170 H420"/>
+          <path d="M510 170 H560 V90 H620"/><path d="M510 170 H560 V250 H620"/>
+          <path d="M710 90 H760 V170 H790"/><path d="M710 250 H760 V170"/><path d="M880 170 H930"/>
+        </g>
+        <!-- lit wiring -->
+        <g fill="none" stroke="#F2E15B" stroke-width="4"><path d="M70 80 H200"/><path d="M290 80 H340 V170 H420"/></g>
+        <!-- parts -->
+        <g font-size="14">
+          <rect x="20" y="58" width="50" height="44" rx="5" fill="#102A20" stroke="#2F5446" stroke-width="2" stroke-dasharray="5 4"/>
+          <text x="45" y="125" fill="#86A396" text-anchor="middle">request</text>
+
+          <rect x="200" y="54" width="90" height="52" rx="5" fill="#F2E15B"/>
+          <text x="245" y="85" fill="#16201C" text-anchor="middle" font-weight="600">entry</text>
+          <text x="245" y="130" fill="#A9C2B6" text-anchor="middle">Program.cs</text>
+
+          <rect x="420" y="144" width="90" height="52" rx="5" fill="#F2E15B"/>
+          <text x="465" y="175" fill="#16201C" text-anchor="middle" font-weight="600">routing</text>
+          <text x="465" y="220" fill="#A9C2B6" text-anchor="middle">MapGet</text>
+
+          <rect x="620" y="64" width="90" height="52" rx="5" fill="#18392C" stroke="#F2E15B" stroke-width="3"/>
+          <text x="665" y="95" fill="#E9F1EC" text-anchor="middle" font-weight="600">filter</text>
+          <rect x="620" y="224" width="90" height="52" rx="5" fill="#18392C" stroke="#F2E15B" stroke-width="3"/>
+          <text x="665" y="255" fill="#E9F1EC" text-anchor="middle" font-weight="600">service</text>
+          <text x="665" y="45" fill="#F2E15B" text-anchor="middle" font-size="13">logic · next up</text>
+          <text x="665" y="302" fill="#A9C2B6" text-anchor="middle" font-size="12">two valid paths</text>
+
+          <rect x="790" y="144" width="90" height="52" rx="5" fill="#18392C" stroke="#2F5446" stroke-width="2"/>
+          <text x="835" y="175" fill="#A9C2B6" text-anchor="middle">data</text>
+          <rect x="930" y="148" width="50" height="44" rx="5" fill="#102A20" stroke="#2F5446" stroke-width="2" stroke-dasharray="5 4"/>
+          <text x="955" y="215" fill="#86A396" text-anchor="middle">resp</text>
+        </g>
+      </svg>
+      <svg viewBox="0 0 1000 80" font-family="Manrope, sans-serif" font-size="14" aria-hidden="true" style="margin-top:8px">
+        <g stroke-width="4"><line x1="140" y1="14" x2="990" y2="14" stroke="#E8836F"/><line x1="140" y1="40" x2="990" y2="40" stroke="#6A9BD6"/><line x1="140" y1="66" x2="990" y2="66" stroke="#8DB84A"/></g>
+        <g fill="#E9F1EC" font-weight="700"><text x="0" y="19">Security</text><text x="0" y="45">Modularity</text><text x="0" y="71">Testing</text></g>
+      </svg>
+      <div class="schem-foot"><span><b>2 of 5</b> parts learned. Next up: <b>Logic</b>, two ways to wire it.</span><button class="btn">Study Logic</button></div>
+    </div>
+    <div class="why"><b>Why M2:</b> "system designing isn't always streamlined, and there are several ways to implement a concept."</div>
+  </section>
+
+  <!-- CARDS -->
+  <section>
+    <h2>Collectible cards</h2>
+    <p>Every card is knowledge worth obtaining. It has a frame, a title band with its part and number, the idea, and the stacks it covers. The frame color shows rarity (frame colors beyond P1's blue and yellow are proposed), meaning how much understanding the card took to earn. Rarity always has a text label too.</p>
+    <div class="cards">
+      <div class="card" style="--f:var(--common)"><div class="band"><span>ENTRY POINT</span><span>#01</span></div><p class="q">What does the entry point do?</p><div class="stacks"><span>.NET</span><span>Node</span><span>Swift</span></div><div class="rar"><span>common</span><span>1 / 6</span></div></div>
+      <div class="card" style="--f:var(--rare)"><div class="band"><span>ROUTING</span><span>#08</span></div><p class="q">Where should "is this user allowed?" be checked?</p><div class="stacks"><span>.NET</span><span>Express</span><span>FastAPI</span></div><div class="rar"><span>rare</span><span>2 / 4</span></div></div>
+      <div class="card" style="--f:var(--epic)"><div class="band"><span>DATA</span><span>#17</span></div><p class="q">Why put database code behind one boundary?</p><div class="stacks"><span>.NET</span><span>TS</span><span>Vapor</span></div><div class="rar"><span>epic</span><span>1 / 3</span></div></div>
+      <div class="card legendary" style="--f:var(--legendary)"><div class="band"><span>SYSTEM</span><span>#30</span></div><p class="q">Trace one request through every part, in two stacks.</p><div class="stacks"><span>any</span><span>any</span></div><div class="rar"><span>legendary</span><span>0 / 1</span></div></div>
+    </div>
+    <div class="collection">
+      <b>Entry point set</b>
+      <div class="slots" aria-label="4 of 6 cards collected"><i class="on"></i><i class="on"></i><i class="on r"></i><i class="on"></i><i></i><i></i></div>
+      <span>4 of 6 collected</span>
+      <span class="badge">● Set badge at 6 of 6</span>
+    </div>
+    <div class="why"><b>Why C3:</b> "cards worth collecting, knowledge worth obtaining." Collections and badges record real mastery. There are no XP, streaks or leaderboards.</div>
+  </section>
+
+  <!-- COLOR -->
+  <section>
+    <h2>Colors: forest at night and trail yellow</h2>
+    <p>P1: near-white cool page (#FAFCFB), white surfaces, a dark forest map, and one yellow. Light and dark are equal; the user toggles. Yellow only ever means progress.</p>
+    <div class="themes">
+      <div class="theme light">
+        <h3>Light</h3>
+        <div class="group">Base</div>
+        <div class="sw">
+          <div><i style="background:#FAFCFB"></i>page<span>#FAFCFB</span></div>
+          <div><i style="background:#FFFFFF"></i>surface<span>#FFFFFF</span></div>
+          <div><i style="background:#DCE8E1"></i>mist-strong<span>#DCE8E1</span></div>
+          <div><i style="background:#16201C"></i>ink<span>#16201C</span></div>
+          <div><i style="background:#1F4D3A"></i>forest<span>#1F4D3A</span></div>
+          <div><i style="background:#102A20"></i>night (map)<span>#102A20</span></div>
+          <div><i style="background:#F2E15B"></i>trail<span>#F2E15B</span></div>
+          <div><i style="background:#D3DDD8"></i>line<span>#D3DDD8</span></div>
+        </div>
+        <div class="group">Layers and rarity</div>
+        <div class="sw">
+          <div><i style="background:#E0735F"></i>security<span>#E0735F</span></div>
+          <div><i style="background:#4F86C6"></i>modularity · rare<span>#4F86C6</span></div>
+          <div><i style="background:#7BA33A"></i>testing<span>#7BA33A</span></div>
+          <div><i style="background:#8B6FC6"></i>epic<span>#8B6FC6</span></div>
+        </div>
+      </div>
+      <div class="theme dark">
+        <h3>Dark</h3>
+        <div class="group">Base</div>
+        <div class="sw">
+          <div><i style="background:#0E1A15"></i>page<span>#0E1A15</span></div>
+          <div><i style="background:#14261E"></i>surface<span>#14261E</span></div>
+          <div><i style="background:#1F3A2E"></i>mist-strong<span>#1F3A2E</span></div>
+          <div><i style="background:#E9F1EC"></i>ink<span>#E9F1EC</span></div>
+          <div><i style="background:#2E6B52"></i>forest<span>#2E6B52</span></div>
+          <div><i style="background:#102A20"></i>night (map)<span>#102A20</span></div>
+          <div><i style="background:#F2E15B"></i>trail<span>#F2E15B</span></div>
+          <div><i style="background:#2A4136"></i>line<span>#2A4136</span></div>
+        </div>
+        <div class="group">Layers and rarity</div>
+        <div class="sw">
+          <div><i style="background:#E8836F"></i>security<span>#E8836F</span></div>
+          <div><i style="background:#6A9BD6"></i>modularity · rare<span>#6A9BD6</span></div>
+          <div><i style="background:#8DB84A"></i>testing<span>#8DB84A</span></div>
+          <div><i style="background:#A58DD8"></i>epic<span>#A58DD8</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="why"><b>Why P1:</b> "fresh and soft. Coding is already difficult." P3 was your second choice. P2 and P4 were rejected as flat and generic, and the P5 linen page as too beige. Epic violet, common frame and dark-mode colors are proposed.</div>
+  </section>
+
+  <!-- TYPE -->
+  <section>
+    <h2>Type</h2>
+    <p>All three fonts are decided. The heading font is devwiki's own (Aura Logbook uses Cormorant Garamond), so Bricolage is not a GemsForge-wide heading font. Manrope (B5) and IBM Plex Mono (K1) are the shared GemsForge body/code fonts, used by every app.</p>
+    <div class="type">
+      <div class="tcard d"><span class="role">DISPLAY · headings, card titles, wordmark</span><span class="big">Every app has an entry point</span><p><b>Bricolage Grotesque</b> 600–800. An expressive grotesque: slightly irregular and editorial, with character.</p></div>
+      <div class="tcard b"><span class="role">BODY · reading and UI · B5 · shared GemsForge</span><span class="big">Plug in the parts, then listen.</span><p><b>Manrope</b> 400/700. Crisp, semi-geometric. No italics: emphasize with weight.</p></div>
+      <div class="tcard m"><span class="role">CODE · files, schematic labels · K1 · shared GemsForge</span><span class="big">Program.cs<br>app.get()</span><p><b>IBM Plex Mono</b> 400/600. Precise engineered mono.</p></div>
+    </div>
+    <div class="scale" aria-label="Proposed type scale">
+      <div><small>proposed</small><span style="font:600 12px var(--mono);color:var(--sub)">type scale</span></div>
+      <div><small>3.05rem</small><span style="font-size:3.05rem;font-weight:800">How it fits</span></div>
+      <div><small>2.44rem</small><span style="font-size:2.44rem;font-weight:800">How it fits</span></div>
+      <div><small>1.95rem</small><span style="font-size:1.95rem">How it fits together</span></div>
+      <div><small>1.56rem</small><span style="font-size:1.56rem">How it fits together</span></div>
+      <div><small>1.25rem</small><span style="font-size:1.25rem">How it fits together</span></div>
+      <div><small>1rem</small><span style="font:400 1rem var(--body)">Body text sits at 16px with a 1.5 line height.</span></div>
+    </div>
+    <div class="why"><b>Why T3:</b> "slightly irregular and editorial." Rounded and bubbly faces (T6 Unbounded, T8 soft Fraunces) "appear like AI's first selection for a bubbly page". Bricolage isn't confirmed in Canva's free library; Manrope ExtraBold is the proposed Canva stand-in.</div>
+  </section>
+
+  <!-- REJECTED -->
+  <section>
+    <h2>Never for devwiki</h2>
+    <p>Options from the pickers that you rejected. Agents treat these as the never-list made visible.</p>
+    <div class="rej">
+      <div><b>Bubbly fonts</b><code>T6</code> <code>T8</code> Unbounded, soft Fraunces. "Too bubbly and appear like AI's first selection for a bubbly page."</div>
+      <div><b>Flat palettes</b><code>P2</code> <code>P4</code> Kraft paper, museum black and white. "Fall flat and appear generic."</div>
+      <div><b>Beige or linen page</b><code>P5</code> The linen page color read like P2's field notebook.</div>
+      <div><b>Flat hairline cards</b><code>C1</code> White box with a thin gray border: the default SaaS look.</div>
+      <div><b>Hand-drawn</b><code>C4</code> <code>M3</code> Index cards, sketchy hiking trail.</div>
+    </div>
+    <p style="margin-top:16px">Not picked, but not banned: <code>P6</code> <code>P7</code> <code>M1</code> <code>M4</code>. <code>P3</code> was your second color choice.</p>
+  </section>
+
+  <footer>Sources: <code>design/taste-picker.html</code> (round 1), <code>design/taste-picker-round2.html</code> (round 2), <code>design/DESIGN-BRIEF.md</code>. Story GemsForge/dev-wiki-api#36.</footer>
+</div>
+</body>
+</html>
