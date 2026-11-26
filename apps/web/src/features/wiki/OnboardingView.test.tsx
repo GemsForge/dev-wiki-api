@@ -3,6 +3,8 @@ import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Provider } from 'react-redux';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { testStackGraph } from '../stack/stackGraph.fixture';
+import { fetchStackGraph, stackGraphReducer } from '../stack/stackGraphSlice';
 import { contentReducer, fetchConcepts } from './contentSlice';
 import { OnboardingView } from './OnboardingView';
 import { setStack, wikiReducer } from './wikiSlice';
@@ -11,7 +13,8 @@ import { setStack, wikiReducer } from './wikiSlice';
 afterEach(() => vi.unstubAllGlobals());
 
 function setup(preloadConcepts = true) {
-  const store = configureStore({ reducer: { content: contentReducer, wiki: wikiReducer } });
+  const store = configureStore({ reducer: { content: contentReducer, wiki: wikiReducer, stackGraph: stackGraphReducer } });
+  store.dispatch(fetchStackGraph.fulfilled(testStackGraph, 'graph-loaded', undefined));
   if (preloadConcepts) store.dispatch(fetchConcepts.fulfilled([], 'concepts-loaded', undefined));
   const container = document.createElement('div'); document.body.append(container);
   const root = createRoot(container);
@@ -27,7 +30,7 @@ describe('onboarding project context', () => {
     const { store, container, root } = setup();
     await render(store, root);
 
-    for (const name of ['Web app', 'API', 'Mobile app', 'C#', '.NET', 'React', 'TypeScript', 'Redux', 'Dapper', 'SQLite', 'PostgreSQL', 'React Native']) {
+    for (const name of ['Web app', 'API', 'Mobile app', 'C#', '.NET', 'Node.js', 'React', 'TypeScript', 'Next.js', 'Redux', 'Dapper', 'SQLite', 'PostgreSQL', 'React Native']) {
       const button = Array.from(container.querySelectorAll('button')).find((item) => item.textContent?.trim().replace(/^✓\s*/, '') === name);
       expect(button, name).toBeTruthy();
       expect(button?.tagName).toBe('BUTTON');
@@ -150,6 +153,20 @@ describe('onboarding project context', () => {
     expect(store.getState().content.conceptsStatus).toBe('succeeded');
     expect(store.getState().wiki.screen).toBe('map');
     expect(document.activeElement).not.toBe(document.body);
+
+    await act(async () => root.unmount()); container.remove();
+  });
+
+  it('completes the chosen stack between the stack choices and the build button', async () => {
+    const { store, container, root } = setup();
+    store.dispatch(setStack(['Next.js']));
+    await render(store, root);
+
+    const panel = container.querySelector('.stack-completion')!;
+    expect(panel.previousElementSibling?.matches('fieldset')).toBe(true);
+    expect(panel.nextElementSibling?.classList.contains('setup-footer')).toBe(true);
+    expect(panel.textContent).toContain('React / TypeScriptImplied');
+    expect(container.querySelector('.visually-hidden')).toBeNull();
 
     await act(async () => root.unmount()); container.remove();
   });
