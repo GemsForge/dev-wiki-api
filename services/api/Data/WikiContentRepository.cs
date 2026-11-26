@@ -41,6 +41,11 @@ public sealed class WikiContentRepository(string connectionString) : IWikiConten
                 SchemaVersion INTEGER NOT NULL,
                 DocumentJson TEXT NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS ProjectMapLayers (
+                ProjectType TEXT NOT NULL PRIMARY KEY,
+                SchemaVersion INTEGER NOT NULL,
+                DocumentJson TEXT NOT NULL
+            );
             CREATE TABLE IF NOT EXISTS ProjectMaps (
                 ProjectType TEXT NOT NULL PRIMARY KEY,
                 SchemaVersion INTEGER NOT NULL,
@@ -101,6 +106,19 @@ public sealed class WikiContentRepository(string connectionString) : IWikiConten
                 map.ProjectType,
                 map.SchemaVersion,
                 DocumentJson = JsonSerializer.Serialize(map, JsonOptions)
+            }, cancellationToken: cancellationToken));
+        }
+
+        foreach (var layerSet in SeedProjectMapLayers.All)
+        {
+            await connection.ExecuteAsync(new CommandDefinition("""
+                INSERT OR IGNORE INTO ProjectMapLayers (ProjectType, SchemaVersion, DocumentJson)
+                VALUES (@ProjectType, @SchemaVersion, @DocumentJson)
+                """, new
+            {
+                layerSet.ProjectType,
+                layerSet.SchemaVersion,
+                DocumentJson = JsonSerializer.Serialize(layerSet, JsonOptions)
             }, cancellationToken: cancellationToken));
         }
 
@@ -228,7 +246,25 @@ public sealed class WikiContentRepository(string connectionString) : IWikiConten
             ?? throw new JsonException($"Map '{row.ProjectType}' contains an empty document.");
         if (map.SchemaVersion != row.SchemaVersion || map.ProjectType != row.ProjectType)
             throw new JsonException($"Map '{row.ProjectType}' has inconsistent document metadata.");
-        return map with { Parts = map.Parts.OrderBy(part => part.Order).ToArray() };
+        var layersRow = await connection.QuerySingleOrDefaultAsync<MapRow>(new CommandDefinition(
+            "SELECT ProjectType, SchemaVersion, DocumentJson FROM ProjectMapLayers WHERE ProjectType = @ProjectType",
+            new { ProjectType = projectType }, cancellationToken: cancellationToken));
+        return map with
+        {
+            Parts = map.Parts.OrderBy(part => part.Order).ToArray(),
+            Layers = layersRow is null ? [] : ToLayers(layersRow).Layers.OrderBy(layer => layer.Order).ToArray()
+        };
+    }
+
+    private static ProjectMapLayerSet ToLayers(MapRow row)
+    {
+        if (row.SchemaVersion != SeedProjectMapLayers.CurrentSchemaVersion)
+            throw new UnsupportedContentVersionException("Layers", row.ProjectType, checked((int)row.SchemaVersion));
+        var layerSet = JsonSerializer.Deserialize<ProjectMapLayerSet>(row.DocumentJson, JsonOptions)
+            ?? throw new JsonException($"Layers '{row.ProjectType}' contain an empty document.");
+        if (layerSet.SchemaVersion != row.SchemaVersion || layerSet.ProjectType != row.ProjectType)
+            throw new JsonException($"Layers '{row.ProjectType}' have inconsistent document metadata.");
+        return layerSet;
     }
 
     private static WikiConcept ToConcept(ConceptRow row)

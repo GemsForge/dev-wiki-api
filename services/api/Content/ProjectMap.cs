@@ -27,7 +27,8 @@ public sealed record ProjectMap(
     string Title,
     string Summary,
     IReadOnlyList<ProjectMapPart> Parts,
-    IReadOnlyList<ProjectMapLink> Links);
+    IReadOnlyList<ProjectMapLink> Links,
+    IReadOnlyList<ProjectMapLayer>? Layers = null);
 
 public static class ProjectMapLinkKinds
 {
