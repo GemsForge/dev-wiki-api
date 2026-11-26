@@ -7,7 +7,7 @@ namespace DevWiki.Api.Data;
 
 public sealed class WikiContentRepository(string connectionString) : IWikiContentRepository
 {
-    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
+    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web) { AllowOutOfOrderMetadataProperties = true };
 
     public async Task InitializeAsync(CancellationToken cancellationToken = default)
     {
@@ -32,6 +32,11 @@ public sealed class WikiContentRepository(string connectionString) : IWikiConten
                 DocumentJson TEXT NOT NULL
             );
             CREATE TABLE IF NOT EXISTS ConceptDecks (
+                ConceptId TEXT NOT NULL PRIMARY KEY,
+                SchemaVersion INTEGER NOT NULL,
+                DocumentJson TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS ConceptChecks (
                 ConceptId TEXT NOT NULL PRIMARY KEY,
                 SchemaVersion INTEGER NOT NULL,
                 DocumentJson TEXT NOT NULL
@@ -70,6 +75,19 @@ public sealed class WikiContentRepository(string connectionString) : IWikiConten
                 deck.ConceptId,
                 deck.SchemaVersion,
                 DocumentJson = JsonSerializer.Serialize(deck, JsonOptions)
+            }, cancellationToken: cancellationToken));
+        }
+
+        foreach (var checkSet in SeedConceptChecks.All)
+        {
+            await connection.ExecuteAsync(new CommandDefinition("""
+                INSERT OR IGNORE INTO ConceptChecks (ConceptId, SchemaVersion, DocumentJson)
+                VALUES (@ConceptId, @SchemaVersion, @DocumentJson)
+                """, new
+            {
+                checkSet.ConceptId,
+                checkSet.SchemaVersion,
+                DocumentJson = JsonSerializer.Serialize(checkSet, JsonOptions)
             }, cancellationToken: cancellationToken));
         }
 
@@ -161,13 +179,31 @@ public sealed class WikiContentRepository(string connectionString) : IWikiConten
         if (row is null) return null;
 
         var concept = ToConcept(row);
-        var deckRow = await connection.QuerySingleOrDefaultAsync<DeckRow>(new CommandDefinition(
+        var deckRow = await connection.QuerySingleOrDefaultAsync<ConceptDocumentRow>(new CommandDefinition(
             "SELECT ConceptId, SchemaVersion, DocumentJson FROM ConceptDecks WHERE ConceptId = @Id",
             new { Id = id }, cancellationToken: cancellationToken));
-        return concept with { Deck = deckRow is null ? new ConceptDeck(SeedConceptDecks.CurrentSchemaVersion, id, []) : ToDeck(deckRow) };
+        var checksRow = await connection.QuerySingleOrDefaultAsync<ConceptDocumentRow>(new CommandDefinition(
+            "SELECT ConceptId, SchemaVersion, DocumentJson FROM ConceptChecks WHERE ConceptId = @Id",
+            new { Id = id }, cancellationToken: cancellationToken));
+        return concept with
+        {
+            Deck = deckRow is null ? new ConceptDeck(SeedConceptDecks.CurrentSchemaVersion, id, []) : ToDeck(deckRow),
+            Checks = checksRow is null ? [] : ToChecks(checksRow).Checks
+        };
     }
 
-    private static ConceptDeck ToDeck(DeckRow row)
+    private static ConceptCheckSet ToChecks(ConceptDocumentRow row)
+    {
+        if (row.SchemaVersion != SeedConceptChecks.CurrentSchemaVersion)
+            throw new UnsupportedContentVersionException("Checks", row.ConceptId, checked((int)row.SchemaVersion));
+        var checkSet = JsonSerializer.Deserialize<ConceptCheckSet>(row.DocumentJson, JsonOptions)
+            ?? throw new JsonException($"Checks '{row.ConceptId}' contain an empty document.");
+        if (checkSet.SchemaVersion != row.SchemaVersion || checkSet.ConceptId != row.ConceptId)
+            throw new JsonException($"Checks '{row.ConceptId}' have inconsistent document metadata.");
+        return checkSet;
+    }
+
+    private static ConceptDeck ToDeck(ConceptDocumentRow row)
     {
         if (row.SchemaVersion != SeedConceptDecks.CurrentSchemaVersion)
             throw new UnsupportedContentVersionException("Deck", row.ConceptId, checked((int)row.SchemaVersion));
@@ -244,7 +280,7 @@ public sealed class WikiContentRepository(string connectionString) : IWikiConten
 
     private sealed record TopicSummaryRow(string Slug, string StackKey, string Title, string Summary, long ReadTimeMinutes);
     private sealed record TopicRow(string Slug, string StackKey, string Title, string Summary, long ReadTimeMinutes, string SectionsJson, string QuizJson, string ExerciseJson, string? QuizQuestionsJson, string? ContextJson);
-    private sealed record DeckRow(string ConceptId, long SchemaVersion, string DocumentJson);
+    private sealed record ConceptDocumentRow(string ConceptId, long SchemaVersion, string DocumentJson);
     private sealed record MapRow(string ProjectType, long SchemaVersion, string DocumentJson);
     private sealed record ConceptRow(string Id, long SchemaVersion, string DocumentJson);
 }

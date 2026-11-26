@@ -102,7 +102,52 @@ export interface WikiConcept {
   goDeeper?: ConceptDeeperLayer;
   scenario?: string;
   deck?: ConceptDeck;
+  checks?: ConceptCheck[];
 }
+
+export interface MatchItem {
+  id: string;
+  stackKey: string;
+  fileName: string;
+  snippet?: string | null;
+}
+
+export interface MatchJob {
+  id: string;
+  description: string;
+}
+
+export interface MatchAnswer {
+  itemId: string;
+  jobId: string;
+  explanation: string;
+}
+
+export interface MatchCheck {
+  type: 'match';
+  id: string;
+  prompt: string;
+  items: MatchItem[];
+  jobs: MatchJob[];
+  answers: MatchAnswer[];
+}
+
+export interface PlaceItOption {
+  partId: string;
+  isCorrect: boolean;
+  explanation: string;
+}
+
+export interface PlaceItCheck {
+  type: 'place-it';
+  id: string;
+  prompt: string;
+  behavior: string;
+  projectType: string;
+  options: PlaceItOption[];
+}
+
+export type ConceptCheck = MatchCheck | PlaceItCheck;
 
 export type CardRarity = 'common' | 'rare' | 'epic' | 'legendary';
 
