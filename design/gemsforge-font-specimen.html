@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GemsForge font specimen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:ital,wght@0,400;0,600;1,400&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Mono:wght@400&family=Figtree:ital,wght@0,400;0,600;1,400&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400&family=IBM+Plex+Mono:wght@400;600&family=JetBrains+Mono:wght@400;600&family=Manrope:wght@400;600&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400&family=Nunito+Sans:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --canvas:#F4F5EF; --surface:#FFFCF7; --raised:#FFFFFF; --ink:#352D2C; --muted:#665D56;
+  --line:#D9CEC0; --primary:#486649; --on-primary:#FFFFFF; --accent:#C87961; --code-bg:#EDE5D9;
+}
+[data-theme="aurora-dark"]{--canvas:#170F26;--surface:#21183A;--raised:#2A2048;--ink:#F3ECFA;--muted:#C4B6D6;--line:#3D3160;--primary:#B58BE6;--on-primary:#170F26;--accent:#F5D58A;--code-bg:#120B1F}
+[data-theme="ocean-light"]{--canvas:#EFF7F8;--surface:#FBFEFE;--raised:#FFFFFF;--ink:#1D2C33;--muted:#4D6570;--line:#C9DCE0;--primary:#266B7A;--on-primary:#FFFFFF;--accent:#C87961;--code-bg:#DDECEF}
+[data-theme="amethyst-dark"]{--canvas:#21182F;--surface:#2B2040;--raised:#34284D;--ink:#F5EFFA;--muted:#CDBFDC;--line:#463A5E;--primary:#D6B8E8;--on-primary:#21182F;--accent:#F3C37A;--code-bg:#1A1326}
+[data-theme="sunset-light"]{--canvas:#FFF4ED;--surface:#FFFBF8;--raised:#FFFFFF;--ink:#3A2621;--muted:#6E5249;--line:#EBD3C6;--primary:#985036;--on-primary:#FFFFFF;--accent:#70458F;--code-bg:#F6E3D8}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--canvas);color:var(--ink);font:16px/1.6 "Albert Sans",system-ui,sans-serif;transition:background .2s,color .2s}
+:focus-visible{outline:3px solid var(--primary);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1240px;margin:0 auto;padding:40px 16px 80px}
+header.top{display:flex;flex-wrap:wrap;gap:20px 32px;align-items:end;justify-content:space-between;margin-bottom:28px}
+header.top h1{font:600 clamp(1.8rem,4vw,2.6rem)/1.1 "Fraunces",serif;margin:0 0 6px}
+header.top p{margin:0;color:var(--muted);max-width:60ch}
+.controls{display:flex;flex-wrap:wrap;gap:16px}
+.controls label{font-size:14px;color:var(--muted);display:grid;gap:4px}
+.controls select{font:inherit;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:8px 12px}
+
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.spec{background:var(--surface);border:1.5px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
+.spec.picked{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in oklab,var(--primary) 35%,transparent)}
+.spec-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;border-bottom:1.5px solid var(--line);font:600 14px "Albert Sans",sans-serif}
+.spec-head .names{color:var(--muted);font-weight:400}
+.pick{font:600 14px "Albert Sans",sans-serif;border:1.5px solid var(--line);background:var(--raised);color:var(--ink);border-radius:10px;padding:7px 12px;cursor:pointer}
+.spec.picked .pick{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.banner{padding:26px 24px 22px;background:linear-gradient(135deg,color-mix(in oklab,var(--primary) 22%,var(--surface)),color-mix(in oklab,var(--accent) 18%,var(--surface)))}
+.banner .brand{font-family:var(--display);font-weight:600;font-size:clamp(2rem,4.5vw,3rem);line-height:1;letter-spacing:-.01em;margin:0}
+.banner .tag{margin:8px 0 0;font-family:var(--display);font-style:italic;font-size:1.15rem;color:var(--muted)}
+.body{padding:22px 24px 26px;display:grid;gap:16px}
+.body h3{font-family:var(--display);font-weight:600;font-size:1.45rem;line-height:1.2;margin:0}
+.body p{font-family:var(--text);margin:0;max-width:62ch}
+.body p em{font-style:italic}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{font-family:var(--text);font-weight:600;font-size:15px;border:0;border-radius:10px;padding:11px 18px;background:var(--primary);color:var(--on-primary);cursor:pointer}
+.btn.soft{background:var(--raised);color:var(--ink);border:1.5px solid var(--line)}
+.tag-pill{font-family:var(--text);font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:color-mix(in oklab,var(--accent) 25%,var(--surface))}
+pre{margin:0;font-family:var(--mono);font-size:14px;line-height:1.6;background:var(--code-bg);border-radius:12px;padding:14px 16px;overflow-x:auto}
+.weights{font-family:var(--text);font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 16px}
+.avail{border-top:1.5px solid var(--line);padding:14px 24px;font-size:13.5px;color:var(--muted);margin-top:auto}
+.avail b{color:var(--ink)}
+
+.verdict{margin-top:28px;background:var(--surface);border:1.5px solid var(--line);border-radius:18px;padding:18px 22px;font-size:15px}
+.verdict b{font-family:"Fraunces",serif}
+
+@media (max-width:860px){.grid{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){body{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Pick a font system</h1>
+      <p>Four open-license pairings, each set in the same GemsForge content and Prism Garden themes. Pick the one that feels most like you.</p>
+    </div>
+    <div class="controls">
+      <label>Theme
+        <select id="theme">
+          <option value="earth-light">Earth, light</option>
+          <option value="aurora-dark">Aurora, dark</option>
+          <option value="ocean-light">Ocean, light</option>
+          <option value="amethyst-dark">Amethyst, dark</option>
+          <option value="sunset-light">Sunset, light</option>
+        </select>
+      </label>
+      <label>Body size
+        <select id="size">
+          <option value="16">16px (app)</option>
+          <option value="18">18px (lesson)</option>
+          <option value="14">14px (dense)</option>
+        </select>
+      </label>
+    </div>
+  </header>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="verdict" id="verdict" role="status">No pairing picked yet. Research recommends <b>A</b>, with <b>C</b> as runner-up.</div>
+</div>
+
+<script>
+const pairs=[
+  {id:'A',display:'"Fraunces", serif',text:'"Albert Sans", sans-serif',mono:'"IBM Plex Mono", monospace',names:'Fraunces · Albert Sans · IBM Plex Mono',canva:'Free in Canva, all three',feel:'Soft old-style serif over a calm sans. Recommended.'},
+  {id:'B',display:'"Cormorant Garamond", serif',text:'"Manrope", sans-serif',mono:'"DM Mono", monospace',names:'Cormorant Garamond · Manrope · DM Mono',canva:'Free in Canva, all three',feel:'Most spa-like. Headline serif only; body has no italics.'},
+  {id:'C',display:'"Newsreader", serif',text:'"Nunito Sans", sans-serif',mono:'"JetBrains Mono", monospace',names:'Newsreader · Nunito Sans · JetBrains Mono',canva:'Likely needs Canva Pro upload',feel:'Best for reading. Nunito Sans is closest to Avenir Next.'},
+  {id:'F',display:'"Fraunces", serif',text:'"Figtree", sans-serif',mono:'"JetBrains Mono", monospace',names:'Fraunces · Figtree · JetBrains Mono',canva:'Fraunces free in Canva; others unconfirmed',feel:'Friendly geometric body, softer than A.'},
+];
+const grid=document.getElementById('grid');
+grid.innerHTML=pairs.map(p=>`
+<article class="spec" id="spec-${p.id}" style="--display:${p.display.replace(/"/g,'&quot;')};--text:${p.text.replace(/"/g,'&quot;')};--mono:${p.mono.replace(/"/g,'&quot;')}">
+  <div class="spec-head"><span>${p.id} <span class="names">${p.names}</span></span><button class="pick" data-id="${p.id}" aria-pressed="false">Pick ${p.id}</button></div>
+  <div class="banner"><p class="brand">GemsForge</p><p class="tag">Where crystals meet code</p></div>
+  <div class="body">
+    <h3>Every project has an entry point</h3>
+    <p>It starts the app: read settings, plug in the parts, then start listening. Whatever the language, <em>this is the first file that runs</em>, so it should stay short and only connect the pieces.</p>
+    <pre>var app = builder.Build();
+app.MapGet("/habits/today", GetToday);
+app.Run();</pre>
+    <div class="row"><button class="btn">Got it</button><button class="btn soft">Still learning</button><span class="tag-pill">Security layer</span></div>
+    <div class="weights"><span style="font-weight:400">Regular 400</span><span style="font-weight:600">Semibold 600</span><span style="font-style:italic">Italic</span><span style="font-family:var(--display);font-weight:400">Display 400</span><span style="font-family:var(--display);font-weight:700">Display 700</span></div>
+  </div>
+  <div class="avail"><b>${p.canva}.</b> Google Docs, web, Apple, Word: yes. CapCut: import the font file. ${p.feel}</div>
+</article>`).join('');
+
+const root=document.documentElement;
+document.getElementById('theme').addEventListener('change',e=>{root.dataset.theme=e.target.value});
+document.getElementById('size').addEventListener('change',e=>{document.querySelectorAll('.body p').forEach(p=>p.style.fontSize=e.target.value+'px')});
+grid.addEventListener('click',e=>{
+  const b=e.target.closest('.pick');if(!b)return;
+  document.querySelectorAll('.spec').forEach(s=>{const on=s.id==='spec-'+b.dataset.id;s.classList.toggle('picked',on);s.querySelector('.pick').setAttribute('aria-pressed',on)});
+  const p=pairs.find(x=>x.id===b.dataset.id);
+  document.getElementById('verdict').innerHTML=`You picked <b>${p.id}</b>: ${p.names}. Tell Claude "${p.id}" to make it the GemsForge font system.`;
+});
+</script>
+</body>
+</html>

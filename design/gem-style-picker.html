@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GemsForge gem style picker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Aura "Prism Garden" roles (aura-ui/src/theme/interfaceThemes.ts). Gem hues below are
+   approximations named after the inspiration image (GemsForgeAPI-assets/gemsforge/Inspo/Prism Gems pallete .png). */
+:root{
+  --canvas:#FBF6EC; --surface:#FFFCF7; --raised:#FFFFFF; --ink:#352D2C; --muted:#665D56; --line:#D9CEC0;
+  --primary:#7E5D7B; --on-primary:#FFFFFF; --glow:rgba(126,93,123,.16);
+  --berry:#7F263F; --citrus:#C9A227; --sun:#E3A63B; --leaf:#5E7F4E; --tide:#2D7180; --indigo:#405689; --orchid:#815F7E; --rose:#C79A98;
+}
+[data-theme="dark"]{
+  --canvas:#170F26; --surface:#21183A; --raised:#2A2048; --ink:#F3ECFA; --muted:#C4B6D6; --line:#3D3160;
+  --primary:#B58BE6; --on-primary:#170F26; --glow:rgba(181,139,230,.22);
+  --berry:#E07A98; --citrus:#E8CF6A; --sun:#F3C37A; --leaf:#A9C98F; --tide:#8CC8D5; --indigo:#AAB4E6; --orchid:#D6B8E8; --rose:#EBC3C0;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--canvas);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif}
+:focus-visible{outline:3px solid var(--primary);outline-offset:3px;border-radius:8px}
+.wrap{max-width:1240px;margin:0 auto;padding:40px 16px 80px}
+.top{display:flex;flex-wrap:wrap;gap:16px 32px;justify-content:space-between;align-items:end;margin-bottom:28px}
+.top h1{font:600 2.4rem/1.1 "Cormorant Garamond",serif;margin:0 0 6px}
+.top p{margin:0;color:var(--muted);max-width:66ch}
+.top label{display:grid;gap:4px;font-size:14px;color:var(--muted)}
+.top select{font:inherit;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:8px 12px}
+
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.opt{display:flex;flex-direction:column;gap:14px}
+.opt-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.opt-head h2{font:600 1.5rem/1.15 "Cormorant Garamond",serif;margin:0}
+.opt-head small{display:block;color:var(--muted);font-size:13px}
+.pick{font:700 14px Manrope,sans-serif;border:1.5px solid var(--line);background:var(--raised);color:var(--ink);border-radius:999px;padding:7px 14px;cursor:pointer;white-space:nowrap}
+.opt.picked .pick{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.stage{border-radius:22px;padding:18px;background:var(--surface);border:1.5px solid var(--line);display:grid;gap:14px}
+.opt.picked .stage{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in oklab,var(--primary) 40%,transparent)}
+.note{font-size:14px;color:var(--muted);margin:0}
+.note b{color:var(--ink)}
+
+/* shared sample pieces */
+.hdr{display:flex;align-items:center;gap:10px;font:600 1.15rem "Cormorant Garamond",serif}
+.title{font:500 1.9rem/1.1 "Cormorant Garamond",serif;margin:0}
+.card h3{font:600 1.3rem/1.2 "Cormorant Garamond",serif;margin:0 0 4px}
+.card p{margin:0;font-size:14.5px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat small{display:block;font-size:12.5px;color:var(--muted)}
+.stat b{font:500 1.6rem/1.1 "Cormorant Garamond",serif}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{font:700 14px Manrope,sans-serif;border:0;padding:10px 16px;background:var(--primary);color:var(--on-primary);cursor:pointer}
+.badge{font:700 12.5px Manrope,sans-serif;padding:5px 10px;display:inline-flex;align-items:center;gap:6px}
+.swatches{display:flex;gap:6px;flex-wrap:wrap}
+.sw{width:26px;height:26px}
+
+/* G1 Restrained spa: soft rounded surfaces, gems only in the small prism mark and thin accents */
+.g1 .mark{width:20px;height:20px;clip-path:polygon(50% 0,100% 38%,82% 100%,18% 100%,0 38%);background:conic-gradient(from 200deg,var(--orchid),var(--tide),var(--leaf),var(--sun),var(--rose),var(--orchid))}
+.g1 .card,.g1 .stat{background:var(--raised);border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:0 12px 38px var(--glow)}
+.g1 .btn{border-radius:999px}
+.g1 .badge{border-radius:999px;background:color-mix(in oklab,var(--orchid) 14%,var(--raised));color:var(--ink);border:1px solid color-mix(in oklab,var(--orchid) 35%,var(--line))}
+.g1 .sw{border-radius:50%}
+.g1 .accent{height:3px;border-radius:2px;background:var(--orchid);width:48px}
+
+/* G2 Faceted jewel cards: chamfered corners, saturated gem fills, one gem per card */
+.g2 .mark{width:22px;height:22px;clip-path:polygon(50% 0,100% 38%,82% 100%,18% 100%,0 38%);background:linear-gradient(135deg,var(--berry),var(--orchid) 50%,var(--indigo))}
+.g2 .card,.g2 .stat{--g:var(--tide);padding:14px 16px;color:#fff;background:linear-gradient(150deg,color-mix(in oklab,var(--g) 92%,#fff),var(--g) 55%,color-mix(in oklab,var(--g) 70%,#000));clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 14px,100% calc(100% - 14px),calc(100% - 14px) 100%,14px 100%,0 calc(100% - 14px),0 14px)}
+[data-theme="dark"] .g2 .card,[data-theme="dark"] .g2 .stat{color:#170F26}
+.g2 .card p,.g2 .stat small{color:inherit;opacity:.85}
+.g2 .stat:first-child{--g:var(--berry)} .g2 .stat:last-child{--g:var(--leaf)}
+.g2 .btn{clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 50%,calc(100% - 8px) 100%,8px 100%,0 50%);padding:10px 20px}
+.g2 .badge{color:#fff;background:var(--berry);clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 50%,calc(100% - 6px) 100%,6px 100%,0 50%);padding:5px 14px}
+[data-theme="dark"] .g2 .badge{color:#170F26}
+.g2 .sw{clip-path:polygon(50% 0,100% 38%,82% 100%,18% 100%,0 38%)}
+.g2 .accent{display:none}
+
+/* G3 Spa with gem accents: calm rounded surfaces, a faceted corner and gem edge on key pieces */
+.g3 .mark{width:20px;height:20px;clip-path:polygon(50% 0,100% 38%,82% 100%,18% 100%,0 38%);background:conic-gradient(from 200deg,var(--orchid),var(--tide),var(--leaf),var(--sun),var(--rose),var(--orchid))}
+.g3 .card,.g3 .stat{position:relative;background:var(--raised);border:1.5px solid var(--line);border-radius:16px 4px 16px 16px;padding:14px 16px;box-shadow:0 12px 38px var(--glow);overflow:hidden}
+.g3 .card::before{content:"";position:absolute;top:0;right:0;width:26px;height:26px;background:linear-gradient(225deg,var(--g,var(--tide)) 50%,transparent 50%)}
+.g3 .card{border-left:4px solid var(--g,var(--tide))}
+.g3 .stat:first-child{border-top:3px solid var(--berry)} .g3 .stat:last-child{border-top:3px solid var(--leaf)}
+.g3 .btn{border-radius:999px}
+.g3 .badge{border-radius:6px;background:var(--raised);border:1.5px solid var(--line);color:var(--ink)}
+.g3 .badge i{width:11px;height:11px;display:inline-block;clip-path:polygon(50% 0,100% 38%,82% 100%,18% 100%,0 38%);background:var(--berry)}
+.g3 .sw{clip-path:polygon(50% 0,100% 38%,82% 100%,18% 100%,0 38%)}
+.g3 .accent{display:none}
+
+.verdict{margin-top:28px;background:var(--surface);border:1.5px solid var(--line);border-radius:18px;padding:18px 22px}
+@media (max-width:980px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>How literal should the gems be?</h1>
+      <p>Three ways to bring GemsForge's crystals into Aura and the shared UI library. Each shows the same pieces: brand header, page title, a card, stats, a button, a badge and the gem colors. Fonts are your picks: Cormorant Garamond headings, Manrope body. Gem colors are approximations named after your inspiration image.</p>
+    </div>
+    <label>Mode
+      <select id="mode"><option value="light">Aurora, light</option><option value="dark">Aurora, dark</option></select>
+    </label>
+  </div>
+
+  <div class="grid" id="grid"></div>
+  <div class="verdict" id="verdict" role="status">Nothing picked yet.</div>
+</div>
+<template id="sample">
+  <div class="stage">
+    <div class="hdr"><span class="mark" aria-hidden="true"></span>GemsForge</div>
+    <div><p class="title">Evening reflection</p><div class="accent" aria-hidden="true"></div></div>
+    <div class="card"><h3>Calm after the rain</h3><p>Two moments saved. You felt lighter once the walk was done.</p></div>
+    <div class="stats"><div class="stat"><small>Moments this week</small><b>12</b></div><div class="stat"><small>Most felt</small><b>Calm</b></div></div>
+    <div class="row"><button class="btn">Log a moment</button><span class="badge"><i aria-hidden="true"></i>First week collected</span></div>
+    <div class="swatches" aria-label="Gem colors: berry, citrus, sun, leaf, tide, indigo, orchid, rose">
+      <span class="sw" style="background:var(--berry)"></span><span class="sw" style="background:var(--citrus)"></span><span class="sw" style="background:var(--sun)"></span><span class="sw" style="background:var(--leaf)"></span><span class="sw" style="background:var(--tide)"></span><span class="sw" style="background:var(--indigo)"></span><span class="sw" style="background:var(--orchid)"></span><span class="sw" style="background:var(--rose)"></span>
+    </div>
+  </div>
+</template>
+<script>
+const opts=[
+  {id:'G1',cls:'g1',name:'Restrained spa',sub:"Aura's design doc today",note:'<b>Calm first.</b> Soft rounded surfaces and warm neutrals. Gems appear only in the small prism mark and thin color accents. No gem-shaped panels.'},
+  {id:'G2',cls:'g2',name:'Faceted jewel',sub:'Your inspiration image',note:'<b>Gems everywhere.</b> Chamfered, faceted cards and buttons filled with saturated gem colors, one gem per card. Bold and collectible, less calm.'},
+  {id:'G3',cls:'g3',name:'Spa with gem accents',sub:'A middle path',note:'<b>Calm surfaces, crystal details.</b> Rounded spa cards with one faceted corner and a gem-colored edge; gem shapes in badges and swatches. Gems mark meaning, not every surface.'},
+];
+const tpl=document.getElementById('sample').innerHTML;
+document.getElementById('grid').innerHTML=opts.map(o=>`
+<section class="opt ${o.cls}" id="opt-${o.id}" aria-labelledby="h-${o.id}">
+  <div class="opt-head"><div><h2 id="h-${o.id}">${o.id} ${o.name}</h2><small>${o.sub}</small></div><button class="pick" data-id="${o.id}" aria-pressed="false">Pick ${o.id}</button></div>
+  ${tpl}
+  <p class="note">${o.note}</p>
+</section>`).join('');
+document.getElementById('mode').addEventListener('change',e=>{document.documentElement.dataset.theme=e.target.value});
+document.getElementById('grid').addEventListener('click',e=>{
+  const b=e.target.closest('.pick');if(!b)return;
+  document.querySelectorAll('.opt').forEach(o=>{const on=o.id==='opt-'+b.dataset.id;o.classList.toggle('picked',on);o.querySelector('.pick').setAttribute('aria-pressed',on)});
+  const o=opts.find(x=>x.id===b.dataset.id);
+  document.getElementById('verdict').textContent=`You picked ${o.id}: ${o.name}. Tell Claude "${o.id}" (and why) to record it.`;
+});
+</script>
+</body>
+</html>
