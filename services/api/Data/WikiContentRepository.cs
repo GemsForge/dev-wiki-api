@@ -31,6 +31,11 @@ public sealed class WikiContentRepository(string connectionString) : IWikiConten
                 SchemaVersion INTEGER NOT NULL,
                 DocumentJson TEXT NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS ProjectMaps (
+                ProjectType TEXT NOT NULL PRIMARY KEY,
+                SchemaVersion INTEGER NOT NULL,
+                DocumentJson TEXT NOT NULL
+            );
             """, cancellationToken: cancellationToken));
 
         var topicColumns = (await connection.QueryAsync<string>("SELECT name FROM pragma_table_info('WikiTopics')")).ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -47,6 +52,19 @@ public sealed class WikiContentRepository(string connectionString) : IWikiConten
                 concept.Id,
                 concept.SchemaVersion,
                 DocumentJson = JsonSerializer.Serialize(concept, JsonOptions)
+            }, cancellationToken: cancellationToken));
+        }
+
+        foreach (var map in SeedProjectMaps.All)
+        {
+            await connection.ExecuteAsync(new CommandDefinition("""
+                INSERT OR IGNORE INTO ProjectMaps (ProjectType, SchemaVersion, DocumentJson)
+                VALUES (@ProjectType, @SchemaVersion, @DocumentJson)
+                """, new
+            {
+                map.ProjectType,
+                map.SchemaVersion,
+                DocumentJson = JsonSerializer.Serialize(map, JsonOptions)
             }, cancellationToken: cancellationToken));
         }
 
@@ -125,6 +143,23 @@ public sealed class WikiContentRepository(string connectionString) : IWikiConten
         return row is null ? null : ToConcept(row);
     }
 
+    public async Task<ProjectMap?> GetMapAsync(string projectType, CancellationToken cancellationToken = default)
+    {
+        await using var connection = new SqliteConnection(connectionString);
+        var row = await connection.QuerySingleOrDefaultAsync<MapRow>(new CommandDefinition(
+            "SELECT ProjectType, SchemaVersion, DocumentJson FROM ProjectMaps WHERE ProjectType = @ProjectType",
+            new { ProjectType = projectType }, cancellationToken: cancellationToken));
+        if (row is null) return null;
+        if (row.SchemaVersion != SeedProjectMaps.CurrentSchemaVersion)
+            throw new UnsupportedContentVersionException("Map", row.ProjectType, checked((int)row.SchemaVersion));
+
+        var map = JsonSerializer.Deserialize<ProjectMap>(row.DocumentJson, JsonOptions)
+            ?? throw new JsonException($"Map '{row.ProjectType}' contains an empty document.");
+        if (map.SchemaVersion != row.SchemaVersion || map.ProjectType != row.ProjectType)
+            throw new JsonException($"Map '{row.ProjectType}' has inconsistent document metadata.");
+        return map with { Parts = map.Parts.OrderBy(part => part.Order).ToArray() };
+    }
+
     private static WikiConcept ToConcept(ConceptRow row)
     {
         if (row.SchemaVersion != 1)
@@ -174,5 +209,6 @@ public sealed class WikiContentRepository(string connectionString) : IWikiConten
 
     private sealed record TopicSummaryRow(string Slug, string StackKey, string Title, string Summary, long ReadTimeMinutes);
     private sealed record TopicRow(string Slug, string StackKey, string Title, string Summary, long ReadTimeMinutes, string SectionsJson, string QuizJson, string ExerciseJson, string? QuizQuestionsJson, string? ContextJson);
+    private sealed record MapRow(string ProjectType, long SchemaVersion, string DocumentJson);
     private sealed record ConceptRow(string Id, long SchemaVersion, string DocumentJson);
 }

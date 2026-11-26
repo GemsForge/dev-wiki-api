@@ -79,8 +79,14 @@ public sealed record WikiConcept(
     IReadOnlyList<string> RelatedConcepts,
     IReadOnlyList<ConceptGuideAvailability>? GuideAvailability = null);
 
-public sealed class UnsupportedContentVersionException(string conceptId, int version)
-    : Exception($"Concept '{conceptId}' uses unsupported content schema version {version}.");
+public sealed class UnsupportedContentVersionException : Exception
+{
+    public UnsupportedContentVersionException(string conceptId, int version)
+        : this("Concept", conceptId, version) { }
+
+    public UnsupportedContentVersionException(string contentKind, string id, int version)
+        : base($"{contentKind} '{id}' uses unsupported content schema version {version}.") { }
+}
 
 public static class StackCatalog
 {
@@ -202,6 +208,10 @@ public static class SeedConcepts
         new(CurrentSchemaVersion, "data-access", "Data access", "Read and write application data through a clearly owned persistence boundary.", "data", 5, 5,
             [new("Keep storage work at the boundary", "When the habit tracker opens today's view, a repository can query today's entries and return them to the application. The screen does not need to know how SQL is written.", "Keep queries parameterized and make the storage dependency explicit.")], [], ["data-models", "testing"], PlannedGuideAvailability),
         new(CurrentSchemaVersion, "testing", "Testing", "Check that application behavior works for expected inputs and important failure cases.", "quality", 6, 4,
-            [new("Test the behavior a learner depends on", "A habit tracker test can verify that today's endpoint returns only today's entries, including when no habits have been completed.", "Tests are easier to trust when they describe observable behavior.")], [], ["endpoints", "data-access"], PlannedGuideAvailability)
+            [new("Test the behavior a learner depends on", "A habit tracker test can verify that today's endpoint returns only today's entries, including when no habits have been completed.", "Tests are easier to trust when they describe observable behavior.")], [], ["endpoints", "data-access"], PlannedGuideAvailability),
+        new(CurrentSchemaVersion, "http-request", "HTTP request", "What a client sends to ask an application for something.", "api", 7, 3,
+            [new("Read the request before the code", "When the habit tracker opens, the browser sends GET /habits/today. The method says what kind of action it is, the path says what it is about, and headers or a body carry the rest.", "Every stack reads the same request; only the code that receives it changes.")], [], ["endpoints", "entry-point"], PlannedGuideAvailability),
+        new(CurrentSchemaVersion, "application-logic", "Application logic", "The rules that decide what a feature does with a request.", "architecture", 8, 4,
+            [new("Keep the rules in one place", "Marking a habit complete might check that the habit exists and that today is not already marked. Those rules belong in the logic, not in the route or the database query.", "Logic that does not depend on HTTP or storage is easier to test and reuse.")], [], ["endpoints", "data-access", "testing"], PlannedGuideAvailability)
     ];
 }
