@@ -6,6 +6,7 @@ interface WikiState {
   screen: WikiScreen;
   projectType: string;
   stack: string[];
+  dismissedSuggestions: string[];
   activeTopic: string;
   activeMode: 'read' | 'quiz' | 'practice';
   selectedOption: string | null;
@@ -49,6 +50,7 @@ const initialState: WikiState = {
   screen: 'setup',
   projectType: 'api',
   stack: ['C#', '.NET'],
+  dismissedSuggestions: [],
   activeTopic: 'program-entry-point',
   activeMode: 'read',
   selectedOption: null,
@@ -81,6 +83,12 @@ const wikiSlice = createSlice({
     },
     setStack(state, action: PayloadAction<string[]>) {
       state.stack = [...new Set(action.payload)];
+    },
+    addToStack(state, action: PayloadAction<string[]>) {
+      state.stack = [...new Set([...state.stack, ...action.payload])];
+    },
+    dismissSuggestion(state, action: PayloadAction<string>) {
+      if (!state.dismissedSuggestions.includes(action.payload)) state.dismissedSuggestions.push(action.payload);
     },
     setMode(state, action: PayloadAction<'read' | 'quiz' | 'practice'>) {
       state.activeMode = action.payload;
@@ -149,6 +157,8 @@ export const {
   toggleStack,
   clearStack,
   setStack,
+  addToStack,
+  dismissSuggestion,
   setMode,
   openTopic,
   openConcept,

@@ -35,7 +35,7 @@ const initialState: ContentState = {
   stacksError: null,
 };
 
-const apiBaseUrl = import.meta.env.VITE_API_URL ?? 'http://localhost:5110/api';
+export const apiBaseUrl = import.meta.env.VITE_API_URL ?? 'http://localhost:5110/api';
 
 export const fetchStacks = createAsyncThunk<StackOption[], void, { rejectValue: string }>(
   'content/fetchStacks',

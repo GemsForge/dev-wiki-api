@@ -109,6 +109,26 @@ main[tabindex="0"], .sidebar[tabindex="0"] { scroll-padding-block: 18px; }
 .segment.selected,.stack-chip.selected { border-color:var(--green); background:var(--green-soft); color:var(--green); }
 .stack-options { display:flex; gap:7px; flex-wrap:wrap; margin-top:13px; }
 .stack-chip { padding:7px 10px; border-radius:4px; font-size:12px; font-weight:600; }
+.stack-completion { border-top:1px solid var(--line); padding:14px 0 16px; }
+.stack-completion h3 { margin:0; font-size:13px; font-weight:600; }
+.stack-completion h3:focus { outline:none; }
+.stack-completion h3:focus-visible { outline:3px solid var(--gold); outline-offset:3px; }
+.stack-completion h4 { margin:14px 0 0; font-size:12px; font-weight:600; color:var(--muted); }
+.stack-completion-note { border-top:1px solid var(--line); padding:12px 0; }
+.completion-list,.part-coverage { list-style:none; margin:8px 0 0; padding:0; display:grid; gap:7px; }
+.completion-item { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; font-size:12px; }
+.completion-name { font-weight:700; }
+.source-tag { font:600 10px var(--mono); padding:1px 6px; border-radius:6px; border:1px solid var(--line); color:var(--muted); }
+.source-chosen .source-tag { border-color:var(--green); color:var(--green); }
+.source-suggested .source-tag { border-style:dashed; }
+.completion-reason { flex-basis:100%; color:var(--muted); }
+.completion-actions,.completion-alternatives,.part-gap { display:inline-flex; flex-wrap:wrap; align-items:center; gap:4px 6px; }
+.completion-alternatives > span,.part-gap > span { color:var(--muted); }
+.completion-action { min-height:32px; padding:5px 10px; border:1px solid var(--line-strong); border-radius:4px; background:transparent; color:var(--green); font-size:11px; font-weight:700; }
+.completion-action:hover { background:var(--surface-hover); border-color:var(--green); }
+@media (pointer: coarse) { .completion-action { min-height:44px; min-width:44px; } }
+.part-coverage li { display:grid; grid-template-columns:7.5em 1fr; gap:8px; align-items:baseline; font-size:12px; }
+.part-name { font-family:var(--mono); color:var(--muted); }
 .setup-footer { border-top:1px solid var(--line); padding-top:17px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .setup-footer > span { color:var(--muted); font-size:11px; white-space:nowrap; }
 .setup-actions { display:flex; align-items:center; justify-content:flex-end; gap:18px; flex-wrap:wrap; }

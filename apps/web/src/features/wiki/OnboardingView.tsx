@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
+import { StackCompletionPanel } from '../stack/StackCompletionPanel';
 import { fetchConcepts, fetchTopic } from './contentSlice';
 import { clearStack, setProjectType, setScreen, toggleStack } from './wikiSlice';
 
-const stackOptions = ['Swift', 'C#', '.NET', 'React', 'TypeScript', 'Redux', 'Dapper', 'SQLite', 'PostgreSQL', 'React Native'];
+const stackOptions = ['Swift', 'C#', '.NET', 'Node.js', 'React', 'TypeScript', 'Next.js', 'Redux', 'Dapper', 'SQLite', 'PostgreSQL', 'React Native'];
 
 export function OnboardingView() {
   const dispatch = useAppDispatch();
@@ -11,6 +12,7 @@ export function OnboardingView() {
   const { topic, status, error, conceptsStatus, conceptsError } = useAppSelector((state) => state.content);
   const [building, setBuilding] = useState(false);
   const [introExpanded, setIntroExpanded] = useState(false);
+  const [stackMessage, setStackMessage] = useState('');
   const alertRef = useRef<HTMLDivElement>(null);
   const buildButtonRef = useRef<HTMLButtonElement>(null);
   const topicSlug = stack.includes('Swift') ? 'swift-api-entry-point' : 'program-entry-point';
@@ -82,17 +84,18 @@ export function OnboardingView() {
           <legend>Choose your tech stack</legend>
           <p id="stack-options-help" className="field-hint">Select the tools that are part of your project or learning path.</p>
           <div className="stack-options">
-            {stackOptions.map((item) => <button type="button" key={item} className={stack.includes(item) ? 'stack-chip selected' : 'stack-chip'} aria-pressed={stack.includes(item)} onClick={() => dispatch(toggleStack(item))}>{stack.includes(item) && <span aria-hidden="true">✓ </span>}{item}</button>)}
+            {stackOptions.map((item) => <button type="button" key={item} className={stack.includes(item) ? 'stack-chip selected' : 'stack-chip'} aria-pressed={stack.includes(item)} onClick={() => { setStackMessage(''); dispatch(toggleStack(item)); }}>{stack.includes(item) && <span aria-hidden="true">✓ </span>}{item}</button>)}
           </div>
         </fieldset>
+        <StackCompletionPanel onAnnounce={setStackMessage} />
         <div className="setup-footer">
-          <span id="stack-selection-status" role="status" aria-live="polite">{stack.length} technologies selected{stack.length === 0 ? '. Choose at least one to continue.' : '.'}</span>
+          <span id="stack-selection-status" role="status" aria-live="polite">{stackMessage && <span className="sr-only">{stackMessage} </span>}{stack.length} technologies selected{stack.length === 0 ? '. Choose at least one to continue.' : '.'}</span>
           <div className="setup-actions">
             <button className="text-button" type="button" onClick={browseAll}>Browse all concepts</button>
             <button ref={buildButtonRef} className="primary-button" type="button" onClick={begin} aria-disabled={building || status === 'loading' || stack.length === 0} disabled={stack.length === 0}>{building || status === 'loading' ? 'Preparing your wiki…' : 'Build my wiki'} <span aria-hidden="true">→</span></button>
           </div>
         </div>
-        {building && status === 'loading' && <p role="status" aria-live="polite" className="visually-hidden">Preparing your wiki.</p>}
+        {building && status === 'loading' && <p role="status" aria-live="polite" className="sr-only">Preparing your wiki.</p>}
         {setupError && <div ref={alertRef} role="alert" tabIndex={-1} className="inline-error"><span>{setupError}</span><button className="text-button" type="button" onClick={retry}>Try again</button></div>}
       </section>
     </main>
