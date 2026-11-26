@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>devwiki taste picker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,800&family=JetBrains+Mono:wght@400;600&family=Nunito:wght@400;800;900&family=Rubik:wght@400;700;800&family=Overpass:wght@400;800&family=Patrick+Hand&family=Zilla+Slab:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F3F1EC;color:#1A1A1A;font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:32px 16px 80px}
+h1{font:800 2rem/1.1 "Bricolage Grotesque",sans-serif;margin:0 0 8px}
+.lead{max-width:66ch;color:#444;margin:0 0 8px}
+.how{background:#fff;border-radius:14px;padding:14px 18px;max-width:66ch;font-size:15px}
+section{margin-top:56px}
+section>h2{font:800 1.5rem "Bricolage Grotesque",sans-serif;margin:0 0 4px}
+section>p{margin:0 0 18px;color:#555;max-width:70ch}
+.row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.opt{background:#fff;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.code{font:700 13px "JetBrains Mono",monospace;background:#1A1A1A;color:#fff;border-radius:6px;padding:2px 8px;align-self:start}
+.name{font-weight:700}
+.vocab{font-size:13.5px;color:#555;border-top:1px solid #E5E2DA;padding-top:8px}
+.vocab b{color:#1A1A1A}
+.stage{border-radius:12px;padding:16px;min-height:170px;display:flex;flex-direction:column;justify-content:center;gap:6px;overflow:hidden}
+.mark{width:28px;height:28px;border-radius:50%;background:#1F4D3A;color:#fff;display:inline-grid;place-items:center;font:800 12px "Bricolage Grotesque";vertical-align:middle;margin-right:6px}
+
+/* TYPE */
+.t .stage{background:#F7F7F4}
+.t h3{margin:0;font-size:1.7rem;line-height:1.05}
+.t p{margin:0;font-size:15px}
+.t code{font-size:12.5px;background:#E9EEE9;border-radius:5px;padding:2px 6px;align-self:start}
+.T1 h3{font-family:Nunito;font-weight:900}.T1 p{font-family:Nunito}
+.T2 h3{font-family:Rubik;font-weight:800}.T2 p{font-family:"Atkinson Hyperlegible"}
+.T3 h3{font-family:"Bricolage Grotesque";font-weight:800;letter-spacing:-.02em}.T3 p{font-family:"Atkinson Hyperlegible"}
+.T4 h3{font-family:Overpass;font-weight:800;text-transform:none}.T4 p{font-family:Overpass}
+.t code{font-family:"JetBrains Mono"}
+
+/* PALETTE */
+.sw{display:flex;height:64px;border-radius:10px;overflow:hidden}
+.sw i{flex:1}
+.sw i.big{flex:3}
+.pal-demo{border-radius:10px;padding:12px;font-size:14px}
+.pal-demo b{display:block;font-size:1.05rem}
+.pill{display:inline-block;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:700;margin-top:6px}
+
+/* CARDS */
+.c .stage{background:#ECEAE3;align-items:center}
+.cd{width:100%;max-width:220px;min-height:130px;padding:14px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.cd .q{font:800 1.05rem/1.2 Rubik,sans-serif}
+.cd small{color:#666;margin-top:auto}
+.C1{background:#fff;border:1px solid #E2E2E2;border-radius:12px}
+.C2{background:#fff;border:2px solid #16201C;border-radius:16px;box-shadow:5px 5px 0 #16201C}
+.C3{background:#1F4D3A;color:#fff;border-radius:12px;border:5px solid #F2E15B;padding:0;overflow:hidden}
+.C3 .band{background:#F2E15B;color:#16201C;font:800 12px Rubik;padding:5px 10px;display:flex;justify-content:space-between}
+.C3 .q{padding:4px 12px 0}
+.C3 .stats{display:flex;gap:4px;padding:0 10px 10px;margin-top:auto}
+.C3 .stats span{flex:1;background:rgba(255,255,255,.14);border-radius:5px;text-align:center;font-size:11px;padding:3px 0}
+.C4{background:#FFFDF4 repeating-linear-gradient(#FFFDF4 0 23px,#BFD3E6 23px 24px);border-left:3px solid #E58B7B;border-radius:3px;box-shadow:0 2px 0 rgba(0,0,0,.12);font-family:"Patrick Hand",cursive;font-size:17px;line-height:24px;padding-top:4px}
+.C4 .q{font:400 1.25rem/24px "Patrick Hand",cursive}
+
+/* MAPS */
+.m .stage{padding:8px;min-height:180px}
+svg{width:100%;height:auto;display:block}
+
+/* FEEDBACK */
+.fb{margin-top:16px;background:#fff;border-radius:16px;padding:16px 18px}
+.fb pre{margin:8px 0 0;font:14px/1.6 "JetBrains Mono",monospace;background:#F3F1EC;border-radius:10px;padding:12px;white-space:pre-wrap}
+@media (max-width:900px){.row{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p><span class="mark">d.</span><b>dev</b>wiki</p>
+  <h1>Which one feels like devwiki?</h1>
+  <p class="lead">You don't need design words for this. Look at each row and go with your gut. Under each option is the name designers use for it, so we end up speaking the same language.</p>
+  <div class="how"><b>How to answer:</b> for each row, send the code (like <code>T2</code>) and a few words on why. "Feels cheap", "too childish", "this one, but darker" are all useful. You can pick two, or none.</div>
+
+  <!-- TYPE -->
+  <section class="t">
+    <h2>1. Lettering (typefaces)</h2>
+    <p>Same words, four different typefaces. Look at the big heading mostly.</p>
+    <div class="row">
+      <div class="opt T1"><span class="code">T1</span>
+        <div class="stage"><h3>Every app has an entry point</h3><p>It starts the app, plugs in the parts, then listens.</p><code>Program.cs</code></div>
+        <div class="name">Round and soft</div>
+        <div class="vocab"><b>Rounded sans-serif</b> (Nunito). Letter ends are rounded off. Friendly, approachable, can feel young.</div></div>
+      <div class="opt T2"><span class="code">T2</span>
+        <div class="stage"><h3>Every app has an entry point</h3><p>It starts the app, plugs in the parts, then listens.</p><code>Program.cs</code></div>
+        <div class="name">Sturdy, slightly rounded</div>
+        <div class="vocab"><b>Soft geometric sans</b> (Rubik). Built from simple shapes with softened corners. Friendly but solid, a bit game-like.</div></div>
+      <div class="opt T3"><span class="code">T3</span>
+        <div class="stage"><h3>Every app has an entry point</h3><p>It starts the app, plugs in the parts, then listens.</p><code>Program.cs</code></div>
+        <div class="name">Quirky with personality</div>
+        <div class="vocab"><b>Expressive grotesque</b> (Bricolage, used in your last mockup). Slightly irregular shapes, tight spacing. Editorial, confident.</div></div>
+      <div class="opt T4"><span class="code">T4</span>
+        <div class="stage"><h3>Every app has an entry point</h3><p>It starts the app, plugs in the parts, then listens.</p><code>Program.cs</code></div>
+        <div class="name">Road-sign clear</div>
+        <div class="vocab"><b>Signage / wayfinding type</b> (Overpass, based on US highway signs). Made to be read at a glance. Practical, map-like.</div></div>
+    </div>
+  </section>
+
+  <!-- PALETTE -->
+  <section>
+    <h2>2. Color world (palette)</h2>
+    <p>A palette is the small set of colors an app is allowed to use. The wide stripe is the main background.</p>
+    <div class="row">
+      <div class="opt"><span class="code">P1</span>
+        <div class="sw"><i class="big" style="background:#EEF3F0"></i><i style="background:#102A20"></i><i style="background:#1F4D3A"></i><i style="background:#F2E15B"></i><i style="background:#E0735F"></i><i style="background:#4F86C6"></i></div>
+        <div class="pal-demo" style="background:#102A20;color:#E9F1EC"><b>Forest at night</b>Routing <span class="pill" style="background:#F2E15B;color:#16201C">2 of 5 walked</span></div>
+        <div class="name">Forest and trail yellow</div>
+        <div class="vocab">Your last mockup. <b>High contrast</b> (very dark against very light) with one <b>accent color</b> (yellow) that pops.</div></div>
+      <div class="opt"><span class="code">P2</span>
+        <div class="sw"><i class="big" style="background:#E8DCC4"></i><i style="background:#3A3A36"></i><i style="background:#1F4D3A"></i><i style="background:#D9502E"></i><i style="background:#5B7FA6"></i><i style="background:#FFFDF4"></i></div>
+        <div class="pal-demo" style="background:#E8DCC4;color:#3A3A36"><b>Field notebook</b>Routing <span class="pill" style="background:#D9502E;color:#fff">2 of 5 walked</span></div>
+        <div class="name">Kraft paper and pencil</div>
+        <div class="vocab"><b>Warm, muted palette</b>. Earthy colors, lower saturation (less intense). Feels handmade, like a field journal.</div></div>
+      <div class="opt"><span class="code">P3</span>
+        <div class="sw"><i class="big" style="background:#14161F"></i><i style="background:#1F4D3A"></i><i style="background:#F2E15B"></i><i style="background:#FF6B4A"></i><i style="background:#4FA3FF"></i><i style="background:#8BD450"></i></div>
+        <div class="pal-demo" style="background:#14161F;color:#fff"><b>Game night</b>Routing <span class="pill" style="background:#8BD450;color:#14161F">2 of 5 walked</span></div>
+        <div class="name">Dark and saturated</div>
+        <div class="vocab"><b>Dark mode, high saturation</b> (bright, strong colors). Feels like a game or a trading card.</div></div>
+      <div class="opt"><span class="code">P4</span>
+        <div class="sw"><i class="big" style="background:#F6F4EE"></i><i style="background:#111111"></i><i style="background:#1F4D3A"></i><i style="background:#FFFFFF"></i><i style="background:#C9C6BC"></i><i style="background:#F2E15B"></i></div>
+        <div class="pal-demo" style="background:#F6F4EE;color:#111;border:1px solid #111"><b>Museum wall</b>Routing <span class="pill" style="background:#111;color:#fff">2 of 5 walked</span></div>
+        <div class="name">Black, white, one green</div>
+        <div class="vocab"><b>Near-monochrome</b> (almost all black and white) with one brand color. Calm, serious, like museum signage.</div></div>
+    </div>
+  </section>
+
+  <!-- CARDS -->
+  <section class="c">
+    <h2>3. What a flashcard feels like (surface style)</h2>
+    <p>Same card, four treatments. One of these is the "typical business formula" on purpose, so you can see it next to the others.</p>
+    <div class="row">
+      <div class="opt"><span class="code">C1</span>
+        <div class="stage"><div class="cd C1"><span class="q">What does the entry point do?</span><small>Tap to flip</small></div></div>
+        <div class="name">Clean and quiet</div>
+        <div class="vocab"><b>Flat, hairline border</b>. Thin gray outline, lots of white. This is the standard SaaS look most AI tools default to.</div></div>
+      <div class="opt"><span class="code">C2</span>
+        <div class="stage"><div class="cd C2"><span class="q">What does the entry point do?</span><small>Tap to flip</small></div></div>
+        <div class="name">Chunky, pickable</div>
+        <div class="vocab"><b>Tactile / neo-brutalist</b>. Thick black outline and a <b>hard shadow</b> (no blur). Feels like a physical object. Your last mockup.</div></div>
+      <div class="opt"><span class="code">C3</span>
+        <div class="stage"><div class="cd C3"><div class="band"><span>ENTRY POINT</span><span>#01</span></div><span class="q">What does the entry point do?</span><div class="stats"><span>.NET</span><span>Node</span><span>Swift</span></div></div></div>
+        <div class="name">Collectible card</div>
+        <div class="vocab"><b>Trading-card framing</b>. Colored frame, title band, number, small stat row. Cards feel worth collecting.</div></div>
+      <div class="opt"><span class="code">C4</span>
+        <div class="stage"><div class="cd C4"><span class="q">What does the entry point do?</span><small style="font-family:inherit">flip it →</small></div></div>
+        <div class="name">Index card</div>
+        <div class="vocab"><b>Skeuomorphic</b> (imitates a real object): ruled paper and handwriting. Warm and personal, a study-desk feel.</div></div>
+    </div>
+  </section>
+
+  <!-- MAPS -->
+  <section class="m">
+    <h2>4. How the system map is drawn</h2>
+    <p>The map shows a request travelling through an app. Same stops, four drawing styles. Yellow = where you've been.</p>
+    <div class="row">
+      <div class="opt"><span class="code">M1</span>
+        <div class="stage" style="background:#102A20">
+          <svg viewBox="0 0 260 150" font-family="Rubik" font-size="10" fill="#E9F1EC">
+            <line x1="20" y1="50" x2="240" y2="50" stroke="#2F5446" stroke-width="6" stroke-linecap="round"/>
+            <line x1="20" y1="50" x2="110" y2="50" stroke="#F2E15B" stroke-width="6" stroke-linecap="round"/>
+            <g stroke-width="4"><circle cx="20" cy="50" r="8" fill="#F2E15B" stroke="#F2E15B"/><circle cx="65" cy="50" r="8" fill="#F2E15B" stroke="#F2E15B"/><circle cx="110" cy="50" r="10" fill="#102A20" stroke="#F2E15B"/><circle cx="155" cy="50" r="8" fill="#102A20" stroke="#2F5446"/><circle cx="200" cy="50" r="8" fill="#102A20" stroke="#2F5446"/><circle cx="240" cy="50" r="8" fill="#102A20" stroke="#2F5446"/></g>
+            <g text-anchor="middle"><text x="20" y="30">Req</text><text x="65" y="30">Entry</text><text x="110" y="28" font-weight="800">Routing</text><text x="155" y="30">Logic</text><text x="200" y="30">Data</text><text x="240" y="30">Resp</text></g>
+            <line x1="20" y1="90" x2="240" y2="90" stroke="#E0735F" stroke-width="4"/><line x1="20" y1="108" x2="240" y2="108" stroke="#4F86C6" stroke-width="4"/><line x1="20" y1="126" x2="240" y2="126" stroke="#7BA33A" stroke-width="4"/>
+            <g font-size="8.5" fill="#A9C2B6"><text x="20" y="86">Security</text><text x="20" y="104">Modularity</text><text x="20" y="122">Testing</text></g>
+          </svg></div>
+        <div class="name">Subway line</div>
+        <div class="vocab"><b>Transit diagram</b>. Straight lines, round stops, color-coded lines. Simplified, not to scale. Instantly readable.</div></div>
+      <div class="opt"><span class="code">M2</span>
+        <div class="stage" style="background:#0F1720">
+          <svg viewBox="0 0 260 150" font-family="JetBrains Mono" font-size="9" fill="#CFE3F5">
+            <path d="M20 30 H70 V75 H130 V30 H190 V75 H240" fill="none" stroke="#2A3B4D" stroke-width="3"/>
+            <path d="M20 30 H70 V75 H130" fill="none" stroke="#F2E15B" stroke-width="3"/>
+            <g fill="#0F1720" stroke-width="2"><rect x="10" y="22" width="20" height="16" rx="3" stroke="#F2E15B"/><rect x="60" y="22" width="20" height="16" rx="3" stroke="#F2E15B"/><rect x="120" y="67" width="20" height="16" rx="3" stroke="#F2E15B"/><rect x="180" y="22" width="20" height="16" rx="3" stroke="#2A3B4D"/><rect x="230" y="67" width="20" height="16" rx="3" stroke="#2A3B4D"/></g>
+            <text x="4" y="54">req</text><text x="54" y="54">entry</text><text x="110" y="100">routing</text><text x="174" y="54">logic</text><text x="228" y="100">data</text>
+            <g stroke-width="2" stroke-dasharray="3 3"><line x1="10" y1="120" x2="250" y2="120" stroke="#E0735F"/><line x1="10" y1="132" x2="250" y2="132" stroke="#4F86C6"/><line x1="10" y1="144" x2="250" y2="144" stroke="#7BA33A"/></g>
+          </svg></div>
+        <div class="name">Circuit board</div>
+        <div class="vocab"><b>Schematic style</b>. Right-angle wiring, chip-like boxes, monospace labels. Technical, engineered, "dev-tool".</div></div>
+      <div class="opt"><span class="code">M3</span>
+        <div class="stage" style="background:#E8DCC4">
+          <svg viewBox="0 0 260 150" font-family="Patrick Hand" font-size="13" fill="#3A3A36">
+            <path d="M18 120 C60 120 40 70 80 70 S120 110 150 90 S170 40 210 45 S240 30 245 25" fill="none" stroke="#3A3A36" stroke-width="2" stroke-dasharray="5 5"/>
+            <path d="M18 120 C60 120 40 70 80 70 S120 110 150 90" fill="none" stroke="#D9502E" stroke-width="3"/>
+            <g fill="#FFFDF4" stroke="#3A3A36" stroke-width="2"><circle cx="18" cy="120" r="6"/><circle cx="80" cy="70" r="6"/><circle cx="150" cy="90" r="7" fill="#D9502E"/><circle cx="210" cy="45" r="6"/><circle cx="245" cy="25" r="6"/></g>
+            <text x="6" y="142">start</text><text x="64" y="58">entry</text><text x="134" y="114">routing ✕</text><text x="194" y="68">logic</text><text x="214" y="16">data</text>
+          </svg></div>
+        <div class="name">Hand-drawn trail</div>
+        <div class="vocab"><b>Illustrative / hand-drawn</b>. Winding dashed path like a hiking map. Adventurous, personal, less precise.</div></div>
+      <div class="opt"><span class="code">M4</span>
+        <div class="stage" style="background:#14161F">
+          <svg viewBox="0 0 260 150" font-family="Rubik" font-weight="700" font-size="10" text-anchor="middle">
+            <g stroke="#14161F" stroke-width="3">
+              <rect x="8" y="20" width="44" height="44" rx="8" fill="#8BD450"/><rect x="56" y="20" width="44" height="44" rx="8" fill="#8BD450"/><rect x="104" y="20" width="44" height="44" rx="8" fill="#F2E15B"/><rect x="152" y="20" width="44" height="44" rx="8" fill="#2A2D3A"/><rect x="200" y="20" width="44" height="44" rx="8" fill="#2A2D3A"/>
+              <rect x="200" y="70" width="44" height="44" rx="8" fill="#2A2D3A"/></g>
+            <g fill="#14161F"><text x="30" y="46">REQ</text><text x="78" y="46">ENTRY</text><text x="126" y="46">ROUTE</text></g>
+            <g fill="#8A8FA3"><text x="174" y="46">LOGIC</text><text x="222" y="46">DATA</text><text x="222" y="96">RESP</text></g>
+            <circle cx="126" cy="82" r="9" fill="#FF6B4A"/><text x="126" y="102" fill="#FF6B4A" font-size="9">you</text>
+            <g font-size="8" font-weight="400" fill="#8A8FA3"><text x="80" y="132">each space = one deck to clear</text></g>
+          </svg></div>
+        <div class="name">Board-game track</div>
+        <div class="vocab"><b>Gamified board</b>. Squares you move along with a game piece. Playful, makes progress feel like a game.</div></div>
+    </div>
+  </section>
+
+  <div class="fb">
+    <b>Copy this, fill it in, and send it back:</b>
+<pre>Lettering:   T_  because …
+Colors:      P_  because …
+Cards:       C_  because …
+Map:         M_  because …
+Anything here you'd hate to see in devwiki?</pre>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aura heading serif picker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=EB+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;600&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+/* Aura Logbook "Prism Garden" theme roles, from aura-ui/src/theme/interfaceThemes.ts */
+:root{
+  --canvas:#FBF6EC; --surface:#FFFCF7; --raised:#FFFFFF; --ink:#352D2C; --muted:#665D56;
+  --line:#D9CEC0; --primary:#7E5D7B; --on-primary:#FFFFFF; --accent:#C79A98; --glow:rgba(126,93,123,.18);
+}
+[data-theme="earth-light"]{--canvas:#F4F5EF;--surface:#FBFCF8;--raised:#FFFFFF;--ink:#2F3A30;--muted:#5D695E;--line:#D5DACF;--primary:#486649;--on-primary:#FFFFFF;--accent:#C87961;--glow:rgba(72,102,73,.16)}
+[data-theme="aurora-dark"]{--canvas:#170F26;--surface:#21183A;--raised:#2A2048;--ink:#F3ECFA;--muted:#C4B6D6;--line:#3D3160;--primary:#B58BE6;--on-primary:#170F26;--accent:#F5D58A;--glow:rgba(181,139,230,.22)}
+[data-theme="ocean-dark"]{--canvas:#0C2233;--surface:#12304A;--raised:#183A57;--ink:#EAF5F8;--muted:#B5CDD6;--line:#284B63;--primary:#8CC8D5;--on-primary:#0C2233;--accent:#F3C37A;--glow:rgba(140,200,213,.2)}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--canvas);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif}
+:focus-visible{outline:3px solid var(--primary);outline-offset:3px;border-radius:8px}
+.wrap{max-width:1200px;margin:0 auto;padding:40px 16px 80px}
+.top{display:flex;flex-wrap:wrap;gap:16px 32px;justify-content:space-between;align-items:end;margin-bottom:28px}
+.top h1{font:600 1.9rem/1.15 Inter,sans-serif;margin:0 0 6px;letter-spacing:-.01em}
+.top p{margin:0;color:var(--muted);max-width:62ch}
+.top label{display:grid;gap:4px;font-size:14px;color:var(--muted)}
+.top select{font:inherit;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:8px 12px}
+
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.opt{background:var(--surface);border:1.5px solid var(--line);border-radius:24px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 12px 38px var(--glow)}
+.opt.picked{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in oklab,var(--primary) 40%,transparent),0 12px 38px var(--glow)}
+.opt-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 22px;border-bottom:1.5px solid var(--line);font-size:14px}
+.opt-head b{font-weight:600}
+.opt-head span{color:var(--muted)}
+.pick{font:600 14px Inter,sans-serif;border:1.5px solid var(--line);background:var(--raised);color:var(--ink);border-radius:999px;padding:7px 14px;cursor:pointer}
+.opt.picked .pick{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+
+.banner{padding:30px 26px 24px;background:
+  radial-gradient(120% 90% at 85% 0%,color-mix(in oklab,var(--primary) 26%,transparent),transparent 60%),
+  radial-gradient(90% 80% at 0% 100%,color-mix(in oklab,var(--accent) 22%,transparent),transparent 65%),
+  var(--surface)}
+.brand{font-family:var(--serif);font-weight:500;font-size:1.25rem;margin:0 0 18px;display:flex;align-items:center;gap:10px}
+.prism{width:22px;height:22px;clip-path:polygon(50% 0,100% 38%,82% 100%,18% 100%,0 38%);background:conic-gradient(from 200deg,#B58BE6,#8CC8D5,#D5C5A1,#F3C37A,#C79A98,#B58BE6)}
+.h-page{font-family:var(--serif);font-weight:500;font-size:clamp(2.1rem,3.6vw,3.1rem);line-height:1.08;margin:0;letter-spacing:-.005em}
+.h-sub{margin:10px 0 0;color:var(--muted);max-width:44ch}
+
+.body{padding:22px 26px 26px;display:grid;gap:18px}
+.card{background:var(--raised);border:1.5px solid var(--line);border-radius:16px;padding:18px 20px}
+.card h3{font-family:var(--serif);font-weight:500;font-size:1.45rem;line-height:1.2;margin:0 0 6px}
+.card p{margin:0;color:var(--muted)}
+.quote{font-family:var(--serif);font-style:italic;font-size:1.3rem;line-height:1.4;margin:0;padding-left:16px;border-left:3px solid var(--accent)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:var(--raised);border:1.5px solid var(--line);border-radius:16px;padding:14px 16px}
+.stat small{display:block;color:var(--muted);font-size:13px}
+.stat b{font-family:var(--serif);font-weight:500;font-size:2rem;line-height:1.1}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.btn{font:600 15px Inter,sans-serif;border:0;border-radius:999px;padding:11px 20px;background:var(--primary);color:var(--on-primary);cursor:pointer}
+.btn.soft{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.notes{border-top:1.5px solid var(--line);padding:14px 22px;font-size:13.5px;color:var(--muted);margin-top:auto}
+.notes b{color:var(--ink);font-weight:600}
+
+.verdict{margin-top:28px;background:var(--surface);border:1.5px solid var(--line);border-radius:18px;padding:18px 22px}
+@media (max-width:880px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Choose Aura's heading serif</h1>
+      <p>Each option is set in the same Aura screen: banner, page title, reflection card, quote and stats. Body text stays in Inter, Aura's current body font. Option 0 is today's Iowan Old Style for comparison; it only shows correctly on Apple devices.</p>
+    </div>
+    <label>Theme
+      <select id="theme">
+        <option value="aurora-light">Aurora, light</option>
+        <option value="earth-light">Earth, light</option>
+        <option value="aurora-dark">Aurora, dark</option>
+        <option value="ocean-dark">Ocean, dark</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="grid" id="grid"></div>
+  <div class="verdict" id="verdict" role="status">Nothing picked yet.</div>
+</div>
+<script>
+const opts=[
+  {id:'0',name:'Iowan Old Style (today)',font:'"Iowan Old Style", Palatino, Georgia, serif',feel:'Aura today. Warm, bookish.',where:'Apple devices only. Not in Canva, Google Docs or CapCut. Paid for web use.'},
+  {id:'1',name:'Cormorant Garamond',font:'"Cormorant Garamond", serif',feel:'Most delicate and spa-like. High contrast, best at large sizes.',where:'Free in Canva (confirmed). Google Docs, Apple and CapCut: install or import.'},
+  {id:'2',name:'Newsreader',font:'"Newsreader", serif',feel:'Calm and readable, closest to Iowan in warmth.',where:'Canva: likely needs a Pro upload (unconfirmed). Google Docs, Apple and CapCut: install or import.'},
+  {id:'3',name:'EB Garamond',font:'"EB Garamond", serif',feel:'Classic, gentle, a little literary.',where:'Canva: unconfirmed. Google Docs, Apple and CapCut: install or import.'},
+  {id:'4',name:'Source Serif 4',font:'"Source Serif 4", serif',feel:'Clean and modern serif, the least ornate.',where:'Canva: likely needs a Pro upload (unconfirmed). Google Docs, Apple and CapCut: install or import.'},
+  {id:'5',name:'Libre Caslon Text',font:'"Libre Caslon Text", serif',feel:'Sturdy and elegant, more presence than Garamond.',where:'Canva: unconfirmed. Google Docs, Apple and CapCut: install or import.'},
+];
+const esc=s=>s.replace(/"/g,'&quot;');
+document.getElementById('grid').innerHTML=opts.map(o=>`
+<article class="opt" id="opt-${o.id}" style="--serif:${esc(o.font)}">
+  <div class="opt-head"><span><b>${o.id}</b> ${o.name}</span><button class="pick" data-id="${o.id}" aria-pressed="false">Pick ${o.id}</button></div>
+  <div class="banner">
+    <p class="brand"><span class="prism" aria-hidden="true"></span>Aura Logbook</p>
+    <h2 class="h-page">A quiet moment for today</h2>
+    <p class="h-sub">Notice how you feel, name it gently, and let the day settle.</p>
+  </div>
+  <div class="body">
+    <div class="card"><h3>Evening reflection</h3><p>You felt calm after your walk and lighter once the rain stopped. Two moments saved.</p></div>
+    <p class="quote">Rest is not a reward. It is part of the rhythm.</p>
+    <div class="stats"><div class="stat"><small>Moments this week</small><b>12</b></div><div class="stat"><small>Most felt</small><b>Calm</b></div></div>
+    <div class="row"><button class="btn">Log a moment</button><button class="btn soft">View history</button></div>
+  </div>
+  <div class="notes"><b>${o.feel}</b> ${o.where}</div>
+</article>`).join('');
+document.getElementById('theme').addEventListener('change',e=>{document.documentElement.dataset.theme=e.target.value});
+document.getElementById('grid').addEventListener('click',e=>{
+  const b=e.target.closest('.pick');if(!b)return;
+  document.querySelectorAll('.opt').forEach(o=>{const on=o.id==='opt-'+b.dataset.id;o.classList.toggle('picked',on);o.querySelector('.pick').setAttribute('aria-pressed',on)});
+  const o=opts.find(x=>x.id===b.dataset.id);
+  document.getElementById('verdict').textContent=`You picked ${o.id}: ${o.name}. Tell Claude "${o.id}" (and why) to record it as Aura's heading font.`;
+});
+</script>
+</body>
+</html>

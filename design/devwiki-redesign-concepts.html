@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>devwiki redesign concepts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --forest:#1F4D3A; --forest-2:#2E6B52; --ink:#16201C; --mist:#EEF3F0; --white:#FFFFFF;
+  --hi:#F2E15B; --sky:#CFE3F5; --coral:#F29E8E; --line:#D5DED9;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#E4EAE6;color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--forest-2);outline-offset:3px}
+.wrap{max-width:1180px;margin:0 auto;padding:40px 16px 80px}
+.intro{max-width:640px;margin-bottom:40px}
+.intro h1{font:800 clamp(2rem,5vw,3.2rem)/1.05 "Bricolage Grotesque",sans-serif;margin:16px 0 12px;letter-spacing:-.02em}
+.intro p{margin:0;color:#3D4A44}
+.logo{display:inline-flex;align-items:center;gap:10px;text-decoration:none}
+.logo .mark{width:36px;height:36px;border-radius:50%;background:var(--forest);color:#fff;display:grid;place-items:center;font:800 15px "Bricolage Grotesque",sans-serif}
+.logo .word{font:400 20px "Bricolage Grotesque",sans-serif}
+.logo .word b{font-weight:800}
+.concept{margin-top:56px}
+.concept>header{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;margin-bottom:16px}
+.concept>header h2{font:800 1.6rem "Bricolage Grotesque",sans-serif;margin:0}
+.concept>header p{margin:0;color:#3D4A44;max-width:60ch}
+.frame{border-radius:20px;overflow:hidden;box-shadow:0 1px 0 #fff inset,0 20px 50px -30px rgba(22,32,28,.45)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 24px}
+.bar nav{display:flex;gap:20px;font-size:15px}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 14px;font-size:14px;border:1.5px solid currentColor;background:none;cursor:pointer;color:inherit;font-family:inherit}
+code,pre{font-family:"JetBrains Mono",monospace}
+pre{margin:0;white-space:pre-wrap;font-size:14px;line-height:1.6}
+
+/* ---------- A: Flashdeck ---------- */
+.a{background:var(--mist)}
+.a .bar{background:var(--white)}
+.a-body{display:grid;grid-template-columns:1fr 280px;gap:32px;padding:40px 40px 48px}
+.a-deck{display:flex;flex-direction:column;align-items:center;gap:20px}
+.a-progress{display:flex;gap:6px;width:100%;max-width:620px}
+.a-progress span{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.a-progress span.done{background:var(--forest)}
+.a-progress span.now{background:var(--hi)}
+.card{perspective:1400px;width:100%;max-width:620px;height:360px;cursor:pointer;border:0;background:none;padding:0;font:inherit;color:inherit}
+.card-in{position:relative;width:100%;height:100%;transition:transform .5s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.card.flipped .card-in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:24px;padding:36px;display:flex;flex-direction:column;justify-content:center;text-align:left}
+.front{background:var(--white);border:2px solid var(--ink)}
+.front .q{font:600 clamp(1.5rem,3.4vw,2.2rem)/1.2 "Bricolage Grotesque",sans-serif;margin:0}
+.front .hint{margin-top:auto;color:#5B6862;font-size:14px}
+.back{background:var(--forest);color:#fff;transform:rotateY(180deg);gap:16px}
+.back .ans{font:600 1.5rem/1.25 "Bricolage Grotesque",sans-serif;margin:0}
+.back .ans mark{background:var(--hi);color:var(--ink);padding:0 6px;border-radius:4px}
+.back pre{background:rgba(0,0,0,.25);padding:14px 16px;border-radius:12px}
+.a-rate{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.a-rate button{border:2px solid var(--ink);background:var(--white);border-radius:14px;padding:12px 20px;font:700 15px "Atkinson Hyperlegible",sans-serif;cursor:pointer}
+.a-rate button.good{background:var(--hi)}
+.a-side h3{font:600 1.05rem "Bricolage Grotesque",sans-serif;margin:0 0 12px}
+.a-terms{list-style:none;margin:0 0 28px;padding:0;display:grid;gap:8px}
+.a-terms li{background:var(--white);border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;font-size:15px}
+.a-terms .s{font-size:13px;color:#5B6862}
+.a-modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.a-modes a{display:block;text-decoration:none;background:var(--sky);border-radius:14px;padding:14px;font-weight:700;font-size:15px}
+.a-modes a:nth-child(2){background:#F7D9D2}
+.a-modes a:nth-child(3){background:#E5F0C9}
+.a-modes a:nth-child(4){background:var(--white)}
+.a-modes small{display:block;font-weight:400;color:#3D4A44}
+
+/* ---------- B: Trail ---------- */
+.b{background:#102A20;color:#E9F1EC}
+.b .bar{border-bottom:1px solid #24443A}
+.b .logo .mark{background:#E9F1EC;color:#102A20}
+.b-body{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;padding:44px 40px}
+.b-body h3{font:800 clamp(1.8rem,4vw,2.8rem)/1.05 "Bricolage Grotesque",sans-serif;margin:0 0 8px;letter-spacing:-.02em}
+.b-sub{color:#A9C2B6;margin:0 0 32px}
+.trail{position:relative;list-style:none;margin:0;padding:0 0 0 8px}
+.trail::before{content:"";position:absolute;left:21px;top:14px;bottom:14px;width:4px;border-radius:2px;background:linear-gradient(#F2E15B 0 30%,#2F5446 30%)}
+.trail li{position:relative;display:flex;gap:18px;align-items:center;padding:10px 0}
+.stop{width:30px;height:30px;border-radius:50%;flex:none;z-index:1;display:grid;place-items:center;font:700 13px "Bricolage Grotesque",sans-serif;background:#102A20;border:4px solid #2F5446;color:#A9C2B6}
+.trail .done .stop{background:var(--hi);border-color:var(--hi);color:#102A20}
+.trail .here .stop{width:38px;height:38px;margin-left:-4px;background:#102A20;border-color:var(--hi);color:var(--hi)}
+.trail .t{font-weight:700}
+.trail .here .t{font:800 1.25rem "Bricolage Grotesque",sans-serif}
+.trail .m{display:block;font-size:13px;color:#86A396;font-weight:400}
+.b-step{background:#F4F8F5;color:var(--ink);border-radius:22px;padding:28px}
+.b-step .count{display:flex;gap:6px;margin-bottom:20px}
+.b-step .count i{width:28px;height:6px;border-radius:3px;background:#C9D6CF}
+.b-step .count i.on{background:var(--forest)}
+.b-step h4{font:800 1.5rem/1.15 "Bricolage Grotesque",sans-serif;margin:0 0 10px}
+.b-step p{margin:0 0 18px;max-width:48ch}
+.b-step pre{background:var(--ink);color:#E9F1EC;border-radius:14px;padding:16px 18px;margin-bottom:18px}
+.b-step pre .hl{background:rgba(242,225,91,.3);border-radius:3px}
+.b-try{display:flex;gap:10px;flex-wrap:wrap}
+.b-try button{border:0;border-radius:12px;padding:12px 18px;font:700 15px "Atkinson Hyperlegible",sans-serif;cursor:pointer}
+.b-try .go{background:var(--forest);color:#fff}
+.b-try .alt{background:#DCE6E0;color:var(--ink)}
+
+/* ---------- C: Lens ---------- */
+.c{background:#F7F9FB}
+.c .bar{background:#F7F9FB;border-bottom:1px solid #E1E7EE}
+.c-body{padding:40px}
+.c-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:20px;margin-bottom:28px}
+.c-top h3{font:800 clamp(1.8rem,4vw,2.6rem)/1.05 "Bricolage Grotesque",sans-serif;margin:0;letter-spacing:-.02em}
+.c-top p{margin:6px 0 0;color:#4A5560;max-width:52ch}
+.seg{display:inline-flex;background:#E6ECF2;border-radius:14px;padding:4px}
+.seg button{border:0;background:none;border-radius:10px;padding:9px 16px;font:700 14px "Atkinson Hyperlegible",sans-serif;cursor:pointer;color:#4A5560}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.lens{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.idea{background:#fff;border:1.5px solid #E1E7EE;border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:12px}
+.idea .k{display:inline-block;align-self:start;font:700 13px "Atkinson Hyperlegible",sans-serif;padding:4px 10px;border-radius:8px}
+.idea:nth-child(1) .k{background:var(--sky)}
+.idea:nth-child(2) .k{background:#F7D9D2}
+.idea:nth-child(3) .k{background:#E5F0C9}
+.idea h4{font:600 1.2rem/1.25 "Bricolage Grotesque",sans-serif;margin:0}
+.idea p{margin:0;color:#4A5560;font-size:15px}
+.idea pre{background:#0F1B2A;color:#E3ECF5;border-radius:12px;padding:14px;font-size:13px;margin-top:auto}
+.term{border-bottom:2px dotted var(--forest-2);cursor:help;position:relative}
+.term:hover::after,.term:focus::after{content:attr(data-def);position:absolute;left:0;top:130%;width:220px;background:var(--ink);color:#fff;font-size:13px;line-height:1.4;padding:10px 12px;border-radius:10px;z-index:3}
+.c-foot{margin-top:24px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--forest);color:#fff;border-radius:18px;padding:18px 22px}
+.c-foot strong{font:600 1.1rem "Bricolage Grotesque",sans-serif}
+.c-foot button{border:0;background:var(--hi);color:var(--ink);border-radius:12px;padding:11px 18px;font:700 15px "Atkinson Hyperlegible",sans-serif;cursor:pointer}
+
+.notes{margin-top:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;font-size:14px;color:#3D4A44}
+.notes div{background:rgba(255,255,255,.6);border-radius:12px;padding:12px 14px}
+.notes b{color:var(--ink)}
+
+@media (max-width:880px){
+  .a-body,.b-body{grid-template-columns:1fr;padding:24px 16px}
+  .c-body{padding:24px 16px}
+  .lens,.notes{grid-template-columns:1fr}
+  .bar nav{display:none}
+  .card{height:400px}
+  .face{padding:24px}
+}
+@media (prefers-reduced-motion:reduce){.card-in{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="intro">
+    <a class="logo" href="#"><span class="mark">d.</span><span class="word"><b>dev</b>wiki</span></a>
+    <h1>Three ways to make devwiki easier to learn from</h1>
+    <p>Each concept takes the same Entry point lesson and shows it one idea at a time. Pick a direction, or mix parts.</p>
+  </div>
+
+  <!-- A -->
+  <section class="concept" aria-labelledby="a-h">
+    <header><h2 id="a-h">A · Flashdeck</h2><p>Every concept becomes a deck of cards. Read the question, flip for the answer and the code, then say how well you knew it. Closest to Quizlet.</p></header>
+    <div class="frame a">
+      <div class="bar">
+        <a class="logo" href="#"><span class="mark">d.</span><span class="word"><b>dev</b>wiki</span></a>
+        <nav><a href="#">Decks</a><a href="#">Review today (12)</a><a href="#">Library</a></nav>
+        <button class="chip">C# / .NET</button>
+      </div>
+      <div class="a-body">
+        <div class="a-deck">
+          <div class="a-progress" aria-label="Card 4 of 10"><span class="done"></span><span class="done"></span><span class="done"></span><span class="now"></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+          <button class="card" id="flip" aria-label="Flip card">
+            <div class="card-in">
+              <div class="face front">
+                <p class="q">Where do you register services in a minimal ASP.NET Core app?</p>
+                <span class="hint">Tap or press Space to flip</span>
+              </div>
+              <div class="face back">
+                <p class="ans">On <mark>builder.Services</mark>, before you call Build.</p>
+<pre>var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddScoped&lt;IHabitRepository, SqliteHabitRepository&gt;();
+var app = builder.Build();</pre>
+              </div>
+            </div>
+          </button>
+          <div class="a-rate"><button>Still learning</button><button>Almost</button><button class="good">Got it</button></div>
+        </div>
+        <aside class="a-side">
+          <h3>Entry point deck</h3>
+          <ul class="a-terms">
+            <li>CreateBuilder <span class="s">known</span></li>
+            <li>Build <span class="s">known</span></li>
+            <li>Run <span class="s">known</span></li>
+            <li>Service lifetimes <span class="s">learning</span></li>
+          </ul>
+          <h3>Study this deck</h3>
+          <div class="a-modes">
+            <a href="#">Flashcards<small>Flip and rate</small></a>
+            <a href="#">Match<small>Code to concept</small></a>
+            <a href="#">Quiz<small>10 questions</small></a>
+            <a href="#">Read<small>Full lesson</small></a>
+          </div>
+        </aside>
+      </div>
+    </div>
+    <div class="notes"><div><b>Kills word soup by</b> limiting each card to one question and one answer.</div><div><b>Stack translation</b> becomes a card back you can switch between C# and Swift.</div><div><b>Progress</b> is spaced review, not "1 of 6 topics explored".</div></div>
+  </section>
+
+  <!-- B -->
+  <section class="concept" aria-labelledby="b-h">
+    <header><h2 id="b-h">B · Trail</h2><p>The project map becomes a route you walk. You always see where you are, what's done, and one small step to take now.</p></header>
+    <div class="frame b">
+      <div class="bar">
+        <a class="logo" href="#"><span class="mark">d.</span><span class="word"><b>dev</b>wiki</span></a>
+        <nav><a href="#">My trail</a><a href="#">All concepts</a></nav>
+        <button class="chip">Web API · C#</button>
+      </div>
+      <div class="b-body">
+        <div>
+          <h3>Build a web API</h3>
+          <p class="b-sub">6 stops · about 45 minutes</p>
+          <ol class="trail">
+            <li class="here"><span class="stop">1</span><span class="t">Entry point<span class="m">Step 2 of 4 · 5 min left</span></span></li>
+            <li><span class="stop">2</span><span class="t">Endpoints<span class="m">Map a URL to code</span></span></li>
+            <li><span class="stop">3</span><span class="t">Data models<span class="m">Shape what you store</span></span></li>
+            <li><span class="stop">4</span><span class="t">DTOs<span class="m">Shape what you send</span></span></li>
+            <li><span class="stop">5</span><span class="t">Data access<span class="m">Read and write safely</span></span></li>
+            <li><span class="stop">6</span><span class="t">Testing<span class="m">Prove it works</span></span></li>
+          </ol>
+        </div>
+        <div class="b-step">
+          <div class="count" aria-label="Step 2 of 4"><i class="on"></i><i class="on"></i><i></i><i></i></div>
+          <h4>Register services before Build</h4>
+          <p>The builder collects everything your app needs. Once you call Build, that list is locked.</p>
+<pre>var builder = WebApplication.CreateBuilder(args);
+<span class="hl">builder.Services.AddScoped&lt;IHabitRepository,
+    SqliteHabitRepository&gt;();</span>
+var app = builder.Build();</pre>
+          <div class="b-try"><button class="go">Next step</button><button class="alt">Show in Swift</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="notes"><div><b>Kills word soup by</b> splitting each lesson into 4 short steps, one highlighted line of code each.</div><div><b>Stack translation</b> is a single button on the step, not a separate panel.</div><div><b>Progress</b> is literal: the yellow line fills as you go.</div></div>
+  </section>
+
+  <!-- C -->
+  <section class="concept" aria-labelledby="c-h">
+    <header><h2 id="c-h">C · Lens</h2><p>A reference-first layout: a concept is three ideas side by side, and the stack switch rewrites every code sample in place. Hover a dotted word for a definition.</p></header>
+    <div class="frame c">
+      <div class="bar">
+        <a class="logo" href="#"><span class="mark">d.</span><span class="word"><b>dev</b>wiki</span></a>
+        <nav><a href="#">Concepts</a><a href="#">Glossary</a><a href="#">Practice</a></nav>
+        <button class="chip">Search ⌘K</button>
+      </div>
+      <div class="c-body">
+        <div class="c-top">
+          <div><h3>Entry point</h3><p>Where your app is set up and started. Three ideas to know.</p></div>
+          <div class="seg" role="group" aria-label="Stack">
+            <button aria-pressed="true" data-s="cs">C# / .NET</button><button aria-pressed="false" data-s="sw">Swift / Vapor</button>
+          </div>
+        </div>
+        <div class="lens">
+          <article class="idea"><span class="k">Create</span><h4>Make a builder</h4><p>It reads your <span class="term" tabindex="0" data-def="Settings like ports and connection strings, read from files and environment variables.">configuration</span>.</p><pre data-cs="var builder =
+  WebApplication.CreateBuilder(args);" data-sw="var env = try Environment.detect()"></pre></article>
+          <article class="idea"><span class="k">Register</span><h4>Add your services</h4><p>Tell the <span class="term" tabindex="0" data-def="The container that creates objects your code asks for, so you don't build them by hand.">dependency container</span> what to create.</p><pre data-cs="builder.Services.AddScoped&lt;
+  IHabitRepository,
+  SqliteHabitRepository&gt;();" data-sw="app.repositories.use { req in
+  SQLiteHabitRepository(req.db)
+}"></pre></article>
+          <article class="idea"><span class="k">Run</span><h4>Build and start</h4><p>Lock the setup, then serve requests until shutdown.</p><pre data-cs="var app = builder.Build();
+app.Run();" data-sw="let app = try await
+  Application.make(env)
+try await app.execute()"></pre></article>
+        </div>
+        <div class="c-foot"><strong>Ready? Answer 3 quick questions on Entry point.</strong><button>Start quiz</button></div>
+      </div>
+    </div>
+    <div class="notes"><div><b>Kills word soup by</b> capping each idea at one sentence plus code; jargon moves into hover definitions.</div><div><b>Stack translation</b> is a global toggle, so comparing is one click.</div><div><b>Best for</b> people who come back to look things up, not just to study.</div></div>
+  </section>
+</div>
+<script>
+const card=document.getElementById('flip');
+card.addEventListener('click',()=>card.classList.toggle('flipped'));
+const pres=document.querySelectorAll('.lens pre');
+function setStack(s){pres.forEach(p=>p.innerHTML=p.dataset[s]);document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===s))}
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>setStack(b.dataset.s)));
+setStack('cs');
+</script>
+</body>
+</html>
