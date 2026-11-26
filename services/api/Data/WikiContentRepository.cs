@@ -31,6 +31,11 @@ public sealed class WikiContentRepository(string connectionString) : IWikiConten
                 SchemaVersion INTEGER NOT NULL,
                 DocumentJson TEXT NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS ConceptDecks (
+                ConceptId TEXT NOT NULL PRIMARY KEY,
+                SchemaVersion INTEGER NOT NULL,
+                DocumentJson TEXT NOT NULL
+            );
             CREATE TABLE IF NOT EXISTS ProjectMaps (
                 ProjectType TEXT NOT NULL PRIMARY KEY,
                 SchemaVersion INTEGER NOT NULL,
@@ -52,6 +57,19 @@ public sealed class WikiContentRepository(string connectionString) : IWikiConten
                 concept.Id,
                 concept.SchemaVersion,
                 DocumentJson = JsonSerializer.Serialize(concept, JsonOptions)
+            }, cancellationToken: cancellationToken));
+        }
+
+        foreach (var deck in SeedConceptDecks.All)
+        {
+            await connection.ExecuteAsync(new CommandDefinition("""
+                INSERT OR IGNORE INTO ConceptDecks (ConceptId, SchemaVersion, DocumentJson)
+                VALUES (@ConceptId, @SchemaVersion, @DocumentJson)
+                """, new
+            {
+                deck.ConceptId,
+                deck.SchemaVersion,
+                DocumentJson = JsonSerializer.Serialize(deck, JsonOptions)
             }, cancellationToken: cancellationToken));
         }
 
@@ -140,7 +158,24 @@ public sealed class WikiContentRepository(string connectionString) : IWikiConten
         var row = await connection.QuerySingleOrDefaultAsync<ConceptRow>(new CommandDefinition(
             "SELECT Id, SchemaVersion, DocumentJson FROM WikiConcepts WHERE Id = @Id",
             new { Id = id }, cancellationToken: cancellationToken));
-        return row is null ? null : ToConcept(row);
+        if (row is null) return null;
+
+        var concept = ToConcept(row);
+        var deckRow = await connection.QuerySingleOrDefaultAsync<DeckRow>(new CommandDefinition(
+            "SELECT ConceptId, SchemaVersion, DocumentJson FROM ConceptDecks WHERE ConceptId = @Id",
+            new { Id = id }, cancellationToken: cancellationToken));
+        return concept with { Deck = deckRow is null ? new ConceptDeck(SeedConceptDecks.CurrentSchemaVersion, id, []) : ToDeck(deckRow) };
+    }
+
+    private static ConceptDeck ToDeck(DeckRow row)
+    {
+        if (row.SchemaVersion != SeedConceptDecks.CurrentSchemaVersion)
+            throw new UnsupportedContentVersionException("Deck", row.ConceptId, checked((int)row.SchemaVersion));
+        var deck = JsonSerializer.Deserialize<ConceptDeck>(row.DocumentJson, JsonOptions)
+            ?? throw new JsonException($"Deck '{row.ConceptId}' contains an empty document.");
+        if (deck.SchemaVersion != row.SchemaVersion || deck.ConceptId != row.ConceptId)
+            throw new JsonException($"Deck '{row.ConceptId}' has inconsistent document metadata.");
+        return deck with { Cards = deck.Cards.OrderBy(card => card.Number).ToArray() };
     }
 
     public async Task<ProjectMap?> GetMapAsync(string projectType, CancellationToken cancellationToken = default)
@@ -209,6 +244,7 @@ public sealed class WikiContentRepository(string connectionString) : IWikiConten
 
     private sealed record TopicSummaryRow(string Slug, string StackKey, string Title, string Summary, long ReadTimeMinutes);
     private sealed record TopicRow(string Slug, string StackKey, string Title, string Summary, long ReadTimeMinutes, string SectionsJson, string QuizJson, string ExerciseJson, string? QuizQuestionsJson, string? ContextJson);
+    private sealed record DeckRow(string ConceptId, long SchemaVersion, string DocumentJson);
     private sealed record MapRow(string ProjectType, long SchemaVersion, string DocumentJson);
     private sealed record ConceptRow(string Id, long SchemaVersion, string DocumentJson);
 }

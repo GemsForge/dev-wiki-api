@@ -80,7 +80,8 @@ public sealed record WikiConcept(
     IReadOnlyList<ConceptGuideAvailability>? GuideAvailability = null,
     string? PlainExplanation = null,
     ConceptDeeperLayer? GoDeeper = null,
-    string? Scenario = null);
+    string? Scenario = null,
+    ConceptDeck? Deck = null);
 
 public sealed class UnsupportedContentVersionException : Exception
 {
