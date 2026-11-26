@@ -35,13 +35,13 @@ const initialState: ContentState = {
   stacksError: null,
 };
 
-const apiBaseUrl = import.meta.env.VITE_API_URL ?? 'http://localhost:5110';
+const apiBaseUrl = import.meta.env.VITE_API_URL ?? 'http://localhost:5110/api';
 
 export const fetchStacks = createAsyncThunk<StackOption[], void, { rejectValue: string }>(
   'content/fetchStacks',
   async (_, { rejectWithValue }) => {
     try {
-      const response = await fetch(`${apiBaseUrl}/api/v1/stacks`);
+      const response = await fetch(`${apiBaseUrl}/v1/stacks`);
       if (!response.ok) return rejectWithValue('The technology stack catalog could not be loaded.');
       return (await response.json()) as StackOption[];
     } catch {
@@ -54,7 +54,7 @@ export const fetchConcepts = createAsyncThunk<WikiConceptSummary[], void, { reje
   'content/fetchConcepts',
   async (_, { rejectWithValue }) => {
     try {
-      const response = await fetch(`${apiBaseUrl}/api/v1/concepts`);
+      const response = await fetch(`${apiBaseUrl}/v1/concepts`);
       if (!response.ok) return rejectWithValue('The concept catalog could not be loaded.');
       return (await response.json()) as WikiConceptSummary[];
     } catch {
@@ -67,7 +67,7 @@ export const fetchConcept = createAsyncThunk<WikiConcept, string, { rejectValue:
   'content/fetchConcept',
   async (id, { rejectWithValue }) => {
     try {
-      const response = await fetch(`${apiBaseUrl}/api/v1/concepts/${encodeURIComponent(id)}`);
+      const response = await fetch(`${apiBaseUrl}/v1/concepts/${encodeURIComponent(id)}`);
       if (!response.ok) return rejectWithValue(response.status === 404 ? 'That concept is not available.' : 'The concept could not be loaded.');
       return (await response.json()) as WikiConcept;
     } catch {
@@ -80,7 +80,7 @@ export const fetchTopic = createAsyncThunk<WikiTopic, string, { rejectValue: str
   'content/fetchTopic',
   async (slug, { rejectWithValue }) => {
     try {
-      const response = await fetch(`${apiBaseUrl}/api/v1/topics/${encodeURIComponent(slug)}`);
+      const response = await fetch(`${apiBaseUrl}/v1/topics/${encodeURIComponent(slug)}`);
       if (!response.ok) {
         return rejectWithValue(response.status === 404 ? 'That learning topic is not available yet.' : 'The learning service could not load this topic.');
       }
