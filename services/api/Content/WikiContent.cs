@@ -77,7 +77,10 @@ public sealed record WikiConcept(
     IReadOnlyList<ConceptSection> Sections,
     IReadOnlyList<ConceptExample> Examples,
     IReadOnlyList<string> RelatedConcepts,
-    IReadOnlyList<ConceptGuideAvailability>? GuideAvailability = null);
+    IReadOnlyList<ConceptGuideAvailability>? GuideAvailability = null,
+    string? PlainExplanation = null,
+    ConceptDeeperLayer? GoDeeper = null,
+    string? Scenario = null);
 
 public sealed class UnsupportedContentVersionException : Exception
 {
@@ -191,7 +194,19 @@ public static class SeedConcepts
         new("react-native", "planned")
     ];
 
-    public static IReadOnlyList<WikiConcept> All { get; } =
+    /// <summary>Fills in explanation fields a stored concept is missing, without touching anything it already has.</summary>
+    public static WikiConcept WithExplanation(WikiConcept concept)
+    {
+        if (!SeedConceptExplanations.ById.TryGetValue(concept.Id, out var explanation)) return concept;
+        return concept with
+        {
+            PlainExplanation = concept.PlainExplanation ?? explanation.PlainExplanation,
+            Scenario = concept.Scenario ?? explanation.Scenario,
+            GoDeeper = concept.GoDeeper ?? explanation.GoDeeper
+        };
+    }
+
+    private static IReadOnlyList<WikiConcept> BaseConcepts { get; } =
     [
         new(CurrentSchemaVersion, "entry-point", "Entry point", "Where an application is configured and started.", "project-structure", 1, 5,
             [new("Configure the application", "The entry point assembles the pieces of an application. For a habit tracker, this is where the API registers its services and connects routes before it starts accepting requests.", "Keep startup focused on wiring; put feature behavior in routes and services.")],
@@ -214,4 +229,7 @@ public static class SeedConcepts
         new(CurrentSchemaVersion, "application-logic", "Application logic", "The rules that decide what a feature does with a request.", "architecture", 8, 4,
             [new("Keep the rules in one place", "Marking a habit complete might check that the habit exists and that today is not already marked. Those rules belong in the logic, not in the route or the database query.", "Logic that does not depend on HTTP or storage is easier to test and reuse.")], [], ["endpoints", "data-access", "testing"], PlannedGuideAvailability)
     ];
+
+    // Declared after BaseConcepts: static initializers run in source order.
+    public static IReadOnlyList<WikiConcept> All { get; } = BaseConcepts.Select(WithExplanation).ToArray();
 }
