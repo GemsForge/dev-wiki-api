@@ -101,6 +101,31 @@ export interface WikiConcept {
   plainExplanation?: string;
   goDeeper?: ConceptDeeperLayer;
   scenario?: string;
+  deck?: ConceptDeck;
+}
+
+export type CardRarity = 'common' | 'rare' | 'epic' | 'legendary';
+
+export interface CardLocation {
+  stackKey: string;
+  location: string;
+  fileName?: string | null;
+}
+
+export interface ConceptCard {
+  id: string;
+  number: number;
+  rarity: CardRarity;
+  question: string;
+  answer: string;
+  flowSteps: string[];
+  whereYoullFindIt: CardLocation[];
+}
+
+export interface ConceptDeck {
+  schemaVersion: number;
+  conceptId: string;
+  cards: ConceptCard[];
 }
 
 export interface ConceptStackDifference {
