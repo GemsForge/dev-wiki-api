@@ -81,7 +81,8 @@ public sealed record WikiConcept(
     string? PlainExplanation = null,
     ConceptDeeperLayer? GoDeeper = null,
     string? Scenario = null,
-    ConceptDeck? Deck = null);
+    ConceptDeck? Deck = null,
+    IReadOnlyList<ConceptCheck>? Checks = null);
 
 public sealed class UnsupportedContentVersionException : Exception
 {
