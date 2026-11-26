@@ -89,5 +89,5 @@ public static class SeedConceptDecks
             ])
     ]);
 
-    public static IReadOnlyList<ConceptDeck> All { get; } = [EntryPoint];
+    public static IReadOnlyList<ConceptDeck> All { get; } = [EntryPoint, .. WebApiMapSeed.Decks];
 }
