@@ -124,5 +124,5 @@ public static class SeedConceptChecks
             ])
     ]);
 
-    public static IReadOnlyList<ConceptCheckSet> All { get; } = [EntryPoint];
+    public static IReadOnlyList<ConceptCheckSet> All { get; } = [EntryPoint, .. WebApiMapSeed.Checks];
 }
