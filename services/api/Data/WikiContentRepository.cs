@@ -46,6 +46,11 @@ public sealed class WikiContentRepository(string connectionString) : IWikiConten
                 SchemaVersion INTEGER NOT NULL,
                 DocumentJson TEXT NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS Technologies (
+                Key TEXT NOT NULL PRIMARY KEY,
+                SchemaVersion INTEGER NOT NULL,
+                DocumentJson TEXT NOT NULL
+            );
             CREATE TABLE IF NOT EXISTS ProjectMaps (
                 ProjectType TEXT NOT NULL PRIMARY KEY,
                 SchemaVersion INTEGER NOT NULL,
@@ -106,6 +111,19 @@ public sealed class WikiContentRepository(string connectionString) : IWikiConten
                 map.ProjectType,
                 map.SchemaVersion,
                 DocumentJson = JsonSerializer.Serialize(map, JsonOptions)
+            }, cancellationToken: cancellationToken));
+        }
+
+        foreach (var technology in SeedTechnologies.All)
+        {
+            await connection.ExecuteAsync(new CommandDefinition("""
+                INSERT OR IGNORE INTO Technologies (Key, SchemaVersion, DocumentJson)
+                VALUES (@Key, @SchemaVersion, @DocumentJson)
+                """, new
+            {
+                technology.Key,
+                technology.SchemaVersion,
+                DocumentJson = JsonSerializer.Serialize(technology, JsonOptions)
             }, cancellationToken: cancellationToken));
         }
 
@@ -232,6 +250,34 @@ public sealed class WikiContentRepository(string connectionString) : IWikiConten
         return deck with { Cards = deck.Cards.OrderBy(card => card.Number).ToArray() };
     }
 
+    public async Task<IReadOnlyList<Technology>> GetTechnologiesAsync(CancellationToken cancellationToken = default)
+    {
+        await using var connection = new SqliteConnection(connectionString);
+        var rows = await connection.QueryAsync<TechnologyRow>(new CommandDefinition(
+            "SELECT Key, SchemaVersion, DocumentJson FROM Technologies", cancellationToken: cancellationToken));
+        return rows.Select(ToTechnology).OrderBy(technology => technology.Label, StringComparer.OrdinalIgnoreCase).ToArray();
+    }
+
+    public async Task<Technology?> GetTechnologyAsync(string key, CancellationToken cancellationToken = default)
+    {
+        await using var connection = new SqliteConnection(connectionString);
+        var row = await connection.QuerySingleOrDefaultAsync<TechnologyRow>(new CommandDefinition(
+            "SELECT Key, SchemaVersion, DocumentJson FROM Technologies WHERE Key = @Key",
+            new { Key = key }, cancellationToken: cancellationToken));
+        return row is null ? null : ToTechnology(row);
+    }
+
+    private static Technology ToTechnology(TechnologyRow row)
+    {
+        if (row.SchemaVersion != SeedTechnologies.CurrentSchemaVersion)
+            throw new UnsupportedContentVersionException("Technology", row.Key, checked((int)row.SchemaVersion));
+        var technology = JsonSerializer.Deserialize<Technology>(row.DocumentJson, JsonOptions)
+            ?? throw new JsonException($"Technology '{row.Key}' contains an empty document.");
+        if (technology.SchemaVersion != row.SchemaVersion || technology.Key != row.Key)
+            throw new JsonException($"Technology '{row.Key}' has inconsistent document metadata.");
+        return technology;
+    }
+
     public async Task<ProjectMap?> GetMapAsync(string projectType, CancellationToken cancellationToken = default)
     {
         await using var connection = new SqliteConnection(connectionString);
@@ -317,6 +363,7 @@ public sealed class WikiContentRepository(string connectionString) : IWikiConten
     private sealed record TopicSummaryRow(string Slug, string StackKey, string Title, string Summary, long ReadTimeMinutes);
     private sealed record TopicRow(string Slug, string StackKey, string Title, string Summary, long ReadTimeMinutes, string SectionsJson, string QuizJson, string ExerciseJson, string? QuizQuestionsJson, string? ContextJson);
     private sealed record ConceptDocumentRow(string ConceptId, long SchemaVersion, string DocumentJson);
+    private sealed record TechnologyRow(string Key, long SchemaVersion, string DocumentJson);
     private sealed record MapRow(string ProjectType, long SchemaVersion, string DocumentJson);
     private sealed record ConceptRow(string Id, long SchemaVersion, string DocumentJson);
 }

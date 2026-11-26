@@ -68,5 +68,7 @@ app.MapGet("/api/v1/concepts/{id}", async (string id, CancellationToken cancella
     }
 });
 app.MapGet("/api/v1/maps/{projectType}", ProjectMapEndpoints.GetByProjectTypeAsync);
+app.MapGet("/api/v1/technologies", TechnologyEndpoints.GetAllAsync);
+app.MapGet("/api/v1/technologies/{key}", TechnologyEndpoints.GetByKeyAsync);
 
 app.Run();

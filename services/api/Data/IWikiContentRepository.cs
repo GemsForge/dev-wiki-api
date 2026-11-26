@@ -9,5 +9,7 @@ public interface IWikiContentRepository
     Task<WikiTopic?> GetTopicAsync(string slug, CancellationToken cancellationToken = default);
     Task<IReadOnlyList<WikiConceptSummary>> GetConceptsAsync(CancellationToken cancellationToken = default);
     Task<WikiConcept?> GetConceptAsync(string id, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<Technology>> GetTechnologiesAsync(CancellationToken cancellationToken = default);
+    Task<Technology?> GetTechnologyAsync(string key, CancellationToken cancellationToken = default);
     Task<ProjectMap?> GetMapAsync(string projectType, CancellationToken cancellationToken = default);
 }
