@@ -8,7 +8,12 @@ import { fetchStackGraph } from './stackGraphSlice';
 const sourceLabels: Record<TechnologySource, string> = { chosen: 'Chosen', implied: 'Implied', suggested: 'Suggested' };
 
 /** Shows the learner's stack completed from the technology graph, with suggestions they can add, change, or ignore. */
-export function StackCompletionPanel() {
+interface StackCompletionPanelProps {
+  /** Lets the page fold the panel's messages into its own status region, so one change is announced once. */
+  onAnnounce?: (message: string) => void;
+}
+
+export function StackCompletionPanel({ onAnnounce }: StackCompletionPanelProps = {}) {
   const dispatch = useAppDispatch();
   const { stack, dismissedSuggestions } = useAppSelector((state) => state.wiki);
   const { graph, status } = useAppSelector((state) => state.stackGraph);
@@ -22,15 +27,17 @@ export function StackCompletionPanel() {
   if (status === 'failed') {
     return <p className="field-hint stack-completion-note">Stack suggestions are unavailable right now. You can still build your wiki.</p>;
   }
-  if (!graph) return null;
-
   const chosen = chosenStackKeys(stack);
   if (chosen.length === 0) return null;
+  if (!graph) {
+    return <p className="field-hint stack-completion-note">Checking what your stack needs…</p>;
+  }
   const completion = completeStack(chosen, graph.technologies, graph.map, dismissedSuggestions);
 
   // The row the learner acted on disappears, so focus returns to the panel heading rather than the page body.
   function finish(message: string) {
-    setAnnouncement(message);
+    if (onAnnounce) onAnnounce(message);
+    else setAnnouncement(message);
     headingRef.current?.focus();
   }
 
@@ -54,7 +61,7 @@ export function StackCompletionPanel() {
     <section className="stack-completion" aria-labelledby="stack-completion-title">
       <h3 id="stack-completion-title" ref={headingRef} tabIndex={-1}>Your stack, filled in</h3>
       <p className="field-hint">Tools your choices depend on are added for you. Suggestions are optional.</p>
-      <ul className="completion-list">
+      <ul className="completion-list" role="list" aria-label="Technologies in your stack">
         {completion.technologies.map((item) => (
           <li key={item.key} className={`completion-item source-${item.source}`}>
             <span className="completion-name">{item.label}</span>
@@ -80,7 +87,7 @@ export function StackCompletionPanel() {
         ))}
       </ul>
       <h4 id="part-coverage-title">Parts of your system</h4>
-      <ul className="part-coverage" aria-labelledby="part-coverage-title">
+      <ul className="part-coverage" role="list" aria-labelledby="part-coverage-title">
         {completion.parts.map((part) => (
           <li key={part.partId}>
             <span className="part-name">{part.name}</span>
@@ -97,7 +104,7 @@ export function StackCompletionPanel() {
           </li>
         ))}
       </ul>
-      <p className="sr-only" role="status" aria-live="polite">{announcement}</p>
+      {!onAnnounce && <p className="sr-only" role="status" aria-live="polite">{announcement}</p>}
     </section>
   );
 }

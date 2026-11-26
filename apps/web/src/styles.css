@@ -124,8 +124,9 @@ main[tabindex="0"], .sidebar[tabindex="0"] { scroll-padding-block: 18px; }
 .completion-reason { flex-basis:100%; color:var(--muted); }
 .completion-actions,.completion-alternatives,.part-gap { display:inline-flex; flex-wrap:wrap; align-items:center; gap:4px 6px; }
 .completion-alternatives > span,.part-gap > span { color:var(--muted); }
-.completion-action { min-height:24px; padding:3px 8px; border:1px solid var(--line); border-radius:4px; background:transparent; color:var(--green); font-size:11px; font-weight:700; }
+.completion-action { min-height:32px; padding:5px 10px; border:1px solid var(--line-strong); border-radius:4px; background:transparent; color:var(--green); font-size:11px; font-weight:700; }
 .completion-action:hover { background:var(--surface-hover); border-color:var(--green); }
+@media (pointer: coarse) { .completion-action { min-height:44px; min-width:44px; } }
 .part-coverage li { display:grid; grid-template-columns:7.5em 1fr; gap:8px; align-items:baseline; font-size:12px; }
 .part-name { font-family:var(--mono); color:var(--muted); }
 .setup-footer { border-top:1px solid var(--line); padding-top:17px; display:flex; align-items:center; justify-content:space-between; gap:12px; }

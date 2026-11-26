@@ -103,6 +103,40 @@ describe('stack completion panel', () => {
     await cleanup();
   });
 
+  it('keeps list semantics that Safari drops for unstyled lists', async () => {
+    const { container, cleanup } = await renderPanel(['C#', '.NET']);
+
+    const lists = Array.from(container.querySelectorAll('.stack-completion ul'));
+    expect(lists).toHaveLength(2);
+    expect(lists.every((list) => list.getAttribute('role') === 'list')).toBe(true);
+    expect(lists[0].getAttribute('aria-label')).toBe('Technologies in your stack');
+    expect(lists[1].getAttribute('aria-labelledby')).toBe('part-coverage-title');
+    await cleanup();
+  });
+
+  it('says it is checking the stack while the graph loads', async () => {
+    vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})));
+    const { container, cleanup } = await renderPanel(['C#'], false);
+
+    expect(container.textContent).toContain('Checking what your stack needs…');
+    await cleanup();
+  });
+
+  it('hands its messages to the page instead of announcing them itself', async () => {
+    const onAnnounce = vi.fn();
+    const store = configureStore({ reducer: { wiki: wikiReducer, stackGraph: stackGraphReducer } });
+    store.dispatch(fetchStackGraph.fulfilled(testStackGraph, 'graph-loaded', undefined));
+    const container = document.createElement('div'); document.body.append(container);
+    const root = createRoot(container);
+    await act(async () => { root.render(<Provider store={store}><StackCompletionPanel onAnnounce={onAnnounce} /></Provider>); });
+
+    await act(async () => { container.querySelector<HTMLButtonElement>('button[aria-label="Ignore Dapper"]')!.click(); });
+
+    expect(onAnnounce).toHaveBeenCalledWith('Dapper ignored.');
+    expect(container.querySelector('[role="status"]')).toBeNull();
+    await act(async () => root.unmount()); container.remove();
+  });
+
   it('loads the graph itself and explains when suggestions are unavailable', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 503 }));
     const { container, cleanup } = await renderPanel(['C#'], false);
