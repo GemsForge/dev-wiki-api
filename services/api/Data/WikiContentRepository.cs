@@ -172,9 +172,9 @@ public sealed class WikiContentRepository(string connectionString) : IWikiConten
         if (concept.GuideAvailability is null)
         {
             var currentSeed = SeedConcepts.All.FirstOrDefault(item => item.Id == row.Id);
-            return concept with { GuideAvailability = currentSeed?.GuideAvailability ?? [] };
+            concept = concept with { GuideAvailability = currentSeed?.GuideAvailability ?? [] };
         }
-        return concept;
+        return SeedConcepts.WithExplanation(concept);
     }
 
     private static Task<int> InsertTopicAsync(SqliteConnection connection, WikiTopic topic, CancellationToken cancellationToken) =>
