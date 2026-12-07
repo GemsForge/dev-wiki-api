@@ -8,6 +8,20 @@
 
 This work belongs in its own repository (for example `GemsForge/ui`). It is drafted here because the planning started in devwiki.
 
+## Decision update (2026-12-07): reconciled direction
+
+The owner approved a reconciled direction after a cross-project audit that added the tax client platform (GemsForge-LLC/tax-client-platform), the GemsForge brand kit (BRAND.md, 2026-12-06) and two later plans: GemsForgeAPI#568 (publish the Tamagui package) and professional-portfolio#161/#165 (owner studio modelled on the tax client admin). Where this section and older text below disagree, this section wins. Superseded text is kept and marked.
+
+- **GemsForge base look and fonts come from the brand kit:** signature greens (`brand-forest #365e3c`, `brand-green-black #1f2a22`, `brand-off-white #f4f4f2`), Georgia for display headings, the Avenir Next system stack for interface text, a system monospace for code. Brand tokens are layer 1 of the token source; the library never redefines them.
+- **Aura Logbook keeps Prism Garden as its own theme family** (Aurora, Earth, Ocean, Sunset, Amethyst, Midnight) and may keep its own heading serif. It is no longer the company base.
+- **Client themes stay separate.** The tax client's espresso, ivory and onyx themes are a client theme slot, never part of the GemsForge brand.
+- **Shared web components are seeded from the tax client admin set** (`admin/components/ui`, plain React + CSS, documented in its `docs/architecture/admin-ui.md`), restyled from tokens. No new primitive library is adopted for v0.
+- **GemsForgeAPI's Console stays on Tamagui** and consumes the generated Tamagui config (`@gemsforge/ui-tamagui`, story #14). Publishing the Tamagui package as every project's library (GemsForgeAPI#568) is not the plan.
+- **Token tool unchanged:** DTCG JSON in `@gemsforge/tokens`, generating CSS variables (and Tailwind 4 `@theme`), MUI, Tamagui and React Native outputs.
+- **Adoption order:** portfolio and tax client platform first (same stack, owner studio stories), then GemsForgeAPI on tokens, then Aura.
+
+**Story changes still awaiting owner approval** (no issue edited yet): rescope GemsForge/ui #3, #5, #7 and #15; reorder #15 after the web consumers; extend GemsForge/platform #6 to the portfolio and tax client platform; rescope or supersede GemsForgeAPI#568. The proposed per-story map and the audit evidence live in the GemsForge LLC project files (`design-system/cross-project/`).
+
 ## Principles
 
 - **Decide once, reuse everywhere.** If a choice (a button size, a form error style, a page layout) has been made, the library holds it. Apps don't re-decide.
@@ -65,10 +79,10 @@ Every component is defined by a contract file before it is built. Agents, the ca
 
 ## Decisions
 
-- **Aura Logbook is the base design language** (2026-11-25). Its theme combination (crystals and nature meeting web design) speaks for GemsForge.
-- **Adoption order:** Aura Logbook first, then GemsForgeAPI, then every other project inherits the shared model.
+- ~~**Aura Logbook is the base design language** (2026-11-25).~~ *Superseded 2026-12-07: the brand kit is the base; Aura is its own theme family.* Its theme combination (crystals and nature meeting web design) speaks for GemsForge.
+- ~~**Adoption order:** Aura Logbook first, then GemsForgeAPI, then every other project inherits the shared model.~~ *Superseded 2026-12-07: portfolio and tax client first, Aura last.*
 - **Theming follows Aura's model:** a theme selector with several theme families (Aurora, Earth, Ocean, Sunset, Amethyst, Midnight, plus GemsForge and Wireframe), each in light and dark.
-- **Each app has its own heading font; body and code fonts are shared** (2026-11-25). devwiki uses Bricolage Grotesque (the user's T3 pick). Aura Logbook keeps elegant serif headings for its calm spa feel: **Cormorant Garamond** (user's pick 1 from `design/aura-serif-picker.html`, replacing Apple-only Iowan Old Style; use at 20px and above). **Manrope** (body) and **IBM Plex Mono** (code) are shared by every GemsForge app, Aura included (user confirmed 2026-11-25). Aura moves from Inter to Manrope; since Manrope has no italics, italic text such as Aura's quotes uses the app's heading serif italic. Every font must work on web, iOS and Android, Apple apps, Google Workspace, Canva, CapCut, and Word/PDF.
+- *Superseded 2026-12-07 for the GemsForge base: fonts follow the brand kit (Georgia display, Avenir Next interface). Per-product heading fonts remain allowed, for example Aura's serif.* Original decision: **Each app has its own heading font; body and code fonts are shared** (2026-11-25). devwiki uses Bricolage Grotesque (the user's T3 pick). Aura Logbook keeps elegant serif headings for its calm spa feel: **Cormorant Garamond** (user's pick 1 from `design/aura-serif-picker.html`, replacing Apple-only Iowan Old Style; use at 20px and above). **Manrope** (body) and **IBM Plex Mono** (code) are shared by every GemsForge app, Aura included (user confirmed 2026-11-25). Aura moves from Inter to Manrope; since Manrope has no italics, italic text such as Aura's quotes uses the app's heading serif italic. Every font must work on web, iOS and Android, Apple apps, Google Workspace, Canva, CapCut, and Word/PDF.
 - **The library feeds brand work:** color skins, hex palettes, graphics, banners, and logos use the same tokens.
 
 ## Package structure (decided 2026-11-25)
@@ -91,8 +105,8 @@ The existing `@gemsforge/ui` moves out of GemsForgeAPI (`Console/packages/ui`) i
 
 1. **Existing `@gemsforge/ui`:** decided (2026-11-25), hybrid. See "Package structure" below.
 2. **Gem style:** decided (2026-11-25): **G1, restrained spa** (`design/gem-style-picker.html`). Soft rounded surfaces and warm neutrals; gems appear only in the small prism mark and thin color accents; no gem-shaped panels. This matches Aura's design doc.
-3. **Fonts:** decided. Headings per app (devwiki Bricolage Grotesque, Aura Cormorant Garamond); shared body Manrope and code IBM Plex Mono.
-4. **Primitive library:** React Aria Components or Radix.
+3. **Fonts:** *superseded 2026-12-07, see the decision update.* Earlier: decided. Headings per app (devwiki Bricolage Grotesque, Aura Cormorant Garamond); shared body Manrope and code IBM Plex Mono.
+4. **Primitive library:** *resolved 2026-12-07 for v0: none; components are seeded from the tax client admin set.* Earlier options: React Aria Components or Radix.
 5. **Token tool:** Style Dictionary with DTCG JSON (recommended), generating a Tamagui config for GemsForgeAPI.
 6. **Where tokens live:** in the package only, or also in Aura's database for runtime editing.
 7. **Distribution:** GitHub Packages (private, `@gemsforge/*`) or public npm.
