@@ -15,7 +15,7 @@ The owner approved a reconciled direction after a cross-project audit that added
 - **GemsForge base look and fonts come from the brand kit:** signature greens (`brand-forest #365e3c`, `brand-green-black #1f2a22`, `brand-off-white #f4f4f2`), Georgia for display headings, the Avenir Next system stack for interface text, a system monospace for code. Brand tokens are layer 1 of the token source; the library never redefines them.
 - **Aura Logbook keeps Prism Garden as its own theme family** (Aurora, Earth, Ocean, Sunset, Amethyst, Midnight) and may keep its own heading serif. It is no longer the company base.
 - **Client themes stay separate.** The tax client's espresso, ivory and onyx themes are a client theme slot, never part of the GemsForge brand.
-- **Shared web components are seeded from the tax client admin set** (`admin/components/ui`, plain React + CSS, documented in its `docs/architecture/admin-ui.md`), restyled from tokens. No new primitive library is adopted for v0.
+- **Shared web components are seeded from the tax client admin set** (`admin/components/ui`, plain React + CSS, documented in its `docs/architecture/admin-ui.md`), restyled from tokens. *Revised later on 2026-12-07:* the interactive components (Button, TextField, Dialog and removable tags as TagGroup) are built on **React Aria Components** as the headless primitive library; layout components (Card and the GemsForge variants) stay plain React. The tax client admin set still informs their API and look.
 - **GemsForgeAPI's Console stays on Tamagui** and consumes the generated Tamagui config (`@gemsforge/ui-tamagui`, story #14). Publishing the Tamagui package as every project's library (GemsForgeAPI#568) is not the plan.
 - **Token tool unchanged:** DTCG JSON in `@gemsforge/tokens`, generating CSS variables (and Tailwind 4 `@theme`), MUI, Tamagui and React Native outputs.
 - **Adoption order:** portfolio and tax client platform first (same stack, owner studio stories), then GemsForgeAPI on tokens, then Aura.
@@ -106,7 +106,7 @@ The existing `@gemsforge/ui` moves out of GemsForgeAPI (`Console/packages/ui`) i
 1. **Existing `@gemsforge/ui`:** decided (2026-11-25), hybrid. See "Package structure" below.
 2. **Gem style:** decided (2026-11-25): **G1, restrained spa** (`design/gem-style-picker.html`). Soft rounded surfaces and warm neutrals; gems appear only in the small prism mark and thin color accents; no gem-shaped panels. This matches Aura's design doc.
 3. **Fonts:** *superseded 2026-12-07, see the decision update.* Earlier: decided. Headings per app (devwiki Bricolage Grotesque, Aura Cormorant Garamond); shared body Manrope and code IBM Plex Mono.
-4. **Primitive library:** *resolved 2026-12-07 for v0: none; components are seeded from the tax client admin set.* Earlier options: React Aria Components or Radix.
+4. **Primitive library:** *decided 2026-12-07: React Aria Components*, for the interactive components from v0 on. An earlier same-day resolution of "none; components are seeded from the tax client admin set" is superseded. Earlier options: React Aria Components or Radix.
 5. **Token tool:** Style Dictionary with DTCG JSON (recommended), generating a Tamagui config for GemsForgeAPI.
 6. **Where tokens live:** in the package only, or also in Aura's database for runtime editing.
 7. **Distribution:** GitHub Packages (private, `@gemsforge/*`) or public npm.
