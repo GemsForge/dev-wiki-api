@@ -4,6 +4,8 @@
 
 **Status:** On GitHub in private [GemsForge/platform](https://github.com/GemsForge/platform) as milestone 2, stories GemsForge/platform#7–#11 (created 2026-11-25). Not blocked: it is written while doing devwiki's #34 and milestone 3, then generalized.
 
+**Progress (2026-12-07):** the Cloudflare **Workers** path for client websites is packaged: reusable workflows and scripts in GemsForge/.github, runbook in GemsForge/platform. See `../reference/Cloudflare-Site-Lifecycle.md`. The Pages + Tunnel path below is still to do.
+
 ## The standard GemsForge deployment
 
 ```mermaid
