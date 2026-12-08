@@ -117,7 +117,7 @@ As a developer, I want the shortest safe path to accounts so I don't build ident
 - Compares two options (updated 2026-12-08):
   - **A. ASP.NET Core Identity** with `MapIdentityApi` (cookie mode), EF Core SQLite store for the Identity tables only, Resend for email, built-in rate limiting, React Hook Form + Zod on the web.
   - **B. Cloudflare Access as the sign-in layer:** one-time PIN or GitHub/Google/OIDC sign-in; the app stores no passwords and keys learners and roles by the verified email from the Access token, as `GemsForge-LLC/tax-client-platform` does in `worker/auth.ts`. Free for up to 50 users.
-- States the effect on the API host: option B removes password hashing, which reopens Workers + D1 for milestone 3's #62.
+- Decides sign-in only: the API stays ASP.NET Core on Oracle (2026-12-08), so option B means validating the Access token inside ASP.NET Core.
 - Records the chosen packages and versions. With option A, adds "EF Core only for Identity tables; everything else uses Dapper" to `AGENTS.md`.
 
 ### E1. Sign-up, sign-in, sign-out (#56)

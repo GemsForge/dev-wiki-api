@@ -31,9 +31,9 @@ flowchart LR
 ## Decisions
 
 - **Architecture:** #34's Pages + Function proxy + Tunnel (2026-11-25).
-- **API host (updated 2026-12-08):** a dedicated Oracle Cloud Always Free `VM.Standard.E2.1.Micro` named `devwiki-fit` ($0), separate from Aura Logbook's `aura-fit`. Ampere A1 was out of capacity in Ashburn on 2026-12-07, so the Micro shape is the default; Northflank Sandbox stays the fallback. See `../research/2026-11-Free-Hosting-Options.md`. The Mac stays the host until the move.
-- **Host process (2026-12-08):** follow Aura Logbook's OCI FIT host setup (`GemsForge/aura-logbook-api`, `deploy/oci-fit/` and `docs/deployment/oci-fit-host.md`) so both apps share one process. Its scripts are parameterized for DevWiki rather than copied and renamed, so they can become the shared GemsForge deploy templates.
-- **Pending #55 (2026-12-08):** if milestone 2's identity spike chooses Cloudflare Access for sign-in, Workers + D1 becomes viable again and could replace the Oracle host. `devwiki-fit` is not provisioned until #55 is decided.
+- **API stays .NET (2026-12-08):** the API is ASP.NET Core and will not be rewritten for free hosting, so Workers + D1 is ruled out.
+- **API host (updated 2026-12-08):** share Aura Logbook's existing Oracle Always Free FIT VM, `aura-fit`, as a second app ($0). Aura's `aura-fit` and `aura-prod` use both Always Free E2.1.Micro instances, so a dedicated DevWiki Micro VM is not free. Move DevWiki to an Ampere A1 VM in a follow-up story when Ashburn has capacity (none on 2026-12-07). See `../research/2026-11-Free-Hosting-Options.md`. The Mac stays the host until the move.
+- **Host process (2026-12-08):** follow Aura Logbook's OCI FIT host setup (`GemsForge/aura-logbook-api`, `deploy/oci-fit/` and `docs/deployment/oci-fit-host.md`) so both apps share one process. Its scripts are parameterized (app name, user, port, binary, health path, directories) so one host can run more than one app and the scripts can become the shared GemsForge deploy templates.
 - **Database:** SQLite file on the API host's disk; no separate database service.
 - **Domain:** the user's existing Cloudflare domain.
 
@@ -74,12 +74,13 @@ As a developer, I want the API on an always-on machine so testers aren't cut off
 Acceptance criteria (full list on #62):
 - The existing Tunnel setup on the Mac is documented first (config location, credentials location, how it starts).
 - The API's data directory is configurable and outside the release directory; today `services/api/Program.cs` always creates `<content root>/.data`.
-- The API and `cloudflared` run as hardened `systemd` services on `devwiki-fit`, matching Aura's `aura-api.service`, and restart on crash and reboot.
+- The API runs on `aura-fit` beside the Aura FIT API, fully separate from it (own user, directories, env file, and hardened `systemd` unit with a memory limit), and restarts on crash and reboot. Aura's setup is not modified.
+- `devwiki-api.gemsforge.com` becomes a route on the host's existing `aura-api-fit` tunnel; Aura FIT stays healthy through DevWiki deploys, rollbacks, and reboots.
 - The API listens only on `127.0.0.1:5110`; the VM opens no inbound app ports, and SSH goes through the Tunnel.
 - Secrets live in a root-only env file on the host, never in the repo.
 - A deploy script switches releases atomically, health-checks, and reverts on failure.
 - Idle reclaim risk and recovery are documented (Aura has no reclaim guard yet).
-- Cut-over keeps the same public hostnames; the Mac tunnel is retired afterward.
+- Cut-over keeps the same public hostnames; the Mac connector is stopped and the Mac-only `devwiki-api` tunnel is deleted afterward.
 
 ### 5. Back up the SQLite database (#63)
 

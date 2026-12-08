@@ -15,6 +15,12 @@
 
 A home machine behind the Tunnel is fine for staging but not for a year of tester uptime.
 
+## Decisions since this research (2026-12-08)
+
+- **.NET stays.** The API is ASP.NET Core and will not be rewritten for free hosting, so the Workers + D1 port below stays rejected even if Cloudflare Access handles sign-in (#55).
+- **The Always Free Micro allowance is used by Aura Logbook.** Aura's FIT and production APIs run on two `VM.Standard.E2.1.Micro` instances (`aura-fit`, `aura-prod`), the whole allowance if both are in one tenancy. Ampere A1 was out of capacity in all Ashburn ADs on 2026-12-07, so the 2 OCPU / 12 GB Arm option above could not be provisioned.
+- **DevWiki shares `aura-fit` for now** (#62), then moves to an A1 VM when capacity is available. See `../roadmap/Remote-Testing-Environment-Milestone.md`.
+
 ## Ruled out
 
 | Option | Why |
