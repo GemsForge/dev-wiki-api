@@ -29,7 +29,7 @@ Every deploy: confirm settings → install → tests and checks → render tempo
 ## Settings at a glance
 
 - **Repository variables (gates):** `CF_STAGING_DEPLOY_ENABLED`, `CF_PRODUCTION_DEPLOY_ENABLED`, `CF_PRODUCTION_ASSETS_READY`.
-- **Per environment, secrets:** `CLOUDFLARE_API_TOKEN` (Workers Scripts: Edit + D1: Edit, one account), `CLOUDFLARE_ACCOUNT_ID`, `CF_D1_DATABASE_ID`., optional `CF_ACCESS_CLIENT_ID` / `CF_ACCESS_CLIENT_SECRET` (Access service token for the smoke check, when the site is behind Cloudflare Access).
+- **Per environment, secrets:** `CLOUDFLARE_API_TOKEN` (Workers Scripts: Edit + D1: Edit, one account), `CLOUDFLARE_ACCOUNT_ID`, `CF_D1_DATABASE_ID`, optional `CF_ACCESS_CLIENT_ID` / `CF_ACCESS_CLIENT_SECRET` (Access service token for the smoke check, when the site is behind Cloudflare Access).
 - **Per environment, variables:** `CF_WORKER_NAME`, `SITE_HOST`, `CF_D1_DATABASE_NAME`, optional `CF_R2_BUCKET_NAME`, `CF_R2_BINDING`, `SMOKE_FORBIDDEN_TEXT`.
 - One client = two environments (`staging`/`production`, or `<client>-staging`/`<client>-production`).
 
