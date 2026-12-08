@@ -34,6 +34,6 @@ jobs:
       build-command: VITE_API_URL=/api npm run build
       wrangler-config: wrangler.worker.jsonc
       smoke-json-paths: ""       # e.g. /api/settings,/api/content
-      smoke-denied-paths: ""     # e.g. /api/admin/me
+      smoke-denied-paths: "/"    # Access must refuse an anonymous visitor; keep identical everywhere
       smoke-command: ""          # e.g. node scripts/smoke-staging.ts
     secrets: inherit

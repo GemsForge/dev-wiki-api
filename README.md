@@ -83,10 +83,11 @@ Merges deploy the web app as a Cloudflare Worker that serves the build and proxi
 Setup, once per environment:
 
 - GitHub environment secrets `CLOUDFLARE_API_TOKEN` (Workers Scripts: Edit, this account only) and `CLOUDFLARE_ACCOUNT_ID`; variables `CF_WORKER_NAME` and `SITE_HOST` from the table.
+- GitHub environment secrets `CF_ACCESS_CLIENT_ID` / `CF_ACCESS_CLIENT_SECRET`: an Access service token the post-deploy smoke check uses to get past Access. The token must be included in a Service Auth policy on that environment's Access application.
 - On the Worker in Cloudflare: variable `API_TUNNEL_URL` and secrets `ACCESS_SERVICE_TOKEN_CLIENT_ID` / `ACCESS_SERVICE_TOKEN_CLIENT_SECRET` (deploys keep dashboard values), plus the custom domain from the table.
 - Repository variables turn deploys on: `CF_STAGING_DEPLOY_ENABLED=true`, then `CF_PRODUCTION_DEPLOY_ENABLED=true` and `CF_PRODUCTION_ASSETS_READY=true`.
 
-Production (`dev-wiki.gemsforge.com`) is behind Cloudflare Access, like the fit site: Access application `dev-wiki (production)` allows the same reviewer emails.
+Both hosts are behind Cloudflare Access, like the fit site: Access applications `dev-wiki (production)` and `dev-wiki (staging)` allow the same reviewer emails. The smoke check signs in with the service token, and also confirms that `/` still refuses an anonymous visitor.
 
 Roll back in Cloudflare → Workers → the Worker → Deployments.
 
