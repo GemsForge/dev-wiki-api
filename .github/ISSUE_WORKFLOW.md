@@ -5,7 +5,7 @@ GitHub issues are the system of record for story scope, labels, assignees, miles
 ## Create a story
 
 1. Confirm the story belongs to this repository and inspect its current milestones before choosing `--milestone`.
-2. Ensure the required labels exist. On a newly created repository, run **Sync repository labels** first. The catalog is `labels.json` in [GemsForge/.github](https://github.com/GemsForge/.github); the sync also runs on every push to `master` (a release, not a `staging` merge) and weekly, so run it manually after a catalog change you need sooner (Actions → Sync repository labels → Run workflow, or `gh workflow run sync-labels.yml`). The story helper validates `docs(scope)` against the repository's own labels, so there is no local copy to keep in step.
+2. Ensure the required labels exist. On a newly created repository, run **Sync repository labels** first. The catalog is `labels.json` in [GemsForge/.github](https://github.com/GemsForge/.github); the sync also runs on every push to `staging` and `master` and weekly, so run it manually after a catalog change you need before the next merge (Actions → Sync repository labels → Run workflow, or `gh workflow run sync-labels.yml`). The story helper validates `docs(scope)` against the repository's own labels, so there is no local copy to keep in step.
 3. Create the issue with the helper so it receives the assigned issue number, inferred type/scope labels, and an idempotent metadata workflow dispatch:
 
 ```sh
