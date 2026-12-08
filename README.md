@@ -102,4 +102,4 @@ The initial MVP milestone and implementation stories are documented in [docs/roa
 
 ## Repository setup status
 
-The private GitHub repository is [GemsForge/dev-wiki-api](https://github.com/GemsForge/dev-wiki-api). Its default branch and PR base is `staging`; `master` is the production release branch. The contribution and CI policies from issue [#1](https://github.com/GemsForge/dev-wiki-api/issues/1) were merged in [PR #2](https://github.com/GemsForge/dev-wiki-api/pull/2), and the repository labels are synchronized from `.github/labels.json`. Branch protection and required status checks are not configured yet.
+The private GitHub repository is [GemsForge/dev-wiki-api](https://github.com/GemsForge/dev-wiki-api). Its default branch and PR base are `staging`; `master` is the production release branch. The contribution and CI policies from issue [#1](https://github.com/GemsForge/dev-wiki-api/issues/1) were merged in [PR #2](https://github.com/GemsForge/dev-wiki-api/pull/2), and the repository labels are synchronized from `.github/labels.json`. Branch protection and required status checks are not configured yet.
