@@ -31,14 +31,14 @@ flowchart LR
 ## Decisions
 
 - **Architecture:** #34's Pages + Function proxy + Tunnel (2026-11-25).
-- **API host:** Oracle Cloud Always Free Arm VM ($0), Northflank Sandbox as fallback. See `../research/2026-11-Free-Hosting-Options.md`. The Mac stays the host until the move.
+- **API host (updated 2026-12-08):** a dedicated Oracle Cloud Always Free `VM.Standard.E2.1.Micro` named `devwiki-fit` ($0), separate from Aura Logbook's `aura-fit`. Ampere A1 was out of capacity in Ashburn on 2026-12-07, so the Micro shape is the default; Northflank Sandbox stays the fallback. See `../research/2026-11-Free-Hosting-Options.md`. The Mac stays the host until the move.
+- **Host process (2026-12-08):** follow Aura Logbook's OCI FIT host setup (`GemsForge/aura-logbook-api`, `deploy/oci-fit/` and `docs/deployment/oci-fit-host.md`) so both apps share one process. Its scripts are parameterized for DevWiki rather than copied and renamed, so they can become the shared GemsForge deploy templates.
 - **Database:** SQLite file on the API host's disk; no separate database service.
 - **Domain:** the user's existing Cloudflare domain.
 
 ## Open decisions
 
-1. Process manager on the API host: `systemd` on Linux or Docker.
-2. Backup tool and target: Litestream to Cloudflare R2, or Oracle Object Storage.
+1. Backup tool and target: Litestream to Cloudflare R2, or Oracle Object Storage.
 
 ## Stories
 
@@ -70,12 +70,14 @@ Acceptance criteria:
 
 As a developer, I want the API on an always-on machine so testers aren't cut off when my Mac sleeps.
 
-Acceptance criteria:
+Acceptance criteria (full list on #62):
 - The existing Tunnel setup on the Mac is documented first (config location, credentials location, how it starts).
-- The API and `cloudflared` run as services on the Oracle VM and restart on crash and reboot.
-- The API listens only on `localhost`; the VM opens no inbound ports for the app.
-- Secrets live in environment or secret files outside the repo.
-- The VM is sized and configured to avoid Oracle's idle reclaim.
+- The API's data directory is configurable and outside the release directory; today `services/api/Program.cs` always creates `<content root>/.data`.
+- The API and `cloudflared` run as hardened `systemd` services on `devwiki-fit`, matching Aura's `aura-api.service`, and restart on crash and reboot.
+- The API listens only on `127.0.0.1:5110`; the VM opens no inbound app ports, and SSH goes through the Tunnel.
+- Secrets live in a root-only env file on the host, never in the repo.
+- A deploy script switches releases atomically, health-checks, and reverts on failure.
+- Idle reclaim risk and recovery are documented (Aura has no reclaim guard yet).
 - Cut-over keeps the same public hostnames; the Mac tunnel is retired afterward.
 
 ### 5. Back up the SQLite database (#63)
