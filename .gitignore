@@ -12,3 +12,5 @@ services/api/.data/
 *.db-shm
 *.db-wal
 .DS_Store
+.wrangler/
+.wrangler.*.generated.jsonc

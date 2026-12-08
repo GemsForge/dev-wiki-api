@@ -1,0 +1,18 @@
+// Worker template (deploy workflows' wrangler-config input). GemsForge/.github
+// render-wrangler.mjs sets the Worker name from the GitHub environment
+// (CF_WORKER_NAME) and drops vars and routes, so per-environment values live in
+// Cloudflare: API_TUNNEL_URL (variable), the Access service-token secrets, and
+// the custom domain. Not named wrangler.jsonc so Wrangler and the dev-wiki-fit
+// Pages build keep reading wrangler.toml.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "dev-wiki-api",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-25",
+  "assets": {
+    "directory": "./apps/web/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api", "/api/*"]
+  }
+}

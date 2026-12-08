@@ -71,6 +71,23 @@ For a shared fit review, a separate Cloudflare Pages project can host the static
 
 See [Cloudflare fit setup: hosted DevWiki UI, local API](docs/cloudflare-local-api.md) for Pages, fit-only Access, Tunnel setup, verification, teardown, CORS behavior, data location, and limits. No API production deployment or production data migration is part of this test path.
 
+## Staging and production deploys
+
+Merges deploy the web app as a Cloudflare Worker that serves the build and proxies `/api/*` through the same Access-token function as the fit site (`worker/index.ts`, template config `wrangler.worker.jsonc`). The workflows are the shared GemsForge site lifecycle (see `docs/reference/Cloudflare-Site-Lifecycle.md`); tests and the build run before anything in Cloudflare changes.
+
+| Branch | Workflow | GitHub environment | Worker | Host |
+| --- | --- | --- | --- | --- |
+| `staging` | `deploy-staging.yml` | `staging` | `dev-wiki-staging` | `dev-wiki-staging.gemsforge.com` |
+| `master` | `deploy-production.yml` | `production` | `dev-wiki-api` | `dev-wiki.gemsforge.com` |
+
+Setup, once per environment:
+
+- GitHub environment secrets `CLOUDFLARE_API_TOKEN` (Workers Scripts: Edit, this account only) and `CLOUDFLARE_ACCOUNT_ID`; variables `CF_WORKER_NAME` and `SITE_HOST` from the table.
+- On the Worker in Cloudflare: variable `API_TUNNEL_URL` and secrets `ACCESS_SERVICE_TOKEN_CLIENT_ID` / `ACCESS_SERVICE_TOKEN_CLIENT_SECRET` (deploys keep dashboard values), plus the custom domain from the table.
+- Repository variables turn deploys on: `CF_STAGING_DEPLOY_ENABLED=true`, then `CF_PRODUCTION_DEPLOY_ENABLED=true` and `CF_PRODUCTION_ASSETS_READY=true`.
+
+Roll back in Cloudflare → Workers → the Worker → Deployments.
+
 ## API routes
 
 | Method | Route | Purpose |
