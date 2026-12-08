@@ -90,6 +90,7 @@ test("reads the workflow dispatch as text and keeps the created issue when it fa
   const gh = fakeGh();
   createStory(storyOptions("feat(api): add pages"), gh.run);
   assert.deepEqual(gh.calls.at(-1).options, { json: false });
+  assert.ok(!gh.calls.at(-1).args.includes("--ref"), "dispatch uses the repository default branch");
 
   const failing = fakeGh({ dispatchError: "workflow not found" });
   const result = createStory(storyOptions("feat(api): add pages"), failing.run);
