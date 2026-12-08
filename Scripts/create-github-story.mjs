@@ -125,7 +125,7 @@ export function createStory(options, run = runGh) {
   const numberedTitle = numberedStoryTitle(draftTitle, issue.number);
   run(["api", `repos/${options.repo}/issues/${issue.number}`, "--method", "PATCH", "-f", `title=${numberedTitle}`]);
   const metadataWorkflow = options.metadataWorkflow || process.env.GITHUB_METADATA_WORKFLOW || "sync-issue-metadata.yml";
-  // No --ref: `gh workflow run` uses the repository default branch (staging),
+  // No --ref: `gh workflow run` uses the repository default branch,
   // so stories run the current workflow rather than the release branch's copy.
   const workflowArgs = ["workflow", "run", metadataWorkflow, "--repo", options.repo,
     "-f", `issue_number=${issue.number}`];

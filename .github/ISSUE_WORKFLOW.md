@@ -5,7 +5,7 @@ GitHub issues are the system of record for story scope, labels, assignees, miles
 ## Create a story
 
 1. Confirm the story belongs to this repository and inspect its current milestones before choosing `--milestone`.
-2. Ensure the required labels exist. On a newly created repository, run **Sync repository labels** first. The catalog is `labels.json` in [GemsForge/.github](https://github.com/GemsForge/.github); the sync also runs on every push to `master` (a release, not a `staging` merge) and weekly, so run it manually after a catalog change you need sooner. The story helper validates `docs(scope)` against the repository's own labels, so there is no local copy to keep in step.
+2. Ensure the required labels exist. On a newly created repository, run **Sync repository labels** first. The catalog is `labels.json` in [GemsForge/.github](https://github.com/GemsForge/.github); the sync also runs on every push to `master` (a release, not a `staging` merge) and weekly, so run it manually after a catalog change you need sooner (Actions → Sync repository labels → Run workflow, or `gh workflow run sync-labels.yml`). The story helper validates `docs(scope)` against the repository's own labels, so there is no local copy to keep in step.
 3. Create the issue with the helper so it receives the assigned issue number, inferred type/scope labels, and an idempotent metadata workflow dispatch:
 
 ```sh
@@ -22,7 +22,7 @@ Omit `--milestone` when there is no matching GitHub milestone. Use `--parent-iss
 
 - Branch names: `<type>/<issue-number>-<short-description>`, for example `feat/123-contextual-quiz`.
 - PR base: the repository default branch (`staging` currently; `master` is the production release branch). The PR title must match its issue title and use `type(scope): #issue description`.
-- Release PRs: `chore/<issue-number>-release-<short-description>` from `staging` into `master` (see `docs/reference/Cloudflare-Site-Lifecycle.md`). The GemsForge policy branch check allows only the default branch as a PR base unless the repository variable `ALLOWED_BASE_BRANCHES` is set, so it must list `staging,master` for release PRs to pass.
+- Release PRs: `chore/<issue-number>-release-<short-description>` from `staging` into `master` (see `docs/reference/Cloudflare-Site-Lifecycle.md`). The GemsForge policy branch check allows only the default branch as a PR base unless the repository variable `ALLOWED_BASE_BRANCHES` is set, so it must list `staging,master` for release PRs to pass. Merge release PRs with a merge commit, not squash, so `master` never holds a commit that `staging` lacks.
 - Include `#123` in the PR body. GitHub closes the issue on merge only if the body uses a native closing phrase such as `Closes #123`.
 - The issue remains the source of truth; the metadata workflow copies its labels, assignees, and milestone to the PR. An open or draft PR is `In review`; an approved review moves the issue and PR to `Approved`.
 - Never close a story merely because a PR was opened. Review approval and the human merge decision remain separate.
