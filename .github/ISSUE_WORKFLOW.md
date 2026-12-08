@@ -21,7 +21,7 @@ Omit `--milestone` when there is no matching GitHub milestone. Use `--parent-iss
 ## Branches and pull requests
 
 - Branch names: `<type>/<issue-number>-<short-description>`, for example `feat/123-contextual-quiz`.
-- PR base: the repository default branch (`master` currently). The PR title must match its issue title and use `type(scope): #issue description`.
+- PR base: the repository default branch (`staging` currently; `master` is the production release branch). The PR title must match its issue title and use `type(scope): #issue description`.
 - Include `#123` in the PR body. GitHub closes the issue on merge only if the body uses a native closing phrase such as `Closes #123`.
 - The issue remains the source of truth; the metadata workflow copies its labels, assignees, and milestone to the PR. An open or draft PR is `In review`; an approved review moves the issue and PR to `Approved`.
 - Never close a story merely because a PR was opened. Review approval and the human merge decision remain separate.

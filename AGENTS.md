@@ -4,7 +4,7 @@ This repository is the source of truth for the interactive stack-aware developer
 
 ## GitHub delivery rules
 
-- `master` is the current default and PR base branch. Use `<type>/<issue-number>-<short-description>` branches.
+- `staging` is the current default and PR base branch; `master` is the production release branch. Use `<type>/<issue-number>-<short-description>` branches.
 - Before creating a story, inspect this repository’s milestones and use `Scripts/create-github-story.mjs`; follow `.github/ISSUE_WORKFLOW.md` and do not invent milestone numbers or relationships.
 - Before committing, follow `docs/Commit-Policy.md`. Subjects use `type(scope): #issue imperative description`; run `node Scripts/commit-policy.mjs subject` and the focused tests.
 - Keep the PR title equal to the numbered issue title and include the issue reference in the body. The label policy requires the matching type label.
