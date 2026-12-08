@@ -86,6 +86,8 @@ Setup, once per environment:
 - On the Worker in Cloudflare: variable `API_TUNNEL_URL` and secrets `ACCESS_SERVICE_TOKEN_CLIENT_ID` / `ACCESS_SERVICE_TOKEN_CLIENT_SECRET` (deploys keep dashboard values), plus the custom domain from the table.
 - Repository variables turn deploys on: `CF_STAGING_DEPLOY_ENABLED=true`, then `CF_PRODUCTION_DEPLOY_ENABLED=true` and `CF_PRODUCTION_ASSETS_READY=true`.
 
+Production (`dev-wiki.gemsforge.com`) is behind Cloudflare Access, like the fit site: Access application `dev-wiki (production)` allows the same reviewer emails.
+
 Roll back in Cloudflare → Workers → the Worker → Deployments.
 
 ## API routes
