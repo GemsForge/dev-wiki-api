@@ -4,7 +4,7 @@
 > Let a reviewer open the DevWiki web interface from Cloudflare while the ASP.NET Core API and its seeded SQLite database stay on the developer's computer. This is an E2E and observation setup. It does not deploy the API or copy its database to Cloudflare.
 
 > **Environment boundary**
-> Use a separate Cloudflare Pages project named `dev-wiki-fit` as the fit environment. Its primary URL is `dev-wiki-fit.pages.dev`, protected by Cloudflare Access. The repository's master branch and eventual production site remain separate.
+> Use a separate Cloudflare Pages project named `dev-wiki-fit` as the fit environment. Its primary URL is `dev-wiki-fit.pages.dev`, protected by Cloudflare Access. It deploys the repository's `staging` branch; the eventual production site remains separate.
 
 > **Recommended request path**
 > Browser → Access-protected Cloudflare Pages site → same-origin Pages Function → Access-protected Tunnel → local .NET API → local SQLite file.
@@ -47,7 +47,9 @@ The API still has a configurable exact-origin CORS policy for direct local brows
 
 ### 1. Connect a fit-only Pages project
 
-Create a Cloudflare Pages Git-integrated project named `dev-wiki-fit`, connect only `GemsForge/dev-wiki-api`, and use `feat/34-cloudflare-local-api` as this fit project's production branch. The Pages project's `Production` environment is the fit environment; this does not deploy `master` or change the existing `gemsforge.com` route. Its primary URL is `dev-wiki-fit.pages.dev`.
+Create a Cloudflare Pages Git-integrated project named `dev-wiki-fit`, connect only `GemsForge/dev-wiki-api`, and use `staging` as this fit project's production branch, so every merge to `staging` updates the fit site. The Pages project's `Production` environment is the fit environment; this does not deploy `master` or change the existing `gemsforge.com` route.
+
+> The original setup used the story branch `feat/34-cloudflare-local-api`. That branch was deleted after merge, which froze the fit site on its last build. Keep the production branch on a long-lived branch such as `staging`, and repoint it if that branch is ever renamed. Its primary URL is `dev-wiki-fit.pages.dev`.
 
 Use these Pages build settings:
 
@@ -65,7 +67,7 @@ Set the fit project's build variables:
 
 `VITE_API_URL` is compiled into the bundle at build time and is set to `/api` in the repository's root `wrangler.toml`. The UI appends `/v1/...`, so the Pages Function receives same-origin requests such as `/api/v1/concepts`. For local Vite development, the default is `http://localhost:5110/api`. Never put a secret in a Vite variable: every `VITE_*` value is public to anyone who can load the page.
 
-Do not connect or deploy `master` in this fit project. Build the eventual production UI in its own Pages project after its API route is ready.
+Do not set `master` as this fit project's production branch. Build the eventual production UI in its own Pages project after its API route is ready.
 
 ### 2. Put Access in front of the fit site
 
