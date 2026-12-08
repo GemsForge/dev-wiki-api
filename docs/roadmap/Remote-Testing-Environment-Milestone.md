@@ -33,6 +33,7 @@ flowchart LR
 - **Architecture:** #34's Pages + Function proxy + Tunnel (2026-11-25).
 - **API host (updated 2026-12-08):** a dedicated Oracle Cloud Always Free `VM.Standard.E2.1.Micro` named `devwiki-fit` ($0), separate from Aura Logbook's `aura-fit`. Ampere A1 was out of capacity in Ashburn on 2026-12-07, so the Micro shape is the default; Northflank Sandbox stays the fallback. See `../research/2026-11-Free-Hosting-Options.md`. The Mac stays the host until the move.
 - **Host process (2026-12-08):** follow Aura Logbook's OCI FIT host setup (`GemsForge/aura-logbook-api`, `deploy/oci-fit/` and `docs/deployment/oci-fit-host.md`) so both apps share one process. Its scripts are parameterized for DevWiki rather than copied and renamed, so they can become the shared GemsForge deploy templates.
+- **Pending #55 (2026-12-08):** if milestone 2's identity spike chooses Cloudflare Access for sign-in, Workers + D1 becomes viable again and could replace the Oracle host. `devwiki-fit` is not provisioned until #55 is decided.
 - **Database:** SQLite file on the API host's disk; no separate database service.
 - **Domain:** the user's existing Cloudflare domain.
 
