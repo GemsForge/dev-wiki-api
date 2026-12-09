@@ -6,7 +6,7 @@ on:
   pull_request:
     paths: [Scripts/**, package.json, .github/workflows/policy-tests.yml]
   push:
-    branches: [master]
+    branches: [staging, master]
     paths: [Scripts/**, package.json, .github/workflows/policy-tests.yml]
 
 permissions:

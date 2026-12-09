@@ -71,6 +71,26 @@ For a shared fit review, a separate Cloudflare Pages project can host the static
 
 See [Cloudflare fit setup: hosted DevWiki UI, local API](docs/cloudflare-local-api.md) for Pages, fit-only Access, Tunnel setup, verification, teardown, CORS behavior, data location, and limits. No API production deployment or production data migration is part of this test path.
 
+## Staging and production deploys
+
+Merges deploy the web app as a Cloudflare Worker that serves the build and proxies `/api/*` through the same Access-token function as the fit site (`worker/index.ts`, template config `wrangler.worker.jsonc`). The workflows are the shared GemsForge site lifecycle (see `docs/reference/Cloudflare-Site-Lifecycle.md`); tests and the build run before anything in Cloudflare changes.
+
+| Branch | Workflow | GitHub environment | Worker | Host |
+| --- | --- | --- | --- | --- |
+| `staging` | `deploy-staging.yml` | `staging` | `dev-wiki-staging` | `dev-wiki-staging.gemsforge.com` |
+| `master` | `deploy-production.yml` | `production` | `dev-wiki-api` | `dev-wiki.gemsforge.com` |
+
+Setup, once per environment:
+
+- GitHub environment secrets `CLOUDFLARE_API_TOKEN` (Workers Scripts: Edit, this account only) and `CLOUDFLARE_ACCOUNT_ID`; variables `CF_WORKER_NAME` and `SITE_HOST` from the table.
+- GitHub environment secrets `CF_ACCESS_CLIENT_ID` / `CF_ACCESS_CLIENT_SECRET`: an Access service token the post-deploy smoke check uses to get past Access. The token must be included in a Service Auth policy on that environment's Access application.
+- On the Worker in Cloudflare: variable `API_TUNNEL_URL` and secrets `ACCESS_SERVICE_TOKEN_CLIENT_ID` / `ACCESS_SERVICE_TOKEN_CLIENT_SECRET` (deploys keep dashboard values), plus the custom domain from the table.
+- Repository variables turn deploys on: `CF_STAGING_DEPLOY_ENABLED=true`, then `CF_PRODUCTION_DEPLOY_ENABLED=true` and `CF_PRODUCTION_ASSETS_READY=true`.
+
+Both hosts are behind Cloudflare Access, like the fit site: Access applications `dev-wiki (production)` and `dev-wiki (staging)` allow the same reviewer emails. The smoke check signs in with the service token, and also confirms that `/` still refuses an anonymous visitor.
+
+Roll back in Cloudflare → Workers → the Worker → Deployments.
+
 ## API routes
 
 | Method | Route | Purpose |
@@ -102,4 +122,4 @@ The initial MVP milestone and implementation stories are documented in [docs/roa
 
 ## Repository setup status
 
-The private GitHub repository is [GemsForge/dev-wiki-api](https://github.com/GemsForge/dev-wiki-api). Its default branch is `master`. The contribution and CI policies from issue [#1](https://github.com/GemsForge/dev-wiki-api/issues/1) were merged in [PR #2](https://github.com/GemsForge/dev-wiki-api/pull/2), and the repository labels are synchronized from `.github/labels.json`. Branch protection and required status checks are not configured yet.
+The private GitHub repository is [GemsForge/dev-wiki-api](https://github.com/GemsForge/dev-wiki-api). Its default branch and PR base are `staging`; `master` is the production release branch. The contribution and CI policies from issue [#1](https://github.com/GemsForge/dev-wiki-api/issues/1) were merged in [PR #2](https://github.com/GemsForge/dev-wiki-api/pull/2), and the repository labels are synchronized from the shared catalog in GemsForge/.github. Branch protection and required status checks are not configured yet.
