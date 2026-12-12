@@ -10,7 +10,8 @@ function readThemeMode(): ThemeMode {
   } catch {
     // The current session can still use its theme when storage is unavailable.
   }
-  return 'dark';
+  // Light or dark follows the visitor's device unless they choose otherwise (#99).
+  return 'system';
 }
 
 const themeSlice = createSlice({
