@@ -76,5 +76,14 @@ describe('the copied site-theme catalog', () => {
     expect(styles).toMatch(/--serif: Georgia/);
     expect(styles).toMatch(/\.primary-button \{[^}]*border-radius:var\(--radius-pill\)/);
     expect(styles).toMatch(/\.component-card \{[^}]*border-radius:var\(--radius-card\)/);
+    // Panels and the stack pill too (QA-PP, #99): setup and continue panels, the API notice, the context file tile.
+    expect(styles).toMatch(/\.setup-panel \{[^}]*border-radius: var\(--radius-card\)/);
+    expect(styles).toMatch(/\.continue-panel \{[^}]*border-radius:var\(--radius-card\)/);
+    expect(styles).toMatch(/\.api-notice \{[^}]*border-radius:0 var\(--radius-card\) var\(--radius-card\) 0/);
+    expect(styles).toMatch(/\.context-file \{[^}]*border-radius:var\(--radius-ctl\)/);
+    expect(styles).toMatch(/\.stack-label \{[^}]*border-radius:var\(--radius-pill\)/);
+    for (const sel of ['task-prompt', 'translation-panel']) expect(styles).toMatch(new RegExp(`\\.${sel} \\{[^}]*border-radius:var\\(--radius-card\\)`));
+    for (const sel of ['feedback', 'hint-box']) expect(styles).toMatch(new RegExp(`\\.${sel} \\{[^}]*border-radius:0 var\\(--radius-card\\) var\\(--radius-card\\) 0`));
+    expect(styles).toMatch(/\.example-picker select \{[^}]*border-radius:var\(--radius-ctl\)/);
   });
 });
