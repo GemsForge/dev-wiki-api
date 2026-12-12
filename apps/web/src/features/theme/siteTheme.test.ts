@@ -85,5 +85,8 @@ describe('the copied site-theme catalog', () => {
     for (const sel of ['task-prompt', 'translation-panel']) expect(styles).toMatch(new RegExp(`\\.${sel} \\{[^}]*border-radius:var\\(--radius-card\\)`));
     for (const sel of ['feedback', 'hint-box']) expect(styles).toMatch(new RegExp(`\\.${sel} \\{[^}]*border-radius:0 var\\(--radius-card\\) var\\(--radius-card\\) 0`));
     expect(styles).toMatch(/\.example-picker select \{[^}]*border-radius:var\(--radius-ctl\)/);
+    // Code keeps a small radius, as on the portfolio (code blocks stay 4px).
+    expect(styles).toMatch(/\.code-sample \{[^}]*border-radius:0 4px 4px 0/);
+    expect(styles).toMatch(/\.answer-option \{[^}]*border-radius:var\(--radius-ctl\)/);
   });
 });
