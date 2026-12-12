@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useAppDispatch, useAppSelector } from './app/hooks';
 import { ThemeControl } from './features/theme/ThemeControl';
 import { themeStorageKey } from './features/theme/themeSlice';
+import { syncSiteTheme, updateThemeColor } from './features/theme/siteTheme';
 import { LearningHubView } from './features/learning/LearningHubView';
 import { ConceptReaderView } from './features/wiki/ConceptReaderView';
 import { OnboardingView } from './features/wiki/OnboardingView';
@@ -49,6 +50,11 @@ export function App() {
     document.title = `${viewTitle} — Dev Wiki`;
   }, [screen, activeTopic, concept, conceptStatus, topic, status]);
 
+  // Follow the theme picked in GemsForge Studio (#99); the remembered one is already applied by index.html.
+  useEffect(() => {
+    void syncSiteTheme().then(updateThemeColor);
+  }, []);
+
   useEffect(() => {
     const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
     const applyTheme = () => {
@@ -56,7 +62,7 @@ export function App() {
         ? (systemTheme.matches ? 'dark' : 'light')
         : themeMode;
       document.documentElement.dataset.theme = theme;
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#121915' : '#eae9df');
+      updateThemeColor();
     };
     applyTheme();
     if (themeMode === 'system') systemTheme.addEventListener('change', applyTheme);

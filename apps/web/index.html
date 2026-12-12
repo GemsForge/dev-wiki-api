@@ -5,15 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#121915" />
     <script>
+      /* Before first paint: light/dark from the saved mode (default: the device),
+         and the last GemsForge Studio theme read (default: forest). See
+         src/features/theme/siteTheme.ts and themeSlice.ts (#99). */
       try {
-        const mode = localStorage.getItem('dev-wiki-theme') || 'dark';
+        const mode = localStorage.getItem('dev-wiki-theme') || 'system';
         const theme = mode === 'system'
           ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
           : mode === 'light' ? 'light' : 'dark';
         document.documentElement.dataset.theme = theme;
-        document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#121915' : '#eae9df';
+        const site = localStorage.getItem('dev-wiki-site-theme');
+        if (['forest', 'ocean', 'sunset', 'amethyst', 'midnight'].includes(site)) document.documentElement.dataset.siteTheme = site;
       } catch {
-        document.documentElement.dataset.theme = 'dark';
+        document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
       }
     </script>
     <meta name="description" content="A practical, stack-aware developer wiki and learning hub." />
