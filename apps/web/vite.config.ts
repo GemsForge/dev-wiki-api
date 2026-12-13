@@ -9,5 +9,7 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
+    // Lets tests read stylesheets as text (`?raw`), e.g. the site-theme checks (#99).
+    css: true,
   },
 });

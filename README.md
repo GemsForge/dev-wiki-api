@@ -91,6 +91,13 @@ Both hosts are behind Cloudflare Access, like the fit site: Access applications 
 
 Roll back in Cloudflare → Workers → the Worker → Deployments.
 
+## Theme
+
+The Dev Wiki uses the five GemsForge site themes (Forest, Ocean, Sunset, Amethyst and Midnight), each in light and dark.
+- **Theme:** follows the one the owner picks in GemsForge Studio → Settings. The Dev Wiki reads it from the portfolio's public, read-only `GET /api/public/site-theme`. Set `VITE_SITE_THEME_URL` to point somewhere else. If the portfolio can't be reached, the Dev Wiki keeps the last theme it read, or Forest.
+- **Light or dark:** follows the device until a visitor picks Light or Dark.
+- **Colours:** `apps/web/src/site-themes.css` and `features/theme/siteThemes.ts` are generated from the portfolio's `lib/site-theme.ts`. Don't edit them by hand. Run `node --experimental-strip-types Scripts/sync-site-themes.mjs <path-to-professional-portfolio>` after the portfolio palette changes.
+
 ## API routes
 
 | Method | Route | Purpose |

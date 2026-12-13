@@ -25,7 +25,7 @@ Omit `--milestone` when there is no matching GitHub milestone. Use `--parent-iss
 - Release PRs: `chore/<issue-number>-release-<short-description>` from `staging` into `master` (see `docs/reference/Cloudflare-Site-Lifecycle.md`). The GemsForge policy branch check allows only the default branch as a PR base unless the repository variable `ALLOWED_BASE_BRANCHES` is set, so it must list `staging,master` for release PRs to pass. Merge release PRs with a merge commit, not squash, so every `staging` commit reaches `master` unchanged and the next release PR shows only new work.
 - Include `#123` in the PR body. GitHub closes the issue on merge only if the body uses a native closing phrase such as `Closes #123`.
 - The issue remains the source of truth; the metadata workflow copies its labels, assignees, and milestone to the PR. An open or draft PR is `In review`; an approved review moves the issue and PR to `Approved`.
-- Never close a story merely because a PR was opened. Review approval and the human merge decision remain separate.
+- Never close a story merely because a PR was opened. The Reviewer approves; the Builder then merges the story PR into `staging` once CI is green, without owner sign-off. Release PRs into `master` still need the owner.
 
 ## Metadata and lifecycle sync
 
@@ -36,10 +36,10 @@ Project membership/status synchronization is optional. To enable it, add a posit
 | Status | Set by |
 | --- | --- |
 | `Backlog` | Issue added to the Project |
-| `Ready` | A person, once the story is refined |
+| `Ready` | The Builder, once the story has a Plan |
 | `In progress` | A `<type>/<issue>-…` branch exists, or a related PR closed without merging |
 | `In review` | An open or draft PR linked to the issue |
-| `Approved` | An approved review on that PR; a human still decides the merge |
+| `Approved` | An approved review (or a `QA-PP: Approved` comment review) on that PR; the Builder then merges it into `staging` |
 | `Done` | The issue is closed, including by a merged PR with a closing phrase |
 
 Every transition after `Ready` comes from GitHub events, so it works whether a person, Claude, or Codex does the work. Keep the Project's built-in automations consistent with this table: *Pull request linked to issue* → `In review`, *Pull request merged* → `Done`, *Item closed* → `Done`; leave *Code changes requested* off because it races the review transition. Only a PR merged into the default branch with a native closing phrase for its linked issue closes that issue. A merge to another branch or a plain `#123` mention does not close it.
