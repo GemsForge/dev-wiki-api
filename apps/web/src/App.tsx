@@ -24,6 +24,10 @@ export function App() {
       ? status === 'failed' || (status === 'succeeded' && topic?.slug === activeTopic)
       : true;
 
+  /**
+   * Moves focus to the view's h1 so screen readers announce the new page. The outline only shows when
+   * the browser treats the focus as keyboard-driven (`:focus-visible` in styles.css, #100).
+   */
   function focusMainHeading() {
     const heading = document.querySelector<HTMLElement>('main h1');
     if (heading) {
