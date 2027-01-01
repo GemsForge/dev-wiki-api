@@ -20,9 +20,9 @@ Omit `--milestone` when there is no matching GitHub milestone. Use `--parent-iss
 
 ## Branches and pull requests
 
-- Branch names: `<type>/<issue-number>-<short-description>`, for example `feat/123-contextual-quiz`.
-- PR base: the repository default branch (`staging` currently; `master` is the production release branch). The PR title must match its issue title and use `type(scope): #issue description`.
-- Release PRs: `chore/<issue-number>-release-<short-description>` from `staging` into `master` (see `docs/reference/Cloudflare-Site-Lifecycle.md`). The GemsForge policy branch check allows only the default branch as a PR base unless the repository variable `ALLOWED_BASE_BRANCHES` is set, so it must list `staging,master` for release PRs to pass. Merge release PRs with a merge commit, not squash, so every `staging` commit reaches `master` unchanged and the next release PR shows only new work.
+- Branch names: `<type>/WIKI-<issue>-<short-description>`, for example `feat/WIKI-123-contextual-quiz`.
+- PR base: the repository default branch (`staging` currently; `master` is the production release branch). The PR title must match its issue title and use `type(scope): WIKI-<issue> description`.
+- Release PRs: `chore/WIKI-<issue>-release-<YYYY-MM-DD>` from `staging` into `master` (see `docs/reference/Cloudflare-Site-Lifecycle.md`). The GemsForge policy branch check allows only the default branch as a PR base unless the repository variable `ALLOWED_BASE_BRANCHES` is set, so it must list `staging,master` for release PRs to pass. Merge release PRs with a merge commit, not squash, so every `staging` commit reaches `master` unchanged and the next release PR shows only new work.
 - Include `#123` in the PR body. GitHub closes the issue on merge only if the body uses a native closing phrase such as `Closes #123`.
 - The issue remains the source of truth; the metadata workflow copies its labels, assignees, and milestone to the PR. An open or draft PR is `In review`; an approved review moves the issue and PR to `Approved`.
 - Never close a story merely because a PR was opened. The Reviewer approves; the Builder then merges the story PR into `staging` once CI is green, without owner sign-off. Release PRs into `master` still need the owner.
@@ -37,7 +37,7 @@ Project membership/status synchronization is optional. To enable it, add a posit
 | --- | --- |
 | `Backlog` | Issue added to the Project |
 | `Ready` | The Builder, once the story has a Plan |
-| `In progress` | A `<type>/<issue>-…` branch exists, or a related PR closed without merging |
+| `In progress` | A `<type>/WIKI-<issue>-…` branch exists, or a related PR closed without merging |
 | `In review` | An open or draft PR linked to the issue |
 | `Approved` | An approved review (or a `QA-PP: Approved` comment review) on that PR; the Builder then merges it into `staging` |
 | `Done` | The issue is closed, including by a merged PR with a closing phrase |

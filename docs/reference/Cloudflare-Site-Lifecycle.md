@@ -20,7 +20,7 @@ PRs: GemsForge/.github#5, GemsForge/platform#17, GemsForge/repo-template#5 (open
 flowchart LR
   F["type/N-… branch"] -- "PR + Site checks" --> S["staging"]
   S -- "push → Deploy staging" --> SS["Staging site"]
-  S -- "release PR (chore/N-release-…)" --> M["master"]
+  S -- "release PR (chore/WIKI-N-release-…)" --> M["master"]
   M -- "push → Deploy production (two gates)" --> P["Live site"]
 ```
 
