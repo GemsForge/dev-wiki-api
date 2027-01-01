@@ -56,8 +56,9 @@ const storyOptions = (title) => ({ repo: "o/r", title, labels: [], assignees: []
 const fieldValue = (args, name) => args.find((arg) => arg.startsWith(`${name}=`));
 
 test("numbers a story title after GitHub assigns the issue number", () => {
-  assert.equal(numberedStoryTitle("feat(api): add pages", 42), "feat(api): #42 add pages");
-  assert.equal(numberedStoryTitle("feat(api): #7 add pages", 42), "feat(api): #42 add pages");
+  assert.equal(numberedStoryTitle("feat(api): add pages", 42), "feat(api): WIKI-42 add pages");
+  assert.equal(numberedStoryTitle("feat(api): #7 add pages", 42), "feat(api): WIKI-42 add pages");
+  assert.equal(numberedStoryTitle("feat(api): WIKI-7 add pages", 42), "feat(api): WIKI-42 add pages");
 });
 
 test("creates a numberless story title, then renames it with the assigned number", () => {
@@ -65,8 +66,8 @@ test("creates a numberless story title, then renames it with the assigned number
   const result = createStory(storyOptions("feat(api): add pages"), gh.run);
 
   assert.equal(fieldValue(gh.calls[0].args, "title"), "title=feat(api): add pages");
-  assert.equal(fieldValue(gh.calls[1].args, "title"), "title=feat(api): #42 add pages");
-  assert.equal(result.title, "feat(api): #42 add pages");
+  assert.equal(fieldValue(gh.calls[1].args, "title"), "title=feat(api): WIKI-42 add pages");
+  assert.equal(result.title, "feat(api): WIKI-42 add pages");
   assert.equal(result.workflowDispatch, "dispatched");
 });
 
@@ -75,14 +76,14 @@ test("replaces a guessed story number with the assigned one", () => {
   const result = createStory(storyOptions("feat(api): #7 add pages"), gh.run);
 
   assert.equal(fieldValue(gh.calls[0].args, "title"), "title=feat(api): add pages");
-  assert.equal(result.title, "feat(api): #42 add pages");
+  assert.equal(result.title, "feat(api): WIKI-42 add pages");
 });
 
 test("validates docs scopes against the repository's labels", () => {
   const gh = fakeGh();
   const result = createStory(storyOptions("docs(readme): document policy"), gh.run);
   assert.deepEqual(gh.calls[0].args.slice(0, 2), ["api", "repos/o/r/labels"]);
-  assert.equal(result.title, "docs(readme): #42 document policy");
+  assert.equal(result.title, "docs(readme): WIKI-42 document policy");
   assert.throws(() => createStory(storyOptions("docs(runbook): document operations"), fakeGh().run), /Unknown story scope/);
 });
 

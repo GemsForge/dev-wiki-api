@@ -1,9 +1,10 @@
 import { execFileSync } from "node:child_process";
+import { policy } from "./commit-policy.mjs";
 
 const usage = `Usage: node Scripts/create-github-story.mjs --title "type(scope): description" [options]
 
 The title omits the story number: GitHub assigns it on creation, and the helper
-then renames the issue to "type(scope): #number description".
+then renames the issue to "type(scope): WIKI-number description".
 
 Options:
   --body TEXT              Markdown issue body
@@ -99,12 +100,13 @@ const runGh = (args, { json = true } = {}) => {
   return json ? JSON.parse(output) : output.trim();
 };
 
-const storyNumberPrefix = /^([^:]+):\s+(?:#[1-9]\d*\s+)?/;
+const storyNumberPrefix = /^([^:]+):\s+(?:(?:#|[A-Z]{4,5}-)[1-9]\d*\s+)?/;
 
 // The issue number does not exist until GitHub creates the issue, so titles
-// are written without it. Any number supplied anyway is replaced with the real one.
+// are written without it. Any number supplied anyway is replaced with the real one,
+// prefixed with the project key from commit-policy.json: "feat(api): WIKI-42 add pages".
 export function numberedStoryTitle(title, issueNumber) {
-  return title.replace(storyNumberPrefix, `$1: #${issueNumber} `);
+  return title.replace(storyNumberPrefix, `$1: ${policy.key}-${issueNumber} `);
 }
 
 const repositoryLabels = (repo, run) => new Set(

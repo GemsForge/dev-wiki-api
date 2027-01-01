@@ -44,43 +44,53 @@ function fixture(t, { legacy = false, custom = false } = {}) {
 }
 
 test("every approved type follows the same required format", () => {
-  for (const type of policy.types) assert.deepEqual(validateSubject(`${type}(ui): #173 add policy validation`), []);
+  for (const type of policy.types) assert.deepEqual(validateSubject(`${type}(ui): WIKI-173 add policy validation`), []);
 });
 test("reject unsupported types, missing fields, old notation, and malformed descriptions", () => {
   for (const subject of [
-    "perf(ui): #173 optimize images", "Feat(ui): #173 add images", "feat(UI): #173 add images",
-    "feat: #173 add images", "feat(ui): add images", "feat(ui): #0 add images",
-    "feat(ui): #173 ", "feat(ui): #173   ", "feat(ui): #173 Add images",
-    "feat(ui): #173 !!!", "feat(ui): #173 add images ", "ui(Feature): add images",
-    "Merge branch 'example'", 'Revert "feat(ui): #173 add images"',
-    "fixup! feat(ui): #173 add images",
+    "perf(ui): WIKI-173 optimize images", "Feat(ui): WIKI-173 add images", "feat(UI): WIKI-173 add images",
+    "feat: #173 add images", "feat(ui): add images", "feat(ui): WIKI-0 add images", "feat(ui): #0 add images",
+    "feat(ui): WIKI-173 ", "feat(ui): WIKI-173   ", "feat(ui): WIKI-173 Add images",
+    "feat(ui): WIKI-173 !!!", "feat(ui): WIKI-173 add images ", "ui(Feature): add images",
+    "Merge branch 'example'", 'Revert "feat(ui): WIKI-173 add images"',
+    "fixup! feat(ui): WIKI-173 add images",
   ]) assert.ok(validateSubject(subject).length, subject);
 });
+test("the project key form passes; another key, a bad key and an expired #issue fail", () => {
+  assert.deepEqual(validateSubject("fix(ci): WIKI-123 repair a check"), []);
+  for (const reference of ["PORT-123", "ABCD-123", "wiki-123", "WIK-123", "WIKI-0", "WIKI123"]) {
+    assert.ok(validateSubject(`fix(ci): ${reference} repair a check`).length, reference);
+  }
+  assert.match(validateSubject("fix(ci): PORT-123 repair a check")[0], /key is WIKI/);
+  assert.deepEqual(validateSubject("fix(ci): #123 repair a check", policy, { date: "2026-12-31" }), []);
+  assert.deepEqual(validateSubject("fix(ci): #123 repair a check", policy, { date: "2027-01-01" }),
+    ["Use the project key: WIKI-123, not #123."]);
+});
 test("descriptions are treated as data, including shell metacharacters", () => {
-  assert.deepEqual(validateSubject("test(ci): #173 check `literal` and $(literal) values"), []);
+  assert.deepEqual(validateSubject("test(ci): WIKI-173 check `literal` and $(literal) values"), []);
 });
 test("an actual push with a valid new commit succeeds and retains legacy history", (t) => {
   const f = fixture(t); f.git("switch", "-c", "feat/173-valid");
-  const head = f.commit("feat(ui): #173 add an example");
+  const head = f.commit("feat(ui): WIKI-173 add an example");
   const result = f.push("HEAD"); assert.equal(result.status, 0, result.stderr);
   assert.equal(f.git("--git-dir", f.remote, "rev-parse", "refs/heads/feat/173-valid"), head);
 });
 test("an actual push with an invalid middle commit is blocked, even if the last is valid", (t) => {
   const f = fixture(t); f.git("switch", "-c", "feat/173-invalid");
-  const bad = f.commit("perf(ui): #173 optimize images");
-  f.commit("test(ui): #173 cover image loading");
+  const bad = f.commit("perf(ui): WIKI-173 optimize images");
+  f.commit("test(ui): WIKI-173 cover image loading");
   const result = f.push("HEAD"); assert.notEqual(result.status, 0);
   assert.match(result.stderr, /Unapproved type 'perf'/); assert.ok(result.stderr.includes(bad.slice(0, 12)));
   assert.equal(f.git("--git-dir", f.remote, "for-each-ref", "--format=%(refname)", "refs/heads/feat/173-invalid"), "");
 });
 test("existing branch updates are checked and deletions are permitted", (t) => {
   const f = fixture(t); f.git("switch", "-c", "chore/173-update");
-  f.commit("chore(ci): #173 add a check"); assert.equal(f.push("HEAD").status, 0);
+  f.commit("chore(ci): WIKI-173 add a check"); assert.equal(f.push("HEAD").status, 0);
   f.commit("missing required fields"); assert.notEqual(f.push("HEAD").status, 0);
   assert.equal(f.push(":refs/heads/chore/173-update").status, 0);
 });
 test("multiple refs are validated together; an invalid ref blocks the entire push", (t) => {
-  const f = fixture(t); f.git("switch", "-c", "valid"); f.commit("test(ci): #173 cover refs");
+  const f = fixture(t); f.git("switch", "-c", "valid"); f.commit("test(ci): WIKI-173 cover refs");
   f.git("switch", "-c", "invalid", f.baseline); f.commit("invalid message");
   assert.notEqual(f.push("valid", "invalid").status, 0);
   assert.equal(f.git("--git-dir", f.remote, "for-each-ref", "--format=%(refname)", "refs/heads/valid"), "");
@@ -91,7 +101,7 @@ test("annotated tags cannot introduce an invalid commit", (t) => {
 });
 test("existing hooks are preserved, replayed the original stdin, and survive reinstall", (t) => {
   const f = fixture(t, { legacy: true }); f.git("switch", "-c", "valid");
-  f.commit("chore(ci): #173 preserve hooks"); assert.equal(f.push("HEAD").status, 0);
+  f.commit("chore(ci): WIKI-173 preserve hooks"); assert.equal(f.push("HEAD").status, 0);
   assert.match(readFileSync(join(f.repo, "legacy-input"), "utf8"), /refs\/heads\/valid/);
   assert.ok(existsSync(join(f.hooks, "pre-push.before-gemsforge")));
   assert.equal(f.node("install-git-hooks.mjs").status, 0);
@@ -110,16 +120,16 @@ test("installation protects linked worktrees even on a branch without policy fil
   assert.notEqual(result.status, 0); assert.match(result.stderr, /Expected type/);
 });
 test("CI checks the full PR range and proposed squash subject", (t) => {
-  const f = fixture(t); const head = f.commit("feat(ui): #173 add a feature");
-  const pr = { base: { sha: f.baseline }, head: { sha: head }, title: "feat(ui): #173 add a feature" };
+  const f = fixture(t); const head = f.commit("feat(ui): WIKI-173 add a feature");
+  const pr = { base: { sha: f.baseline }, head: { sha: head }, title: "feat(ui): WIKI-173 add a feature" };
   assert.equal(f.event("pull_request", { pull_request: pr }).status, 0);
   assert.notEqual(f.event("pull_request", { pull_request: { ...pr, title: "Missing issue" } }).status, 0);
-  const bad = f.commit("invalid earlier commit"); const last = f.commit("test(ui): #173 cover a feature");
+  const bad = f.commit("invalid earlier commit"); const last = f.commit("test(ui): WIKI-173 cover a feature");
   const result = f.event("pull_request", { pull_request: { ...pr, head: { sha: last } } });
   assert.notEqual(result.status, 0); assert.ok(result.stderr.includes(bad.slice(0, 12)));
 });
 test("CI handles push ranges, newly created branches, deletion, and unavailable history", (t) => {
-  const f = fixture(t); const head = f.commit("docs(ci): #173 document policy");
+  const f = fixture(t); const head = f.commit("docs(ci): WIKI-173 document policy");
   const payload = { before: f.baseline, after: head, repository: { default_branch: "main" } };
   assert.equal(f.event("push", payload).status, 0);
   assert.equal(f.event("push", { ...payload, before: "0".repeat(40) }).status, 0);
@@ -130,21 +140,21 @@ test("CI handles push ranges, newly created branches, deletion, and unavailable 
   assert.equal(forced.status, 0, forced.stderr);
 });
 test("all merge subjects are allowed when the commit has multiple parents", (t) => {
-  const f = fixture(t); f.git("switch", "-c", "feature"); f.commit("feat(ci): #173 add example");
+  const f = fixture(t); f.git("switch", "-c", "feature"); f.commit("feat(ci): WIKI-173 add example");
   f.git("switch", "main"); f.git("merge", "--no-ff", "feature");
   assert.equal(f.push("main").status, 0);
-  f.git("switch", "-c", "invalid-merge", f.baseline); f.commit("feat(ci): #173 add another example");
+  f.git("switch", "-c", "invalid-merge", f.baseline); f.commit("feat(ci): WIKI-173 add another example");
   f.git("switch", "main"); f.git("merge", "--no-ff", "invalid-merge", "-m", "Merge feature");
   assert.equal(f.push("main").status, 0);
 });
 test("GitHub pull-request merge commits are allowed", (t) => {
-  const f = fixture(t); f.git("switch", "-c", "feature"); f.commit("feat(ci): #173 add example");
+  const f = fixture(t); f.git("switch", "-c", "feature"); f.commit("feat(ci): WIKI-173 add example");
   f.git("switch", "main"); f.git("merge", "--no-ff", "feature", "-m", "Merge pull request #216 from GemsForge/feature");
   assert.equal(f.push("main").status, 0);
 });
 test("subject CLI never executes shell-looking descriptions", (t) => {
   const f = fixture(t);
-  const result = f.node("commit-policy.mjs", ["subject"], { input: "test(ci): #173 add $(touch should-not-exist) coverage\n" });
+  const result = f.node("commit-policy.mjs", ["subject"], { input: "test(ci): WIKI-173 add $(touch should-not-exist) coverage\n" });
   assert.equal(result.status, 0); assert.equal(existsSync(join(f.repo, "should-not-exist")), false);
   assert.notEqual(f.node("commit-policy.mjs", ["subject"], { input: "invalid\n" }).status, 0);
 });

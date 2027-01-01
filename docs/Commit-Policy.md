@@ -3,12 +3,12 @@
 New commit subjects and proposed squash-merge PR titles use:
 
 ```text
-type(scope): #issue short imperative description
+type(scope): WIKI-issue short imperative description
 ```
 
-Approved types are `feat`, `fix`, `refactor`, `test`, `docs`, and `chore`. Keep the type and scope lowercase, use a positive issue number, and start the description with a lowercase imperative word. The validator checks syntax and type; it does not verify that the referenced issue exists.
+Approved types are `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, and `ci`. Keep the type and scope lowercase, use this repository's project key and a positive issue number (`WIKI-123`), and start the description with a lowercase imperative word. Another repository's key fails, and the older `#123` form stopped passing on 2027-01-01 (`hashFormUntil`), as in the shared CI check. The validator checks syntax and type; it does not verify that the referenced issue exists.
 
-`Scripts/commit-policy.json` contains the approved types and the full SHA of this repository’s imported-history baseline. Commits already in that baseline are grandfathered; new commits are checked. The policy does not rewrite commits.
+`Scripts/commit-policy.json` contains the approved types, the project key and the full SHA of this repository’s imported-history baseline. Commits already in that baseline are grandfathered; new commits are checked. The policy does not rewrite commits.
 
 ## Local push protection
 
@@ -30,7 +30,7 @@ The **GemsForge policy** workflow (shared from GemsForge/.github) also checks th
 
 ```sh
 node --test Scripts/commit-policy.test.mjs
-printf '%s\n' 'chore(ci): #123 enforce commit policy' | node Scripts/commit-policy.mjs subject
+printf '%s\n' 'chore(ci): WIKI-123 enforce commit policy' | node Scripts/commit-policy.mjs subject
 ```
 
 ## History and merge commits

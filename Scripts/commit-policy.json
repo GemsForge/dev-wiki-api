@@ -8,7 +8,9 @@
     "chore",
     "ci"
   ],
-  "format": "type(scope): #issue short imperative description",
-  "example": "chore(ci): #123 enforce commit message policy",
+  "format": "type(scope): WIKI-issue short imperative description",
+  "example": "chore(ci): WIKI-123 enforce commit message policy",
+  "key": "WIKI",
+  "hashFormUntil": "2027-01-01",
   "legacyBase": "80c5f9ff7702c691179ce047675640a8bdf9c3c9"
 }

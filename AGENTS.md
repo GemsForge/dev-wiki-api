@@ -145,9 +145,9 @@ This repository is the source of truth for the interactive stack-aware developer
 
 ## GitHub delivery rules
 
-- `staging` is the current default and PR base branch; `master` is the production release branch. Use `<type>/<issue-number>-<short-description>` branches.
+- `staging` is the current default and PR base branch; `master` is the production release branch. Use `<type>/WIKI-<issue>-<short-description>` branches.
 - Before creating a story, inspect this repository’s milestones and use `Scripts/create-github-story.mjs`; follow `.github/ISSUE_WORKFLOW.md` and do not invent milestone numbers or relationships.
-- Before committing, follow `docs/Commit-Policy.md`. Subjects use `type(scope): #issue imperative description`; run `node Scripts/commit-policy.mjs subject` and the focused tests.
+- Before committing, follow `docs/Commit-Policy.md`. Subjects use `type(scope): WIKI-<issue> imperative description`; run `node Scripts/commit-policy.mjs subject` and the focused tests.
 - Keep the PR title equal to the numbered issue title and include the issue reference in the body. The label policy requires the matching type label.
 - Preserve unrelated local changes. Do not force-push, rewrite history, or change repository settings without explicit authorization. The Builder merges a story PR into `staging` once the Reviewer has approved it and CI is green; release PRs into `master` need the owner.
 - The issue/PR sync workflow handles labels, assignees, milestones, native relationships, and lifecycle. Project membership/status is skipped until `PROJECT_NUMBER` and `PROJECTS_TOKEN` are configured.
