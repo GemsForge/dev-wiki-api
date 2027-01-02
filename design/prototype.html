@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>devwiki approved layout: map, decks and check</title>
+<!-- Approved layout prototype (owner, 1 Jan 2027). Rules: design/DESIGN-BRIEF.md, section 6.
+     Cards, progress and file names are samples. Open at #map, #deck or #check. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;600&family=Manrope:wght@400;700&display=swap">
+<style>
+body{margin:0}
+.dw button,.dw select{font:inherit;color:inherit;cursor:pointer}
+.dw button:focus-visible,.dw select:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.dw .night{--focus:#E9F1EC;color-scheme:dark;scrollbar-width:thin;scrollbar-color:#5C8F79 transparent}
+.dw .night *{scrollbar-width:thin;scrollbar-color:#5C8F79 transparent}
+@keyframes dw-shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@keyframes dw-pop{50%{transform:scale(1.06)}}
+@media (prefers-reduced-motion:reduce){.dw *{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<template id="view">
+<div class="dw" style="{{ tokens }}; min-height: 100vh; box-sizing: border-box; background: var(--page); color: var(--ink); font: 400 16px/1.5 Manrope, system-ui, sans-serif">
+
+<header style="background: var(--surface); border-bottom: 1px solid var(--line)">
+<div style="max-width: 1360px; margin: 0 auto; box-sizing: border-box; padding: 12px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px">
+<div style="display: flex; align-items: center; gap: 10px; font: 400 20px 'Bricolage Grotesque', system-ui, sans-serif"><span aria-hidden="true" style="width: 36px; height: 36px; border-radius: 50%; background: #1F4D3A; color: #FFFFFF; display: grid; place-items: center; font-weight: 800; font-size: 15px">d.</span><span><b style="font-weight: 800">dev</b>wiki</span></div>
+<nav aria-label="Main" style="display: flex; gap: 4px">
+<sc-for list="{{ tabs }}" as="t">
+<button type="button" onClick="{{ t.go }}" aria-current="{{ t.current }}" style="min-height: 44px; padding: 0 16px; border: 0; border-radius: 10px; font-weight: 700; background: {{ t.bg }}">{{ t.label }}</button>
+</sc-for>
+</nav>
+<div style="margin-left: auto; display: flex; align-items: center; gap: 12px">
+<label style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--sub)">Stack
+<select value="{{ stack }}" onChange="{{ setStack }}" style="min-height: 44px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font-size: 16px; font-weight: 700">
+<option value="net">.NET</option><option value="express">Express</option><option value="fastapi">FastAPI</option><option value="vapor">Vapor</option>
+</select></label>
+<button type="button" onClick="{{ toggleTheme }}" style="min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); font-weight: 700">{{ themeLabel }}</button>
+</div>
+</div>
+</header>
+
+<main style="max-width: 1360px; margin: 0 auto; box-sizing: border-box; padding: 32px 24px 48px">
+
+<sc-if value="{{ showBoard }}">
+<div style="max-width: 760px; margin-bottom: 24px">
+<h1 style="margin: 0; font: 800 clamp(30px, 4vw, 44px)/1.08 'Bricolage Grotesque', system-ui, sans-serif; letter-spacing: -0.015em; text-wrap: balance">{{ heading }}</h1>
+<p style="margin: 10px 0 0; color: var(--sub); text-wrap: pretty">{{ intro }}</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+
+<section class="night" aria-label="System schematic" style="flex: 999 1 600px; min-width: 0; box-sizing: border-box; background: #102A20; color: #E9F1EC; border: 1px solid #2F5446; border-radius: 22px; padding: 24px 20px 20px">
+<div ref="{{ mapRef }}" style="overflow-x: auto; padding: 6px 0 8px">
+<div style="position: relative; min-width: 860px; height: 420px">
+<sc-for list="{{ wires }}" as="w"><div aria-hidden="true" style="{{ w.style }}"></div></sc-for>
+<div style="position: absolute; left: 0.9%; top: 46px; width: 7%; height: 50px; box-sizing: border-box; border: 2px dashed #5C8F79; border-radius: 4px"></div>
+<div style="position: absolute; left: 0; top: 104px; width: 9%; text-align: center; font: 400 13px 'IBM Plex Mono', monospace; color: #A9C2B6">request</div>
+<sc-for list="{{ nodes }}" as="n">
+<button type="button" onClick="{{ n.pick }}" aria-pressed="{{ n.pressed }}" aria-label="{{ n.aria }}" style="{{ n.style }}">{{ n.label }}</button>
+<div style="{{ n.noteStyle }}">{{ n.note }}</div>
+</sc-for>
+<sc-for list="{{ traces }}" as="t">
+<div style="{{ t.nameStyle }}">{{ t.name }}</div>
+<div aria-hidden="true" style="{{ t.lineStyle }}"></div>
+<sc-for list="{{ t.chips }}" as="c"><div style="{{ c.style }}">{{ c.text }}</div></sc-for>
+</sc-for>
+</div>
+</div>
+<p style="margin: 12px 0 0; padding-top: 16px; border-top: 1px solid #2F5446; color: #A9C2B6; font-size: 15px">{{ footnote }}</p>
+</section>
+
+<aside style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+<sc-if value="{{ isMap }}">
+<h2 style="margin: 0; font: 800 22px/1.2 'Bricolage Grotesque', system-ui, sans-serif">{{ railTitle }}</h2>
+<div style="border: 5px solid {{ peek.frame }}; border-radius: 12px; background: #1F4D3A; color: #FFFFFF; min-height: 250px; display: flex; flex-direction: column">
+<div style="background: {{ peek.frame }}; color: #0E1A15; padding: 5px 12px 8px; display: flex; justify-content: space-between; gap: 8px; font: 800 15px 'Bricolage Grotesque', system-ui, sans-serif"><span>{{ peek.part }}</span><span style="font: 600 14px 'IBM Plex Mono', monospace">{{ peek.no }}</span></div>
+<p style="margin: 0; padding: 16px 16px 20px; font: 600 22px/1.2 'Bricolage Grotesque', system-ui, sans-serif">{{ peek.q }}</p>
+<div style="margin-top: auto; padding: 0 16px 12px; display: flex; justify-content: space-between; font: 600 13px 'IBM Plex Mono', monospace; color: #DCE8E1"><span>{{ peek.rarity }}</span><span>{{ peek.status }}</span></div>
+</div>
+<div style="display: flex; align-items: center; gap: 12px"><div aria-hidden="true" style="display: flex; gap: 5px"><sc-for list="{{ slots }}" as="s"><span style="{{ s.style }}"></span></sc-for></div><span style="font-size: 15px; color: var(--sub)">{{ slotText }}</span></div>
+<button type="button" onClick="{{ goDeck }}" style="min-height: 48px; border: 0; border-radius: 10px; background: var(--forest); color: #FFFFFF; font-weight: 700">{{ studyLabel }}</button>
+</sc-if>
+
+<sc-if value="{{ isCheck }}">
+<div role="group" aria-label="Kind of check" style="display: flex; gap: 4px; padding: 4px; border-radius: 10px; background: var(--soft)">
+<button type="button" onClick="{{ toPlace }}" aria-pressed="{{ isPlace }}" style="flex: 1; min-height: 44px; border: 0; border-radius: 8px; font-weight: 700; background: {{ placeBg }}">Place it</button>
+<button type="button" onClick="{{ toMatch }}" aria-pressed="{{ isMatch }}" style="flex: 1; min-height: 44px; border: 0; border-radius: 8px; font-weight: 700; background: {{ matchBg }}">Match files</button>
+</div>
+<sc-if value="{{ isPlace }}">
+<div style="font: 600 15px/1.6 'IBM Plex Mono', monospace; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px">POST /habits<br>{ "name": "" }</div>
+<p style="margin: 0">A user tries to create a habit with no name. Pick the part on the schematic that should turn it away.</p>
+</sc-if>
+<sc-if value="{{ isMatch }}">
+<p style="margin: 0">Pick a file, then the part it belongs to.</p>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{ files }}" as="f">
+<button type="button" onClick="{{ f.pick }}" aria-pressed="{{ f.pressed }}" style="{{ f.style }}"><span style="font: 600 14px 'IBM Plex Mono', monospace; overflow-wrap: anywhere">{{ f.name }}</span><span style="font-size: 14px; color: {{ f.subColor }}">{{ f.stack }}</span></button>
+</sc-for>
+</div>
+</sc-if>
+<div role="status" style="min-height: 96px; box-sizing: border-box; border-radius: 12px; padding: 16px; background: var(--soft)"><b>{{ fb.title }}</b><br>{{ fb.text }}</div>
+</sc-if>
+</aside>
+</div>
+</sc-if>
+
+<sc-if value="{{ isDeck }}">
+<nav class="night" ref="{{ stripRef }}" aria-label="Parts" style="background: #102A20; border: 1px solid #2F5446; border-radius: 16px; padding: 14px 20px; overflow-x: auto">
+<div style="display: flex; align-items: center; min-width: 620px">
+<sc-for list="{{ strip }}" as="p">
+<div aria-hidden="true" style="flex: 1; height: 3px; background: {{ p.wire }}"></div>
+<button type="button" onClick="{{ p.pick }}" aria-current="{{ p.current }}" style="{{ p.style }}">{{ p.label }}</button>
+</sc-for>
+<div aria-hidden="true" style="flex: 1; height: 3px; background: {{ stripEnd }}"></div>
+</div>
+</nav>
+<div style="display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; margin-top: 28px">
+<section style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 20px">
+<div style="width: 100%; max-width: 640px; display: flex; justify-content: space-between; align-items: baseline; gap: 16px"><h1 style="margin: 0; font: 800 clamp(28px, 4vw, 38px)/1.1 'Bricolage Grotesque', system-ui, sans-serif; letter-spacing: -0.015em">{{ deckTitle }}</h1><span style="color: var(--sub); white-space: nowrap">{{ cardCount }}</span></div>
+<div style="width: 100%; max-width: 640px; perspective: 1600px">
+<div style="display: grid; transform-style: preserve-3d; transition: transform .55s cubic-bezier(.2,.8,.2,1); transform: {{ cardTurn }}">
+<button type="button" onClick="{{ flip }}" style="grid-area: 1 / 1; min-width: 0; padding: 0; text-align: left; backface-visibility: hidden; visibility: {{ frontVis }}; transition: visibility 0s .25s; border: 5px solid {{ card.frame }}; border-radius: 12px; background: #1F4D3A; color: #FFFFFF; min-height: 430px; display: flex; flex-direction: column">
+<span style="align-self: stretch; background: {{ card.frame }}; color: #0E1A15; padding: 8px 20px 12px; display: flex; justify-content: space-between; font: 800 18px 'Bricolage Grotesque', system-ui, sans-serif"><span>{{ card.part }}</span><span style="font: 600 16px 'IBM Plex Mono', monospace">{{ card.no }}</span></span>
+<span style="padding: 32px 28px; font: 600 clamp(26px, 4vw, 38px)/1.15 'Bricolage Grotesque', system-ui, sans-serif; letter-spacing: -0.01em; text-wrap: balance">{{ card.q }}</span>
+<span style="align-self: stretch; margin-top: auto; padding: 0 28px 20px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: #DCE8E1"><span>Think of your answer, then flip</span><span style="font: 600 14px/24px 'IBM Plex Mono', monospace">{{ card.rarity }}</span></span>
+</button>
+<div style="grid-area: 1 / 1; min-width: 0; box-sizing: border-box; transform: rotateY(180deg); backface-visibility: hidden; visibility: {{ backVis }}; transition: visibility 0s .25s; border: 5px solid {{ card.frame }}; border-radius: 12px; background: #1F4D3A; color: #FFFFFF; min-height: 430px; display: flex; flex-direction: column">
+<div style="background: {{ card.frame }}; color: #0E1A15; padding: 8px 20px 12px; display: flex; justify-content: space-between; font: 800 18px 'Bricolage Grotesque', system-ui, sans-serif"><span>{{ card.part }}</span><span style="font: 600 16px 'IBM Plex Mono', monospace">{{ card.no }}</span></div>
+<div style="padding: 24px 28px 20px; display: flex; flex-direction: column; gap: 22px; flex: 1">
+<p style="margin: 0; font: 600 24px/1.25 'Bricolage Grotesque', system-ui, sans-serif">{{ card.a }}</p>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 0">
+<sc-for list="{{ card.flow }}" as="f"><div aria-hidden="true" style="width: {{ f.wire }}; height: 3px; background: #A9C2B6"></div><div style="border: 2px solid #A9C2B6; border-radius: 4px; background: #18392C; padding: 8px 12px; font: 600 14px 'IBM Plex Mono', monospace">{{ f.t }}</div></sc-for>
+</div>
+<div style="margin-top: auto"><p style="margin: 0 0 8px; font-size: 15px; color: #DCE8E1">Where you'll find it</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ card.looks }}" as="l"><div style="{{ l.style }}">{{ l.stack }}<br><span style="font: 600 14px 'IBM Plex Mono', monospace">{{ l.file }}</span></div></sc-for></div></div>
+<button type="button" onClick="{{ flip }}" style="align-self: flex-start; min-height: 44px; padding: 0 14px; border: 1px solid #A9C2B6; border-radius: 10px; background: transparent; color: #FFFFFF; font-weight: 700">Flip back</button>
+</div>
+</div>
+</div>
+</div>
+<div role="status" style="min-height: 48px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center">
+<sc-if value="{{ flipped }}">
+<button type="button" onClick="{{ again }}" style="min-height: 48px; padding: 0 18px; border: 1px solid var(--sub); border-radius: 10px; background: var(--surface); font-weight: 700">Still learning</button>
+<button type="button" onClick="{{ again }}" style="min-height: 48px; padding: 0 18px; border: 1px solid var(--sub); border-radius: 10px; background: var(--surface); font-weight: 700">Almost</button>
+<button type="button" onClick="{{ gotIt }}" style="min-height: 48px; padding: 0 22px; border: 1px solid #16201C; border-radius: 10px; background: #F2E15B; color: #16201C; font-weight: 700">Got it</button>
+</sc-if>
+<sc-if value="{{ notFlipped }}"><span style="color: var(--sub)">{{ deckNote }}</span></sc-if>
+</div>
+</section>
+
+<aside style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font: 800 22px/1.2 'Bricolage Grotesque', system-ui, sans-serif">{{ setTitle }}</h2>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{ setCards }}" as="c">
+<button type="button" onClick="{{ c.pick }}" aria-current="{{ c.current }}" style="{{ c.style }}"><span aria-hidden="true" style="{{ c.mini }}"></span><span style="flex: 1"><b style="display: block">{{ c.name }}</b><span style="font-size: 14px; color: var(--sub)">{{ c.state }}</span></span></button>
+</sc-for>
+</div>
+<p style="margin: 0; padding: 14px 16px; border-radius: 12px; background: var(--soft)">{{ badge }}</p>
+<button type="button" onClick="{{ goMap }}" style="min-height: 48px; border: 0; border-radius: 10px; background: var(--forest); color: #FFFFFF; font-weight: 700">See it on the map</button>
+<button type="button" onClick="{{ goCheck }}" style="min-height: 48px; border: 1px solid var(--sub); border-radius: 10px; background: transparent; font-weight: 700">Check what you know</button>
+</aside>
+</div>
+</sc-if>
+</main>
+</div>
+</template>
+<script>
+/* Small template runtime: {{ name }} reads a value from renderVals(), sc-if and sc-for branch and repeat,
+   and each render patches the page in place so focus and the card flip survive. */
+const read = (path, scope) => path.trim().split('.').reduce((v, k) => v?.[k], scope);
+const WHOLE = /^\{\{([^}]+)\}\}$/, HOLE = /\{\{([^}]+)\}\}/g;
+function expand(nodes, scope) {
+  return [...nodes].flatMap((n) => {
+    if (n.nodeType === 3) return n.data.trim() ? [{ text: n.data.replace(HOLE, (_, p) => read(p, scope) ?? '') }] : [];
+    if (n.nodeType !== 1) return [];
+    const whole = (name) => read(n.getAttribute(name).match(WHOLE)[1], scope);
+    if (n.localName === 'sc-if') return whole('value') ? expand(n.childNodes, scope) : [];
+    if (n.localName === 'sc-for') return whole('list').flatMap((item) => expand(n.childNodes, { ...scope, [n.getAttribute('as')]: item }));
+    const attrs = {}, on = {};
+    let ref;
+    for (const { name, value } of n.attributes) {
+      if (name.startsWith('on')) on[name.slice(2)] = whole(name);
+      else if (name === 'ref') ref = whole(name);
+      else attrs[name] = value.replace(HOLE, (_, p) => read(p, scope) ?? '');
+    }
+    return [{ tag: n.localName, attrs, on, ref, kids: expand(n.childNodes, scope) }];
+  });
+}
+function patch(parent, views) {
+  views.forEach((v, i) => {
+    let el = parent.childNodes[i];
+    if (!el || (v.tag ?? '#text') !== el.nodeName.toLowerCase()) {
+      const made = v.tag ? document.createElement(v.tag) : document.createTextNode('');
+      el ? el.replaceWith(made) : parent.append(made);
+      el = made;
+    }
+    if (!v.tag) { if (el.data !== v.text) el.data = v.text; return; }
+    for (const a of [...el.attributes]) if (!(a.name in v.attrs)) el.removeAttribute(a.name);
+    for (const k in v.attrs) if (el.getAttribute(k) !== v.attrs[k]) el.setAttribute(k, v.attrs[k]);
+    for (const k of ['click', 'change']) el['on' + k] = v.on[k] ?? null;
+    patch(el, v.kids);
+    if (el.localName === 'select') el.value = v.attrs.value;
+    v.ref?.(el);
+  });
+  while (parent.childNodes.length > views.length) parent.lastChild.remove();
+}
+class DCLogic {
+  constructor(props) { this.props = props; }
+  setState(change) { Object.assign(this.state, change); this.draw(); }
+  draw() { patch(document.getElementById('app'), expand(document.getElementById('view').content.childNodes, this.renderVals())); }
+}
+
+const LIGHT = '--page:#FAFCFB;--surface:#FFFFFF;--soft:#E4ECE7;--line:#D3DDD8;--ink:#16201C;--sub:#4A5852;--forest:#1F4D3A;--sel:#DCE8E1;--focus:#1F4D3A;color-scheme:light';
+const DARK = '--page:#0E1A15;--surface:#14261E;--soft:#1A2E25;--line:#2A4136;--ink:#E9F1EC;--sub:#A9C2B6;--forest:#2E6B52;--sel:#1F3A2E;--focus:#A9C2B6;color-scheme:dark';
+const RARE = { common: '#A9C2B6', rare: '#6A9BD6', epic: '#A58DD8', legendary: '#F2E15B' };
+const STACKS = ['net', 'express', 'fastapi', 'vapor'];
+const STACK_NAME = { net: '.NET', express: 'Express', fastapi: 'FastAPI', vapor: 'Vapor' };
+const ORDER = ['entry', 'routing', 'logic', 'data', 'response'];
+const NAME = { entry: 'Entry point', routing: 'Routing', logic: 'Logic', data: 'Data', response: 'Response' };
+// id, part, left, width, top (x in units of 860, so the schematic stretches)
+const BOX = [['entry','entry',112,104,46],['routing','routing',272,104,116],['filter','logic',456,104,46],['service','logic',456,104,186],['data','data',642,104,116],['response','response',768,84,116]];
+const FILE = {
+  entry: ['Program.cs','index.ts','main.py','entrypoint.swift'], routing: ['MapGet','app.get','@app.get','app.get'],
+  filter: ['endpoint filter','middleware','Depends()','middleware'], service: ['HabitService.cs','habitService.ts','habit_service.py','HabitService.swift'],
+  data: ['HabitRepo.cs','habitRepo.ts','habit_repo.py','HabitRepo.swift'], response: ['Results.Ok','res.json','return dict','Content'] };
+// x, y, w, h, lit once this part is learned
+const WIRES = [[68,71,44,0,'entry'],[216,71,28,0,'entry'],[244,71,0,70,'entry'],[244,141,28,0,'entry'],[376,141,40,0,'routing'],[416,71,0,140,'routing'],[416,71,40,0,'routing'],[416,211,40,0,'routing'],[560,71,40,0,'logic'],[560,211,40,0,'logic'],[600,71,0,140,'logic'],[600,141,42,0,'logic'],[746,141,22,0,'data']];
+const TRACES = [['Security','#E8836F',['Load secrets','Who is calling?','Validate input','Safe queries','Hide errors']],['Modularity','#6A9BD6',['Register parts','One file each','Small services','One boundary','Shared shape']],['Testing','#8DB84A',['App starts','Status codes','Rules hold','Round trip','']]];
+const C = (no, name, rarity, q, a, flow, looks) => ({ no, name, rarity, q, a, flow, looks });
+const DECKS = {
+  entry: [C('#01','One starting place','common','Every project has exactly one. What does it do?','It starts the app: read settings, plug in the parts, then start listening.',['settings','parts','listen'],['Program.cs','index.ts','main.py','entrypoint.swift']),
+    C('#02','Keep it short','common','Why should the entry point stay short?','It only connects parts. The work lives in the modules it registers, so you can swap them.',['entry','register','module'],['AddScoped','app.use','include_router','configure.swift']),
+    C('#03','Secrets at startup','rare','Where do passwords and API keys come from at startup?','From the environment or a secret store, never from code you commit.',['store','load','config'],['user-secrets','process.env','os.environ','Environment.get'])],
+  routing: [C('#07','Match a request','common','A request arrives for GET /habits. What decides which code runs?','The router matches the method and path to one handler.',['request','match','handler'],['MapGet','app.get','@app.get','app.get']),
+    C('#08','Who is calling?','rare','Where should "is this user allowed?" be checked?','Before the handler runs, in a shared step that protected routes pass through.',['request','gate','handler'],['RequireAuthorization','middleware','Depends(auth)','middleware'])],
+  logic: [C('#12','Check every input','common','Who should you trust: the data a user sent, or your own rules?','Your rules. Check every input before you act on it.',['input','validate','act'],['endpoint filter','zod','pydantic','Validatable']),
+    C('#13','Two places to check','rare','Filter or service: where can validation live?','Either one. A filter stops bad requests early. A service protects the rule however it is called.',['filter','or','service'],['IEndpointFilter','middleware','Depends()','middleware']),
+    C('#14','Rules without the web','epic','Why should your rules know nothing about HTTP?','So you can test and reuse them without starting a server.',['web','rules','data'],['HabitService.cs','habitService.ts','habit_service.py','HabitService.swift'])],
+  data: [C('#17','One boundary','epic','Why put database code behind one boundary?','So the rest of the app asks for data without knowing where it lives.',['logic','repository','store'],['HabitRepo.cs','habitRepo.ts','habit_repo.py','HabitRepo.swift']),
+    C('#18','Safe queries','rare','How do you put a user\u2019s words in a query safely?','Send them as parameters, never as part of the query text.',['words','parameter','query'],['Dapper','prepared statement','bound params','Fluent'])],
+  response: [C('#22','Say what happened','common','How does a caller know whether it worked?','The status code says so first. The body carries the detail.',['result','status','body'],['Results.Ok','res.status','status_code','HTTPStatus']),
+    C('#23','Fail safely','rare','Something crashed. What should the caller see?','A clear status and a safe message. Keep the full detail in your logs.',['fail','log','reply'],['ProblemDetails','error handler','HTTPException','Abort'])] };
+const FILES = [['Program.cs','.NET','entry'],['routes/habits.ts','Express','routing'],['validators.py','FastAPI','logic'],['HabitRepository.swift','Vapor','data']];
+const WHY = { entry: 'Startup runs once, before any request arrives. It can\u2019t see this name.', routing: 'The router matches the method and path. It doesn\u2019t judge what\u2019s in the body.', data: 'Too late. By now you\u2019re trusting bad input. The database is the last safety net.', response: 'This is where the answer leaves. The decision is already made.' };
+const pc = (n) => (n / 8.6).toFixed(3) + '%';
+
+class Component extends DCLogic {
+  state = { screen: null, dark: null, flipped: null, stack: 'net', part: 'logic', idx: 0, got: { '#01': 1, '#02': 1, '#03': 1, '#07': 1, '#08': 1 }, mode: 'place', answer: null, file: null, matched: {}, miss: null, n: 0, note: '' };
+  mapRef = (el) => { if (el && el !== this.el) { this.el = el; el.scrollLeft = Math.max(0, el.scrollWidth * 0.59 - el.clientWidth / 2); } };
+  stripRef = (el) => { if (el && el !== this.strip) { this.strip = el; el.scrollLeft = Math.max(0, el.scrollWidth * 0.52 - el.clientWidth / 2); } };
+  renderVals() {
+    const s = this.state, P = this.props;
+    const screen = s.screen ?? P.startScreen ?? 'map', dark = s.dark ?? P.startDark ?? false, flipped = s.flipped ?? P.startFlipped ?? false;
+    const set = (o) => this.setState(o);
+    const go = (x) => () => { this.el = this.strip = null; set({ screen: x, flipped: false, note: '' }); };
+    const done = (p) => DECKS[p].every((c) => s.got[c.no]);
+    const count = (p) => DECKS[p].filter((c) => s.got[c.no]).length;
+    const next = ORDER.find((p) => !done(p)), learned = ORDER.filter(done).length;
+    const si = STACKS.indexOf(s.stack), check = screen === 'check', place = s.mode === 'place';
+    const deck = DECKS[s.part], card = deck[s.idx];
+    const first = Math.max(0, deck.findIndex((c) => !s.got[c.no])), peek = deck[first];
+    const openPart = (p) => set({ part: p, idx: Math.max(0, DECKS[p].findIndex((c) => !s.got[c.no])), flipped: false, note: '' });
+    const answer = (id, p) => {
+      if (place) return set({ answer: id, n: s.n + 1 });
+      if (s.file === null) return set({ miss: 'none', n: s.n + 1 });
+      if (FILES[s.file][2] === p) return set({ matched: { ...s.matched, [s.file]: id }, file: null, miss: null });
+      set({ miss: id, n: s.n + 1 });
+    };
+    const box = 'box-sizing:border-box;border-radius:4px;font:600 14px \'IBM Plex Mono\',monospace;padding:0;white-space:nowrap;';
+    const nodes = BOX.map(([id, p, x, w, y]) => {
+      let look = 'background:#18392C;color:#E9F1EC;border:2px solid #5C8F79;', note = FILE[id][si], word = done(p) ? 'learned' : p === next ? 'next up' : 'not started', pressed = s.part === p;
+      if (!check) {
+        if (done(p)) look = 'background:#F2E15B;color:#16201C;border:2px solid #F2E15B;';
+        else if (p === next) look = 'background:#18392C;color:#E9F1EC;border:3px solid #F2E15B;';
+        if (pressed) look += 'outline:2px solid #E9F1EC;outline-offset:4px;';
+      } else {
+        const ok = place ? p === 'logic' && s.answer && ['filter', 'service'].includes(s.answer) : Object.values(s.matched).includes(id);
+        const bad = place ? s.answer === id && p !== 'logic' : s.miss === id;
+        const hit = Object.keys(s.matched).find((k) => s.matched[k] === id);
+        note = !place && hit !== undefined ? FILES[hit][0].split('/').pop().replace('Repository', 'Repo') : '';
+        if (ok) look = 'background:#8DB84A;color:#16201C;border:2px solid #8DB84A;animation:dw-pop .3s;';
+        if (bad) look = `background:#18392C;color:#E9F1EC;border:3px solid #E8836F;animation:dw-shake .35s;`;
+        word = ok ? 'correct' : bad ? 'not here' : 'choose this part'; pressed = !!(ok || bad);
+      }
+      const label = id === 'entry' ? 'entry point' : id;
+      return { label, note, pressed, aria: `${p === 'logic' ? 'Logic, ' : ''}${label}: ${word}`, pick: () => check ? answer(id, p) : openPart(p),
+        style: `position:absolute;left:${pc(x)};top:${y}px;width:${pc(w)};height:50px;${box}${look}`,
+        noteStyle: `position:absolute;left:${pc(x - (id === 'response' ? 8 : 30))};top:${y + 58}px;width:${pc(w + (id === 'response' ? 16 : 60))};white-space:nowrap;text-align:center;font:400 13px 'IBM Plex Mono',monospace;color:#A9C2B6` };
+    });
+    const wires = WIRES.map(([x, y, w, h, p]) => ({ style: `position:absolute;left:${pc(x)};top:${y - 1}px;width:${w ? `calc(${pc(w)} + 3px)` : '3px'};height:${h ? h + 3 : 3}px;background:${!check && done(p) ? '#F2E15B' : '#5C8F79'}` }));
+    const cx = [164, 324, 508, 694, 808];
+    const traces = TRACES.map(([name, c, t], i) => { const y = 300 + i * 42; return { name,
+      nameStyle: `position:absolute;left:0;top:${y - 12}px;font-weight:700;font-size:15px;line-height:24px`,
+      lineStyle: `position:absolute;left:${pc(92)};right:0;top:${y - 1}px;height:3px;background:${c}`,
+      chips: t.map((text, k) => ({ text, k })).filter((o) => o.text).map(({ text, k }) => ({ text, style: `position:absolute;left:${pc(cx[k])};top:${y - 13}px;transform:translateX(-50%);box-sizing:border-box;height:26px;padding:0 8px;border:1.5px solid ${c};border-radius:4px;background:#18392C;font-size:13px;line-height:23px;white-space:nowrap` })) }; });
+    const matchedN = Object.keys(s.matched).length;
+    let fb = place ? { title: 'Your turn', text: 'Every part is a possible answer.' } : { title: `${matchedN} of 4 matched`, text: 'Four stacks, the same few jobs.' };
+    if (place && s.answer) { const p = BOX.find((b) => b[0] === s.answer)[1]; fb = p === 'logic' ? { title: 'Correct, and there are two ways', text: s.answer === 'filter' ? 'A filter stops it early. The service is valid too: it protects the rule however it is called.' : 'The service protects the rule however it is called. A filter is valid too: it stops bad requests early.' } : { title: 'Not here', text: WHY[p] }; }
+    if (!place && s.miss) fb = s.miss === 'none' ? { title: 'Pick a file first', text: 'Then choose its part on the schematic.' } : { title: 'Not quite', text: `${FILES[s.file][0]} does a different job. Try another part.` };
+    if (!place && matchedN === 4) fb = { title: 'All four matched', text: 'Different languages, the same ideas.' };
+    const view = (c, p) => ({ ...c, part: NAME[p], frame: RARE[c.rarity], status: s.got[c.no] ? 'collected' : 'not collected' });
+    const nextName = next ? NAME[next] : '';
+    return {
+      tokens: dark ? DARK : LIGHT, mapRef: this.mapRef, stripRef: this.stripRef, stack: s.stack, setStack: (e) => set({ stack: e.target.value }),
+      toggleTheme: () => set({ dark: !dark }), themeLabel: dark ? 'Light mode' : 'Dark mode',
+      tabs: [['map', 'Map'], ['deck', 'Decks'], ['check', 'Check']].map(([id, label]) => ({ label, go: go(id), current: id === screen ? 'page' : 'false', bg: id === screen ? 'var(--sel)' : 'transparent' })),
+      isMap: screen === 'map', isDeck: screen === 'deck', isCheck: check, showBoard: screen !== 'deck',
+      heading: !check ? 'How your web API fits together' : place ? 'Where does it belong?' : 'Match the file to its job',
+      intro: !check ? 'Follow a request from left to right. Pick a part to study it. Security, modularity and testing touch every part.' : 'The map you studied is now the answer sheet.',
+      footnote: check ? 'Progress is hidden here, so it can\u2019t give the answer away.' : next ? `${learned} of 5 parts learned. Next up: ${nextName}${next === 'logic' ? ', with two ways to wire it' : ''}.` : 'All 5 parts learned. The whole system is lit.',
+      nodes, wires, traces, peek: view(peek, s.part),
+      railTitle: done(s.part) ? `${NAME[s.part]}, learned` : s.part === next ? 'You are here' : NAME[s.part],
+      slots: deck.map((c) => ({ style: `width:16px;height:22px;border-radius:3px;box-sizing:border-box;border:2px solid ${s.got[c.no] ? 'var(--forest)' : 'var(--sub)'};background:${s.got[c.no] ? 'var(--forest)' : 'transparent'}` })),
+      slotText: `${count(s.part)} of ${deck.length} cards collected`, studyLabel: `${done(s.part) ? 'Review' : 'Study'} ${NAME[s.part]}`,
+      goDeck: () => { set({ screen: 'deck', idx: first, flipped: false, note: '' }); }, goMap: go('map'), goCheck: go('check'),
+      isPlace: place, isMatch: !place, placeBg: place ? 'var(--surface)' : 'transparent', matchBg: place ? 'transparent' : 'var(--surface)',
+      toPlace: () => set({ mode: 'place', answer: null }), toMatch: () => set({ mode: 'match', miss: null, file: null }), fb,
+      files: FILES.map(([name, stack], i) => { const ok = s.matched[i] !== undefined, on = s.file === i; return { name, stack, pressed: on, subColor: ok ? '#16201C' : 'var(--sub)', pick: () => { if (!ok) set({ file: i, miss: null }); }, style: `min-height:52px;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:8px 14px;border-radius:10px;border:2px solid ${ok ? '#8DB84A' : on ? 'var(--ink)' : 'var(--line)'};background:${ok ? '#8DB84A' : on ? 'var(--sel)' : 'var(--surface)'};color:${ok ? '#16201C' : 'var(--ink)'}` }; }),
+      strip: ORDER.map((p, i) => ({ label: p === 'entry' ? 'entry point' : p, pick: () => openPart(p), current: p === s.part ? 'step' : 'false', wire: i === 0 || done(ORDER[i - 1]) ? '#F2E15B' : '#5C8F79',
+        style: `min-height:44px;padding:0 14px;white-space:nowrap;border-radius:4px;font:600 14px 'IBM Plex Mono',monospace;${done(p) ? 'background:#F2E15B;color:#16201C;border:2px solid #F2E15B;' : `background:#18392C;color:#E9F1EC;border:2px solid ${p === next ? '#F2E15B' : '#5C8F79'};`}${p === s.part ? 'outline:2px solid #E9F1EC;outline-offset:3px;' : ''}` })),
+      stripEnd: done('response') ? '#F2E15B' : '#5C8F79',
+      deckTitle: `${NAME[s.part]} deck`, cardCount: `Card ${s.idx + 1} of ${deck.length}`,
+      card: { ...view(card, s.part), flow: card.flow.map((t, i) => ({ t, wire: i ? '20px' : '0px' })), looks: card.looks.map((file, i) => ({ file, stack: STACK_NAME[STACKS[i]], style: `box-sizing:border-box;min-width:0;flex:1 1 112px;padding:8px 10px;border-radius:6px;font-size:14px;line-height:1.45;overflow-wrap:anywhere;background:#18392C;border:2px solid ${i === si ? '#FFFFFF' : '#18392C'}` })) },
+      flipped, notFlipped: !flipped, flip: () => set({ flipped: !flipped, note: '' }), cardTurn: flipped ? 'rotateY(180deg)' : 'rotateY(0deg)', frontVis: flipped ? 'hidden' : 'visible', backVis: flipped ? 'visible' : 'hidden',
+      again: () => set({ idx: (s.idx + 1) % deck.length, flipped: false, note: 'That card will come back.' }),
+      gotIt: () => { const got = { ...s.got, [card.no]: 1 }; const left = deck.findIndex((c) => !got[c.no]); set({ got, flipped: false, idx: left < 0 ? s.idx : left, note: left < 0 ? `${NAME[s.part]} set complete. Its wiring is now lit on the map.` : `${card.name} joined your collection.` }); },
+      deckNote: s.note || 'Select the card to flip it.',
+      setTitle: `${NAME[s.part]} set`, badge: done(s.part) ? `${NAME[s.part]} badge earned.` : `${count(s.part)} of ${deck.length} collected. Collect them all to earn the ${NAME[s.part]} badge.`,
+      setCards: deck.map((c, i) => ({ name: c.name, state: `${c.rarity[0].toUpperCase()}${c.rarity.slice(1)}, ${s.got[c.no] ? 'collected' : 'not collected'}`, current: i === s.idx ? 'true' : 'false', pick: () => set({ idx: i, flipped: false, note: '' }),
+        style: `min-height:60px;display:flex;align-items:center;gap:14px;text-align:left;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:${i === s.idx ? 'var(--sel)' : 'var(--surface)'}`,
+        mini: `flex:none;width:26px;height:36px;box-sizing:border-box;border-radius:4px;border:4px solid ${RARE[c.rarity]};background:${s.got[c.no] ? '#1F4D3A' : 'transparent'}` }))
+    };
+  }
+}
+
+const start = location.hash.slice(1);
+new Component({ startScreen: ['map', 'deck', 'check'].includes(start) ? start : 'map', startDark: matchMedia('(prefers-color-scheme: dark)').matches }).draw();
+</script>
+</body>
+</html>

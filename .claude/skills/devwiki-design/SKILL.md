@@ -6,7 +6,7 @@ description: devwiki's visual design rules. Use before designing, mocking up, re
 # devwiki design
 
 1. Read `design/DESIGN-BRIEF.md` in full before any design work. It is the source of truth and overrides default layout habits and generic web-app patterns.
-2. For the chosen look, open `design/taste-picker-round2.html` (T3 font, P1 colors). For interactions to keep, open `design/devwiki-concept-map-redesign.html`.
+2. For the chosen look, open `design/taste-picker-round2.html` (T3 font, P1 colors). For the approved layout and its interactions, open `design/prototype.html` (section 6 of the brief).
 3. Hold to the non-negotiables:
    - The system schematic (a circuit-style map) is the anchor, and collectible trading-style cards are the memorable object.
    - Display font is Bricolage Grotesque (decided, devwiki only; not a GemsForge-wide heading font). Body is Manrope (no italics; emphasize with weight) and code is IBM Plex Mono: the shared GemsForge body/code fonts. Only the brief's color tokens; yellow means progress.

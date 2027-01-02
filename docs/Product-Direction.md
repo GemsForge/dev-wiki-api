@@ -33,7 +33,7 @@ flowchart LR
 4. **Decks.** Each stop opens a deck of flip cards: one question, one answer, a small flow diagram, and "where you'll find it" chips per stack. Learners rate each card; missed cards return for review.
 5. **Checks.** Exercises that use several stacks at once: match files to the job they do, and place a behavior at the right stop in the flow.
 
-Design reference: `design/devwiki-concept-map-redesign.html`.
+Design reference: `design/prototype.html`, the layout the owner approved on 1 Jan 2027 (see section 6 of `design/DESIGN-BRIEF.md`).
 
 ## Collectible cards and achievements
 
