@@ -40,8 +40,12 @@ export function App() {
     const focusedHeadingWasRemoved = lastFocusedHeading.current && !lastFocusedHeading.current.isConnected
       && document.activeElement === document.body;
     if (previousViewKey.current === viewKey && !focusedHeadingWasRemoved) return;
-    // The page itself scrolls, so a new view has to start at its top.
-    if (previousViewKey.current !== viewKey) window.scrollTo(0, 0);
+    // A new view starts at its top: the page scrolls on a phone, the study pane on a larger window.
+    if (previousViewKey.current !== viewKey) {
+      window.scrollTo(0, 0);
+      const pane = document.querySelector('.study-main');
+      if (pane) pane.scrollTop = 0;
+    }
     focusMainHeading();
     previousViewKey.current = viewKey;
   }, [viewKey, viewReady]);

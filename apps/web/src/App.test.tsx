@@ -67,6 +67,14 @@ describe('the Map, Decks and Check frame (#167)', () => {
     expect(container.querySelector('.practice-panel')).toBeTruthy();
   });
 
+  it('starts each new screen at the top of its pane (#170)', async () => {
+    const pane = () => container.querySelector<HTMLElement>('.study-main')!;
+    await press(tab('Decks'));
+    pane().scrollTop = 200;
+    await press(tab('Check'));
+    expect(pane().scrollTop).toBe(0);
+  });
+
   it('keeps concept guides under Map', async () => {
     await act(async () => { app.dispatch(openConcept('routing')); });
     expect(current()).toEqual(['Map']);
