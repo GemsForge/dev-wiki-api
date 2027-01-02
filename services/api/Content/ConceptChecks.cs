@@ -12,7 +12,13 @@ public abstract record ConceptCheck(string Id, string Prompt);
 public sealed record MatchItem(string Id, string StackKey, string FileName, string? Snippet = null);
 
 /// <summary>A job a file can do, written so it applies to every stack.</summary>
-public sealed record MatchJob(string Id, string Description);
+/// <param name="Id">ID the check's answers point to.</param>
+/// <param name="Description">The job in plain words.</param>
+/// <param name="PartId">
+/// The map part that does this job, so the check can be answered on the map (#51). Without it, learners pick
+/// the job from a list.
+/// </param>
+public sealed record MatchJob(string Id, string Description, string? PartId = null);
 
 /// <summary>The correct job for one item, and why.</summary>
 public sealed record MatchAnswer(string ItemId, string JobId, string Explanation);
@@ -64,6 +70,10 @@ public static class CheckRules
                         errors.Add($"Match check '{match.Id}' needs files from at least two stacks.");
                     foreach (var item in match.Items.Where(item => !knownStackKeys.Contains(item.StackKey)))
                         errors.Add($"Match check '{match.Id}' names unknown stack '{item.StackKey}'.");
+                    foreach (var job in match.Jobs.Where(job => job.PartId is not null && !knownPartIds.Contains(job.PartId)))
+                        errors.Add($"Match check '{match.Id}' names unknown part '{job.PartId}'.");
+                    if (match.Jobs.Any(job => job.PartId is null) && match.Jobs.Any(job => job.PartId is not null))
+                        errors.Add($"Match check '{match.Id}' needs a part for every job or for none.");
                     var jobIds = match.Jobs.Select(job => job.Id).ToHashSet();
                     foreach (var item in match.Items)
                     {
@@ -105,8 +115,8 @@ public static class SeedConceptChecks
                 new("habit-endpoints-cs", "csharp-dotnet", "HabitEndpoints.cs")
             ],
             [
-                new("start-app", "Starts the application and connects its pieces"),
-                new("handle-route", "Handles requests for one feature's routes")
+                new("start-app", "Starts the application and connects its pieces", "entry-point"),
+                new("handle-route", "Handles requests for one feature's routes", "routing")
             ],
             [
                 new("program-cs", "start-app", "Program.cs builds the web application, registers services, maps routes, and calls Run."),
@@ -125,4 +135,20 @@ public static class SeedConceptChecks
     ]);
 
     public static IReadOnlyList<ConceptCheckSet> All { get; } = [EntryPoint, .. WebApiMapSeed.Checks];
+
+    /// <summary>
+    /// Adds the map parts to jobs stored before <see cref="MatchJob.PartId"/> existed (#51). Seeding never
+    /// overwrites stored checks, so the parts are filled in as they are read. A job an author reworded is left alone.
+    /// </summary>
+    public static IReadOnlyList<ConceptCheck> FillInParts(IReadOnlyList<ConceptCheck> checks) =>
+        checks.Select(check => check is MatchCheck match ? match with { Jobs = FillInParts(match) } : check).ToArray();
+
+    private static IReadOnlyList<MatchJob> FillInParts(MatchCheck match)
+    {
+        var seed = All.SelectMany(set => set.Checks).OfType<MatchCheck>().FirstOrDefault(check => check.Id == match.Id);
+        if (seed is null || match.Jobs.Any(job => job.PartId is not null)) return match.Jobs;
+        var jobs = match.Jobs.Select(job => seed.Jobs.FirstOrDefault(known => known with { PartId = null } == job) ?? job).ToArray();
+        // All or nothing, as CheckRules asks: one reworded job keeps the whole check on the plain list.
+        return jobs.All(job => job.PartId is not null) ? jobs : match.Jobs;
+    }
 }

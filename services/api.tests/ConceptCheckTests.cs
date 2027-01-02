@@ -1,7 +1,9 @@
 using System.Text.Json;
+using Dapper;
 using DevWiki.Api.Content;
 using DevWiki.Api.Data;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -91,15 +93,77 @@ public sealed class ConceptCheckTests
         Assert.Contains(errors, error => error.Contains("unknown part 'kitchen'"));
     }
 
+    [Fact]
+    public async Task EveryJobInTheSeedNamesADifferentPartOfTheMap()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+
+        foreach (var id in new[] { "entry-point", "endpoints", "data-access" })
+        {
+            var match = Assert.Single((await database.Repository.GetConceptAsync(id))!.Checks!.OfType<MatchCheck>());
+            Assert.All(match.Jobs, job => Assert.Contains(job.PartId!, PartIds));
+            Assert.Equal(match.Jobs.Count, match.Jobs.Select(job => job.PartId).Distinct().Count());
+        }
+    }
+
+    [Fact]
+    public void ValidationReportsUnknownAndMissingJobParts()
+    {
+        var errors = CheckRules.Validate(new ConceptCheckSet(1, "entry-point", [MatchWithJobs(new("a", "A", "kitchen"), new("b", "B"))]), StackKeys, PartIds);
+
+        Assert.Equal(2, errors.Count);
+        Assert.Contains(errors, error => error.Contains("unknown part 'kitchen'"));
+        Assert.Contains(errors, error => error.Contains("a part for every job or for none"));
+    }
+
+    [Fact]
+    public void JobsWithoutPartsAreStillValid() =>
+        Assert.Empty(CheckRules.Validate(new ConceptCheckSet(1, "entry-point", [MatchWithJobs(new("a", "A"), new("b", "B"))]), StackKeys, PartIds));
+
+    [Fact]
+    public async Task ChecksStoredBeforePartsExistedGetThemWhenRead()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        await database.StoreChecksAsync(WithJobs(job => job with { PartId = null }));
+        await database.Repository.InitializeAsync();
+
+        var match = (await database.Repository.GetConceptAsync("entry-point"))!.Checks!.OfType<MatchCheck>().Single();
+
+        Assert.Equal(["entry-point", "routing"], match.Jobs.Select(job => job.PartId));
+    }
+
+    [Fact]
+    public async Task AnAuthorsRewordedJobKeepsTheCheckOffTheMap()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        await database.StoreChecksAsync(WithJobs(job => job.Id == "start-app" ? new(job.Id, "Author's own words") : job with { PartId = null }));
+
+        var match = (await database.Repository.GetConceptAsync("entry-point"))!.Checks!.OfType<MatchCheck>().Single();
+
+        Assert.Equal("Author's own words", match.Jobs[0].Description);
+        Assert.All(match.Jobs, job => Assert.Null(job.PartId));
+    }
+
+    private static MatchCheck MatchWithJobs(MatchJob first, MatchJob second) =>
+        new("m", "Match", [new("x", "csharp-dotnet", "X.cs"), new("y", "swift", "y.swift")], [first, second],
+            [new("x", first.Id, "Why"), new("y", second.Id, "Why")]);
+
+    private static ConceptCheckSet WithJobs(Func<MatchJob, MatchJob> change) => SeedConceptChecks.EntryPoint with
+    {
+        Checks = SeedConceptChecks.EntryPoint.Checks
+            .Select(check => check is MatchCheck match ? match with { Jobs = match.Jobs.Select(change).ToArray() } : check).ToArray()
+    };
+
     private sealed class TestDatabase : IAsyncDisposable
     {
         private readonly string directory;
+        private string ConnectionString => $"Data Source={Path.Combine(directory, "checks.db")};Pooling=False";
         public WikiContentRepository Repository { get; }
 
         private TestDatabase(string directory)
         {
             this.directory = directory;
-            Repository = new WikiContentRepository($"Data Source={Path.Combine(directory, "checks.db")};Pooling=False");
+            Repository = new WikiContentRepository(ConnectionString);
         }
 
         public static async Task<TestDatabase> CreateAsync()
@@ -109,6 +173,14 @@ public sealed class ConceptCheckTests
             var database = new TestDatabase(directory);
             await database.Repository.InitializeAsync();
             return database;
+        }
+
+        /// <summary>Overwrites one concept's stored checks, as an older release or an author would have left them.</summary>
+        public async Task StoreChecksAsync(ConceptCheckSet set)
+        {
+            await using var connection = new SqliteConnection(ConnectionString);
+            await connection.ExecuteAsync("UPDATE ConceptChecks SET DocumentJson = @Document WHERE ConceptId = @ConceptId",
+                new { set.ConceptId, Document = JsonSerializer.Serialize(set, new JsonSerializerOptions(JsonSerializerDefaults.Web)) });
         }
 
         public ValueTask DisposeAsync()

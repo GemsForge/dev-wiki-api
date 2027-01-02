@@ -180,8 +180,8 @@ public static class WebApiMapSeed
                     new("habit-repository-cs", "csharp-dotnet", "HabitRepository.cs")
                 ],
                 [
-                    new("connect-routes", "Connects methods and paths to handlers"),
-                    new("run-queries", "Runs queries against stored data")
+                    new("connect-routes", "Connects methods and paths to handlers", "routing"),
+                    new("run-queries", "Runs queries against stored data", "data")
                 ],
                 [
                     new("habit-endpoints-cs", "connect-routes", "HabitEndpoints.cs maps each habit route to its handler."),
@@ -217,8 +217,8 @@ public static class WebApiMapSeed
                     new("habit-response-cs", "csharp-dotnet", "HabitResponse.cs")
                 ],
                 [
-                    new("query-storage", "Reads and writes stored data"),
-                    new("shape-response", "Shapes what the client receives")
+                    new("query-storage", "Reads and writes stored data", "data"),
+                    new("shape-response", "Shapes what the client receives", "response")
                 ],
                 [
                     new("habit-repository-cs", "query-storage", "The Dapper repository runs parameterized SQL and returns models."),
