@@ -120,7 +120,7 @@ flowchart TB
 ## 8. Next steps
 
 - **Decided:** A. Stories #56, #57, #58 and #60 point here for their rules.
-- **To do (owner):** approve a story to move the API to .NET 10, which comes before #56.
+- **Decided:** the owner approved the move to .NET 10 on 1 Jan 2027. It is [#182](https://github.com/GemsForge/dev-wiki-api/issues/182) and comes before #56.
 - **To do (later):** a story for email confirmation and password reset, before public launch.
 
 ## 9. Sources
