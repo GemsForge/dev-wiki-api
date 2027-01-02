@@ -115,7 +115,7 @@ export interface MatchItem {
 export interface MatchJob {
   id: string;
   description: string;
-  /** The map part that does this job (API 1.2). Without it, the check is answered from a list. */
+  /** The map part that does this job (API 1.3). Without it, the check is answered from a list. */
   partId?: string | null;
 }
 

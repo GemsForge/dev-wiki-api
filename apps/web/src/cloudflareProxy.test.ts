@@ -79,4 +79,60 @@ describe('Cloudflare Pages API proxy', () => {
     expect(url.toString()).toBe('https://api.example.test/health');
     expect(response.headers.has('location')).toBe(false);
   });
+
+  describe('sign-in (#56)', () => {
+    const site = 'https://devwiki.example.test';
+    const post = (path: string, headers: Record<string, string> = {}, body = '{"email":"learner@example.test"}') =>
+      new Request(`${site}/api/v1/account/${path}`, { method: 'POST', body, headers: { origin: site, 'content-type': 'application/json', ...headers } });
+    const stubApi = (headers = new Headers()) => {
+      const fetchMock = vi.fn(async (_url: URL, _init: RequestInit) => new Response(null, { status: 204, headers }));
+      vi.stubGlobal('fetch', fetchMock);
+      return fetchMock;
+    };
+
+    it('forwards the body, the token, the visitor address and only the API cookies', async () => {
+      const fetchMock = stubApi();
+      const response = await onRequest({
+        request: post('login', {
+          cookie: 'CF_Authorization=access-session; devwiki_session=abc=; devwiki_csrf=def; other=1',
+          'X-DevWiki-CSRF': 'token', 'cf-connecting-ip': '192.0.2.1', 'X-DevWiki-Client-IP': '203.0.113.9',
+        }),
+        env: environment,
+      });
+
+      expect(response.status).toBe(204);
+      const [url, init] = fetchMock.mock.calls[0];
+      const headers = new Headers(init.headers);
+      expect(url.toString()).toBe('https://api.example.test/api/v1/account/login');
+      expect(init.method).toBe('POST');
+      expect(new TextDecoder().decode(init.body as ArrayBuffer)).toBe('{"email":"learner@example.test"}');
+      expect(headers.get('cookie')).toBe('devwiki_session=abc=; devwiki_csrf=def');
+      expect(headers.get('X-DevWiki-CSRF')).toBe('token');
+      expect(headers.get('X-DevWiki-Client-IP')).toBe('192.0.2.1');
+    });
+
+    it('passes back each API cookie and drops the Access one', async () => {
+      const headers = new Headers();
+      headers.append('set-cookie', 'devwiki_session=abc; path=/; secure; httponly');
+      headers.append('set-cookie', 'CF_Authorization=service; path=/');
+      headers.append('set-cookie', 'devwiki_csrf=def; path=/; secure; httponly');
+      stubApi(headers);
+
+      const response = await onRequest({ request: post('login'), env: environment });
+
+      expect(response.headers.getSetCookie()).toEqual(['devwiki_session=abc; path=/; secure; httponly', 'devwiki_csrf=def; path=/; secure; httponly']);
+    });
+
+    it.each([
+      ['another site', () => post('login', { origin: 'https://evil.example.test' }), 403],
+      ['a request that names no site', () => new Request(`${site}/api/v1/account/login`, { method: 'POST', body: '{}' }), 403],
+      ['an unknown account route', () => post('delete'), 405],
+      ['a body that is too large', () => post('login', {}, 'x'.repeat(5000)), 413],
+      ['a PUT', () => new Request(`${site}/api/v1/account/login`, { method: 'PUT', body: '{}', headers: { origin: site } }), 405],
+    ])('refuses %s', async (_, request, status) => {
+      const fetchMock = stubApi();
+      expect((await onRequest({ request: request(), env: environment })).status).toBe(status);
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+  });
 });

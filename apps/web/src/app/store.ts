@@ -1,4 +1,5 @@
 import { configureStore } from '@reduxjs/toolkit';
+import { accountReducer } from '../features/account/accountSlice';
 import { checkReducer } from '../features/check/checkSlice';
 import { deckReducer } from '../features/decks/deckSlice';
 import { mapReducer } from '../features/map/mapSlice';
@@ -9,6 +10,7 @@ import { wikiReducer } from '../features/wiki/wikiSlice';
 
 export const store = configureStore({
   reducer: {
+    account: accountReducer,
     check: checkReducer,
     content: contentReducer,
     decks: deckReducer,

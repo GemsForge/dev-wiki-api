@@ -123,6 +123,13 @@ flowchart TB
 - **Decided:** the owner approved the move to .NET 10 on 1 Jan 2027. It is [#182](https://github.com/GemsForge/dev-wiki-api/issues/182) and comes before #56.
 - **To do (later):** a story for email confirmation and password reset, before public launch.
 
+### As built in #56
+
+- **Own endpoints:** `/session`, `/register`, `/login` and `/logout` replace `MapIdentityApi`, so there are no bearer tokens or unused routes to close.
+- **Visitor address:** the proxy sends it in `X-DevWiki-Client-IP`. Cloudflare [sets `CF-Connecting-IP` to one fixed address](https://developers.cloudflare.com/fundamentals/reference/http-headers/) when a Worker calls another zone, so that header can't tell visitors apart.
+- **Same-site check:** the proxy also refuses a POST from another origin.
+- **Still open:** #60 checks this on the live site.
+
 ## 9. Sources
 
 - **Checked:** all read on 2 Jan 2027.

@@ -1,0 +1,19 @@
+/* The account screen (#56): one narrow form, with what an account does and doesn't do in the rail. */
+.account-panel { max-width:var(--layout-narrow); }
+.account-form { display:grid; gap:var(--space-4); }
+.account-field { display:grid; gap:var(--space-1); }
+.account-field > label:not(.account-check) { font-size:var(--fs-body); font-weight:700; }
+.account-field > input { width:100%; min-height:var(--control); padding:var(--space-1) var(--space-3); border:1px solid var(--control-line); border-radius:var(--radius-ctl); background:var(--surface); color:var(--ink); font-family:inherit; font-size:max(16px, var(--fs-body)); }
+.account-field > input[aria-invalid="true"] { border-color:var(--danger); }
+.account-field .inline-error { margin:0; }
+.account-hint { margin:0; color:var(--muted); font-size:var(--fs-small); }
+.account-check { display:inline-flex; align-items:center; justify-self:start; gap:var(--space-2); min-height:var(--control); font-size:var(--fs-small); }
+.account-check input { width:18px; height:18px; margin:0; accent-color:var(--accent); }
+.account-form .primary-button { justify-self:start; }
+.account-form > .inline-error { margin:0; }
+.account-status { margin:0 0 var(--space-3); color:var(--muted); font-size:var(--fs-body); }
+.account-status:empty { display:none; }
+.account-switch { margin:var(--space-4) 0 0; color:var(--muted); font-size:var(--fs-small); }
+.account-email { color:var(--ink); overflow-wrap:anywhere; }
+.account-panel > .text-button { display:block; margin-top:var(--space-3); }
+@media (pointer:coarse), (max-width:680px) { .account-panel .text-button { min-height:var(--target-touch); } }

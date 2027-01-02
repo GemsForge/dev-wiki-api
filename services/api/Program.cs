@@ -1,3 +1,4 @@
+using DevWiki.Api.Accounts;
 using DevWiki.Api.Content;
 using DevWiki.Api.Data;
 using DevWiki.Api.Endpoints;
@@ -16,7 +17,9 @@ var corsOrigins = builder.Configuration["CORS_ALLOWED_ORIGINS"]?
 builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
     policy.WithOrigins(corsOrigins)
         .AllowAnyHeader()
-        .AllowAnyMethod()));
+        .AllowAnyMethod()
+        // The local web app runs on another port and has to send the session cookie.
+        .AllowCredentials()));
 
 var databaseDirectory = Path.Combine(builder.Environment.ContentRootPath, ".data");
 Directory.CreateDirectory(databaseDirectory);
@@ -24,12 +27,18 @@ var databasePath = Path.Combine(databaseDirectory, "dev-wiki.db");
 var connectionString = builder.Configuration.GetConnectionString("WikiDatabase")
     ?? $"Data Source={databasePath}";
 builder.Services.AddSingleton<IWikiContentRepository>(_ => new WikiContentRepository(connectionString));
+builder.Services.AddAccounts(connectionString, builder.Configuration);
 
 var app = builder.Build();
 app.UseCors();
+app.UseCookiePolicy();
+app.UseRateLimiter();
+app.UseAuthentication();
+app.UseAuthorization();
 
 var repository = app.Services.GetRequiredService<IWikiContentRepository>();
 await repository.InitializeAsync();
+await app.Services.MigrateAccountsAsync();
 
 app.MapGet("/health", HealthEndpoints.Get);
 // The same path the web app uses behind the Cloudflare proxy, so its version check also works locally (#61).
@@ -72,5 +81,6 @@ app.MapGet("/api/v1/concepts/{id}", async (string id, CancellationToken cancella
 app.MapGet("/api/v1/maps/{projectType}", ProjectMapEndpoints.GetByProjectTypeAsync);
 app.MapGet("/api/v1/technologies", TechnologyEndpoints.GetAllAsync);
 app.MapGet("/api/v1/technologies/{key}", TechnologyEndpoints.GetByKeyAsync);
+app.MapAccounts();
 
 app.Run();

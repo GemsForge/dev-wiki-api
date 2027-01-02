@@ -10,6 +10,7 @@ import { mapReducer } from './features/map/mapSlice';
 import { testStackGraph } from './features/stack/stackGraph.fixture';
 import { stackGraphReducer } from './features/stack/stackGraphSlice';
 import { themeReducer } from './features/theme/themeSlice';
+import { accountReducer } from './features/account/accountSlice';
 import { contentReducer, fetchTopic } from './features/wiki/contentSlice';
 import { openConcept, openDeck, openTopic, setMode, setScreen, wikiReducer } from './features/wiki/wikiSlice';
 
@@ -29,7 +30,7 @@ const conceptBody = (id: string) => ({
   deck: { schemaVersion: 1, conceptId: id, cards: [{ id: `${id}-1`, number: 1, rarity: 'common', question: `${id} question?`, answer: 'Sample.', flowSteps: ['a', 'b'], whereYoullFindIt: [] }] },
 });
 
-const store = () => configureStore({ reducer: { check: checkReducer, content: contentReducer, decks: deckReducer, map: mapReducer, stackGraph: stackGraphReducer, theme: themeReducer, wiki: wikiReducer } });
+const store = () => configureStore({ reducer: { account: accountReducer, check: checkReducer, content: contentReducer, decks: deckReducer, map: mapReducer, stackGraph: stackGraphReducer, theme: themeReducer, wiki: wikiReducer } });
 let root: Root; let container: HTMLDivElement; let fetchMock: ReturnType<typeof vi.fn>; let app: ReturnType<typeof store>;
 
 const tab = (name: string) => [...container.querySelectorAll<HTMLButtonElement>('.primary-nav button')].find((button) => button.textContent === name)!;
@@ -131,5 +132,16 @@ describe('the Map, Decks and Check frame (#167)', () => {
     expect(document.documentElement.dataset.mode).toBe('dark');
     expect(localStorage.getItem('dev-wiki-theme')).toBe('dark');
     expect(fetchMock.mock.calls.some(([url]) => String(url).includes('site-theme'))).toBe(false);
+  });
+
+  it('opens the account screen from the header, marks no tab, and goes back (#56)', async () => {
+    const header = (name: string) => [...container.querySelectorAll<HTMLButtonElement>('.header-context button')].find((button) => button.textContent === name)!;
+    await press(tab('Decks'));
+    await press(header('Sign in'));
+    expect(current()).toEqual([]);
+    expect(document.title).toBe('Your account — Dev Wiki');
+    expect(container.querySelector('h1')?.textContent).toBe('Sign-in isn’t available');
+    await press([...container.querySelectorAll('button')].find((button) => button.textContent === 'Back to studying')!);
+    expect(current()).toEqual(['Decks']);
   });
 });

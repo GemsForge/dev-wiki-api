@@ -109,6 +109,27 @@ The Dev Wiki has its own look: the `devwiki` theme from `@gemsforge/tokens`, in 
 | GET | `/api/v1/topics/{slug}` | Full lesson, quiz, and practice content |
 | GET | `/api/v1/concepts` | Stack-neutral concept catalog and example availability |
 | GET | `/api/v1/concepts/{id}` | Versioned concept document with stack-specific examples |
+| GET | `/api/v1/account/session` | Who is signed in, and the anti-forgery token for the next POST |
+| POST | `/api/v1/account/register` | Create an account and sign in |
+| POST | `/api/v1/account/login` | Sign in |
+| POST | `/api/v1/account/logout` | Sign out |
+
+## Accounts
+
+Accounts are optional: everything works as a guest (#56). The [sign-in decision](docs/research/2027-01-Sign-In-Decision.md) explains the choices.
+
+- **Storage:** ASP.NET Core Identity keeps emails and password hashes in the `AspNet*` tables of the same SQLite file. The API adds these tables when it starts and leaves the content tables alone.
+- **Back up first:** copy `dev-wiki.db` before the first start of a version that adds tables. From now on the file holds people's email addresses, so treat copies as private.
+- **Session:** a cookie that scripts can't read, good for 14 days after the last visit. The keys that protect it are in `keys/` next to the database. Without them, everyone has to sign in again.
+- **Anti-forgery:** each POST needs the `csrfToken` from `/session` in an `X-DevWiki-CSRF` header. The token changes at sign-in and sign-out.
+- **Limits:** 5 wrong passwords pause an account for 5 minutes. Each visitor gets 10 sign-in or sign-up tries a minute, which `ACCOUNT_ATTEMPTS_PER_MINUTE` changes.
+- **Not built yet:** email confirmation, password reset, and saving progress to an account.
+
+**Local browsers:** the cookies are `Secure`. Chrome, Edge and Firefox accept them on `http://localhost`; Safari doesn't, so test sign-in in another browser.
+
+**Example:** `GET /session` answers `{"signedIn":false,"email":null,"csrfToken":"…"}`. Post `{"email":"learner@example.test","password":"four unrelated words"}` to `/register` with that token in the header and the API answers 204 and sets the cookie.
+
+**Change the account tables:** edit `services/api/Accounts/AccountDbContext.cs`, then run `dotnet ef migrations add <Name> --context AccountDbContext --output-dir Accounts/Migrations` in `services/api`. Everything else uses Dapper.
 
 ## API version
 
