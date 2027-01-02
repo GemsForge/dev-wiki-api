@@ -49,6 +49,21 @@ function setup(mode: 'read' | 'quiz' | 'practice' = 'read', topic: WikiTopic = s
 }
 
 describe('learning hub walkthrough', () => {
+  it.each([
+    ['read', programEntryTopic, true], ['quiz', programEntryTopic, true], ['practice', programEntryTopic, true],
+    // The shell guide's questions are sentences, not code.
+    ['read', startupTopic, true], ['quiz', startupTopic, false], ['practice', startupTopic, true],
+  ] as const)('colors the code of the %s step, and only code (#194)', async (mode, topic, colored) => {
+    const { store, container, root } = setup(mode, topic);
+    await act(async () => { root.render(<Provider store={store}><LearningHubView /></Provider>); });
+    await act(async () => { await import('../code/highlighter'); });
+    const blocks = [...container.querySelectorAll('.code-sample')];
+    expect(blocks[0].querySelector('[class^="code-"]') !== null).toBe(colored);
+    // A section that can't be copied is a note about signals.
+    if (mode === 'read' && topic === startupTopic) expect(blocks[1].innerHTML).toBe('<code>SIGINT</code>');
+    await act(async () => root.unmount()); container.remove();
+  });
+
   it('connects the Program.cs quiz to the startup example and explains a correct answer', async () => {
     const store = configureStore({ reducer: { content: contentReducer, stackGraph: stackGraphReducer, wiki: wikiReducer } });
     store.dispatch(openTopic(programEntryTopic.slug));

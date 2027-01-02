@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
+import { CodeBlock, guideLanguage } from '../code/CodeBlock';
 import { StudyFrame } from '../frame/StudyFrame';
 import { useHidesOtherStacks, useOwnStackKeys } from '../stack/useOwnStackKeys';
 import { fetchConcept, fetchTopic } from '../wiki/contentSlice';
@@ -53,6 +54,7 @@ export function LearningHubView() {
   const concept = concepts.find((item) => item.guideAvailability?.some((guide) => guide.topicSlug === topic.slug));
   const swift = topic.stackKey === 'swift';
   const context = topic.context;
+  const codeLanguage = guideLanguage(topic.stackKey);
   const fileName = context?.fileName ?? (swift ? 'main.swift' : 'Program.cs');
   const languageLabel = context?.label ?? (swift ? 'Vapor · Swift' : 'ASP.NET Core · C#');
   const heading = context?.heading ?? 'Start with the entry point';
@@ -83,7 +85,7 @@ export function LearningHubView() {
       <button aria-pressed={wiki.activeMode === 'practice'} className={wiki.activeMode === 'practice' ? 'learning-tab active' : 'learning-tab'} onClick={() => dispatch(setMode('practice'))}>03 <span>Practice</span></button>
     </div>
     <section className="lesson-main">
-      {wiki.activeMode === 'read' && <Lesson topic={topic} lessonHeading={lessonHeading} headingRef={stepHeadingRef} onQuiz={() => dispatch(setMode('quiz'))} copiedSection={copiedSection} onCopy={async (sectionHeading, code) => {
+      {wiki.activeMode === 'read' && <Lesson topic={topic} language={codeLanguage} lessonHeading={lessonHeading} headingRef={stepHeadingRef} onQuiz={() => dispatch(setMode('quiz'))} copiedSection={copiedSection} onCopy={async (sectionHeading, code) => {
         clearCopyTimeouts();
         const requestId = ++copyRequestId.current;
         let copied = false;
@@ -108,18 +110,18 @@ export function LearningHubView() {
           copyTimeouts.current = [];
         }, 2000));
       }} />}
-      {wiki.activeMode === 'quiz' && <Quiz key={topic.slug} questions={questions} technology={languageLabel} headingRef={stepHeadingRef} index={wiki.quizIndex} selectedOption={wiki.selectedOption} quizSubmitted={wiki.quizSubmitted} results={wiki.quizResults} />}
-      {wiki.activeMode === 'practice' && <Practice exercise={topic.exercise} fileName={context?.practiceFileName ?? (swift ? 'routes.swift' : fileName)} language={context?.language ?? (swift ? 'Swift' : 'C#')} headingRef={stepHeadingRef} />}
+      {wiki.activeMode === 'quiz' && <Quiz key={topic.slug} questions={questions} language={codeLanguage} technology={languageLabel} headingRef={stepHeadingRef} index={wiki.quizIndex} selectedOption={wiki.selectedOption} quizSubmitted={wiki.quizSubmitted} results={wiki.quizResults} />}
+      {wiki.activeMode === 'practice' && <Practice exercise={topic.exercise} codeLanguage={codeLanguage} fileName={context?.practiceFileName ?? (swift ? 'routes.swift' : fileName)} language={context?.language ?? (swift ? 'Swift' : 'C#')} headingRef={stepHeadingRef} />}
       {copyMessage && <span className="sr-only" role="status">{copyMessage}</span>}
     </section>
   </StudyFrame>;
 }
 
-function Lesson({ topic, lessonHeading, onQuiz, headingRef, copiedSection, onCopy }: { topic: WikiTopic; lessonHeading: string; onQuiz: () => void; headingRef: RefObject<HTMLHeadingElement | null>; copiedSection: string | null; onCopy: (sectionHeading: string, code: string) => Promise<void> }) {
-  return <article className="lesson-article"><p className="eyebrow">THE CONCEPT</p><h2 className="learning-step-heading" ref={headingRef} tabIndex={-1}>{lessonHeading}</h2>{topic.sections.map((section) => <section className="lesson-section" key={section.heading}><h3>{section.heading}</h3><p><InlineCodeText text={section.body} /></p>{section.code && <div className="lesson-code"><pre className="code-sample" tabIndex={0} role="region" aria-label={`${section.heading} code example`}><code>{section.code}</code></pre>{section.copyable !== false && <button className="secondary-button copy-code" aria-label={`Copy code: ${section.heading}`} onClick={() => onCopy(section.heading, section.code!)}>{copiedSection === section.heading ? 'Copied' : copiedSection === `failed:${section.heading}` ? 'Copy failed' : 'Copy code'}</button>}</div>}</section>)}<button className="primary-button" onClick={onQuiz}>Check what you’ve learned <span aria-hidden="true">→</span></button></article>;
+function Lesson({ topic, language, lessonHeading, onQuiz, headingRef, copiedSection, onCopy }: { topic: WikiTopic; language: string; lessonHeading: string; onQuiz: () => void; headingRef: RefObject<HTMLHeadingElement | null>; copiedSection: string | null; onCopy: (sectionHeading: string, code: string) => Promise<void> }) {
+  return <article className="lesson-article"><p className="eyebrow">THE CONCEPT</p><h2 className="learning-step-heading" ref={headingRef} tabIndex={-1}>{lessonHeading}</h2>{topic.sections.map((section) => <section className="lesson-section" key={section.heading}><h3>{section.heading}</h3><p><InlineCodeText text={section.body} /></p>{section.code && <div className="lesson-code"><CodeBlock code={section.code} language={section.copyable === false ? 'plain' : language} label={`${section.heading} code example`} />{section.copyable !== false && <button className="secondary-button copy-code" aria-label={`Copy code: ${section.heading}`} onClick={() => onCopy(section.heading, section.code!)}>{copiedSection === section.heading ? 'Copied' : copiedSection === `failed:${section.heading}` ? 'Copy failed' : 'Copy code'}</button>}</div>}</section>)}<button className="primary-button" onClick={onQuiz}>Check what you’ve learned <span aria-hidden="true">→</span></button></article>;
 }
 
-function Quiz({ questions, technology, headingRef, index, selectedOption, quizSubmitted, results }: { questions: QuizQuestion[]; technology: string; headingRef: RefObject<HTMLHeadingElement | null>; index: number; selectedOption: string | null; quizSubmitted: boolean; results: boolean[] }) {
+function Quiz({ questions, language, technology, headingRef, index, selectedOption, quizSubmitted, results }: { questions: QuizQuestion[]; language: string; technology: string; headingRef: RefObject<HTMLHeadingElement | null>; index: number; selectedOption: string | null; quizSubmitted: boolean; results: boolean[] }) {
   const dispatch = useAppDispatch();
   const feedbackRef = useRef<HTMLDivElement>(null);
   const [reviewing, setReviewing] = useState(false);
@@ -143,7 +145,10 @@ function Quiz({ questions, technology, headingRef, index, selectedOption, quizSu
     <div className="quiz-meta"><span className="eyebrow">KNOWLEDGE CHECK</span><span>QUESTION {index + 1} OF {questions.length}</span></div>
     <p className="quiz-context">Based on this <InlineCodeText text={technology} /> startup example</p>
     <h2 className="learning-step-heading" ref={headingRef} tabIndex={-1}><InlineCodeText text={question.prompt} /></h2>
-    {question.context && <pre className="code-sample" tabIndex={0} role="region" aria-label="Question code example"><code><InlineCodeText text={question.context} /></code></pre>}
+    {/* The shell guide's questions describe a situation in words, so they aren't code to color. */}
+    {question.context && (language === 'bash'
+      ? <pre className="code-sample" tabIndex={0} role="region" aria-label="Question code example"><code><InlineCodeText text={question.context} /></code></pre>
+      : <CodeBlock code={question.context} language={language} label="Question code example" />)}
     <div className="answer-list" role="group" aria-label="Answer choices">
       {question.options.map((option) => {
         const chosen = selectedOption === option.id;
@@ -167,7 +172,7 @@ function Quiz({ questions, technology, headingRef, index, selectedOption, quizSu
   </section>;
 }
 
-function Practice({ exercise, fileName, language, headingRef }: { exercise: PracticeExercise; fileName: string; language: string; headingRef: RefObject<HTMLHeadingElement | null> }) {
+function Practice({ exercise, codeLanguage, fileName, language, headingRef }: { exercise: PracticeExercise; codeLanguage: string; fileName: string; language: string; headingRef: RefObject<HTMLHeadingElement | null> }) {
   const dispatch = useAppDispatch();
   const { hintVisible, reflectionText, reflectionComplete } = useAppSelector((state) => state.wiki);
   const [reflectionError, setReflectionError] = useState(false);
@@ -194,7 +199,7 @@ function Practice({ exercise, fileName, language, headingRef }: { exercise: Prac
     <h2 className="learning-step-heading" ref={headingRef} tabIndex={-1}>{exercise.title}</h2>
     <div className="task-prompt"><span className="task-label">YOUR TASK</span><p><InlineCodeText text={exercise.prompt} /></p></div>
     <div className="editor-heading"><span>{fileName}</span><span>{language} · starter example</span></div>
-    <pre className="code-sample editor-sample" tabIndex={0} role="region" aria-label={`${fileName} starter code`}><code><InlineCodeText text={exercise.starterCode} /></code></pre>
+    <CodeBlock code={exercise.starterCode} language={codeLanguage} label={`${fileName} starter code`} className="editor-sample" />
     {hintVisible && <div className="hint-box" role="status"><strong>Hint</strong><p><InlineCodeText text={exercise.hint} /></p></div>}
     <div className="reflection-field">
       <label htmlFor="topic-reflection">{exercise.reflection}</label>
