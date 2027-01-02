@@ -152,9 +152,6 @@ main h1:focus-visible { outline:3px solid var(--focus); outline-offset:6px; }
 .next-study h2 { margin:0; font:800 var(--fs-h2)/1.2 var(--font-heading); }
 .next-study-note { margin:0; color:var(--muted); font-size:var(--fs-small); }
 .next-card { --frame:var(--rarity-common); min-height:190px; display:flex; flex-direction:column; border:5px solid var(--frame); border-radius:var(--radius-card); background:var(--card-fill); color:var(--on-card); }
-.next-card.rarity-rare { --frame:var(--rarity-rare); }
-.next-card.rarity-epic { --frame:var(--rarity-epic); }
-.next-card.rarity-legendary { --frame:var(--rarity-legendary); }
 .next-card p { margin:0; }
 .next-card .next-card-band { display:flex; justify-content:space-between; gap:var(--space-2); padding:2px 10px 6px; background:var(--frame); color:var(--on-rarity); font:800 var(--fs-body) var(--font-heading); }
 .next-card-number { font:600 var(--fs-small) var(--font-code); }

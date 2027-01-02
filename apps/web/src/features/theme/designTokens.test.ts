@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import fonts from '../../fonts.css?raw';
 import schematic from '../../schematic.css?raw';
-import styles from '../../styles.css?raw';
+import decks from '../decks/decks.css?raw';
+import styleSheet from '../../styles.css?raw';
 import tokens from '../../../../../design/tokens.css?raw';
+
+const styles = styleSheet + decks;
 
 /** WCAG contrast between two #rrggbb colors. */
 function contrast(a: string, b: string): number {

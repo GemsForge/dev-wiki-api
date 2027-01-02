@@ -8,6 +8,8 @@ interface WikiState {
   stack: string[];
   dismissedSuggestions: string[];
   activeTopic: string;
+  /** The concept whose deck was open last this visit. */
+  lastDeckId: string | null;
   activeMode: 'read' | 'quiz' | 'practice';
   selectedOption: string | null;
   quizSubmitted: boolean;
@@ -52,6 +54,7 @@ const initialState: WikiState = {
   stack: ['C#', '.NET'],
   dismissedSuggestions: [],
   activeTopic: 'program-entry-point',
+  lastDeckId: null,
   activeMode: 'read',
   selectedOption: null,
   quizSubmitted: false,
@@ -120,6 +123,7 @@ const wikiSlice = createSlice({
       saveProgress(state);
       state.activeTopic = action.payload;
       state.activeMode = 'read';
+      state.lastDeckId = action.payload;
       state.screen = 'deck';
     },
     selectOption(state, action: PayloadAction<string>) {

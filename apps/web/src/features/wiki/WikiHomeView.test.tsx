@@ -3,6 +3,7 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { Provider } from 'react-redux';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { deckReducer, rateCard } from '../decks/deckSlice';
 import { mapReducer } from '../map/mapSlice';
 import { testStackGraph } from '../stack/stackGraph.fixture';
 import { stackGraphReducer } from '../stack/stackGraphSlice';
@@ -25,7 +26,7 @@ concepts[1].guideAvailability[0] = { stackKey: 'csharp-dotnet', status: 'availab
 const files: Record<string, [string, string]> = { 'entry-point': ['csharp-dotnet', 'Program.cs'], logic: ['csharp-dotnet', 'HabitService.cs'], data: ['dapper', 'HabitRepository.cs'] };
 const conceptBody = (id: string) => ({
   ...concept(id, id), sections: [], examples: [], relatedConcepts: [],
-  deck: { schemaVersion: 1, conceptId: id, cards: [1, 2, 3].map((number) => ({
+  deck: { schemaVersion: 1, conceptId: id, cards: (cardless.has(id) ? [] : [1, 2, 3]).map((number) => ({
     id: `${id}-${number}`, number, rarity: number === 1 ? 'common' : 'rare', question: `${id} question ${number}?`, answer: 'Hidden answer.', flowSteps: [],
     whereYoullFindIt: files[id] ? [{ stackKey: files[id][0], location: 'Sample', fileName: files[id][1] }] : [],
   })) },
@@ -33,6 +34,9 @@ const conceptBody = (id: string) => ({
 
 let root: Root; let container: HTMLDivElement;
 const failing = new Set<string>();
+/** Concepts whose deck is empty. */
+const cardless = new Set<string>();
+const got = (...ids: string[]) => ids.map((cardId) => rateCard({ cardId, rating: 'got' }));
 
 async function render(stack = ['C#', '.NET', 'Dapper']) {
   vi.stubGlobal('fetch', vi.fn(async (url: string) => {
@@ -41,7 +45,7 @@ async function render(stack = ['C#', '.NET', 'Dapper']) {
       : path.startsWith('topics/') ? { slug: path.slice(7), title: 'Guide' } : conceptBody(path.slice(9));
     return { ok: !failing.has(path), status: 500, json: async () => body };
   }));
-  const store = configureStore({ reducer: { content: contentReducer, map: mapReducer, stackGraph: stackGraphReducer, wiki: wikiReducer } });
+  const store = configureStore({ reducer: { content: contentReducer, decks: deckReducer, map: mapReducer, stackGraph: stackGraphReducer, wiki: wikiReducer } });
   store.dispatch(setStack(stack));
   store.dispatch(setScreen('map'));
   container = document.createElement('div'); document.body.append(container); root = createRoot(container);
@@ -54,7 +58,7 @@ const part = (name: string) => parts().find((button) => button.textContent === n
 const button = (text: string) => [...container.querySelectorAll<HTMLButtonElement>('button')].find((item) => item.textContent === text)!;
 const press = (target: HTMLElement) => act(async () => { target.click(); });
 
-afterEach(async () => { await act(async () => root.unmount()); container.remove(); failing.clear(); vi.unstubAllGlobals(); });
+afterEach(async () => { await act(async () => root.unmount()); container.remove(); failing.clear(); cardless.clear(); vi.unstubAllGlobals(); });
 
 describe('the system map (#49)', () => {
   it('lists the parts in order, labeled in the learner\'s stack, with every route and layer', async () => {
@@ -92,7 +96,15 @@ describe('the system map (#49)', () => {
     expect(container.querySelector('[role="status"]')?.textContent).toContain('Logic selected.');
   });
 
-  it('opens the stack\'s guide when there is one, or the overview with a reason', async () => {
+  it('opens the selected part\'s deck', async () => {
+    const store = await render();
+    await press(part('Entry point'));
+    await press(button('Study Entry point'));
+    expect(store.getState().wiki).toMatchObject({ screen: 'deck', activeTopic: 'entry-point' });
+  });
+
+  it('opens the guide or overview of a part without cards, with a reason', async () => {
+    cardless.add('entry-point').add('routing');
     const store = await render();
     await press(part('Entry point'));
     await press(button('Study Entry point'));
@@ -105,18 +117,22 @@ describe('the system map (#49)', () => {
     expect(store.getState().wiki).toMatchObject({ screen: 'concept', activeTopic: 'routing' });
   });
 
-  it('lights a part\'s wiring once it is studied, and moves "you are here" on', async () => {
-    await render();
-    expect(container.querySelectorAll('.wire-lit')).toHaveLength(0);
+  it('lights a part\'s wiring once every card is "Got it", and moves "you are here" on', async () => {
+    const store = await render();
     expect(container.querySelector('.schematic-progress')?.textContent).toBe('0 of 6 parts studied this visit. Next up: Request.');
-    await press(button('Study Request'));
+    await act(async () => { got('request-1', 'request-2').forEach(store.dispatch); });
+    expect(container.querySelectorAll('.wire-lit')).toHaveLength(0);
+    expect(container.querySelector('.next-card')?.textContent).toContain('request question 3?');
+    expect(container.querySelector('.next-card')?.textContent).toContain('3 of 3 cards');
+    await act(async () => { got('request-3').forEach(store.dispatch); });
     expect(part('Request').getAttribute('aria-label')).toContain('studied');
     expect(container.querySelectorAll('.wire-lit')).toHaveLength(1);
     expect(part('Entry point').getAttribute('aria-pressed')).toBe('true');
     expect(container.querySelector('.next-study h2')?.textContent).toBe('You are here');
   });
 
-  it('does not count a guide that only loaded in the background, until the learner opens it', async () => {
+  it('counts a part without cards once its guide is opened, not when it only loaded', async () => {
+    cardless.add('entry-point');
     const store = await render();
     await act(async () => { await store.dispatch(fetchTopic('program-entry-point')); });
     expect(part('Entry point').getAttribute('aria-label')).toContain('not started');
@@ -125,6 +141,7 @@ describe('the system map (#49)', () => {
   });
 
   it('does not count a part as studied when its overview fails to open', async () => {
+    cardless.add('request');
     await render();
     failing.add('concepts/request');
     await press(button('Study Request'));

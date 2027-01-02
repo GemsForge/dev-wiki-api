@@ -4,12 +4,13 @@ import { createRoot, type Root } from 'react-dom/client';
 import { Provider } from 'react-redux';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
+import { deckReducer } from './features/decks/deckSlice';
 import { mapReducer } from './features/map/mapSlice';
 import { testStackGraph } from './features/stack/stackGraph.fixture';
 import { stackGraphReducer } from './features/stack/stackGraphSlice';
 import { themeReducer } from './features/theme/themeSlice';
-import { contentReducer } from './features/wiki/contentSlice';
-import { openConcept, setMode, setScreen, wikiReducer } from './features/wiki/wikiSlice';
+import { contentReducer, fetchTopic } from './features/wiki/contentSlice';
+import { openConcept, openDeck, openTopic, setMode, setScreen, wikiReducer } from './features/wiki/wikiSlice';
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -22,15 +23,21 @@ const topic = (slug: string) => ({
 
 const entryPoint = { id: 'entry-point', title: 'Entry point', summary: 'Sample.', category: 'sample', order: 1, stackKeys: ['csharp-dotnet'], hasExamples: true, guideAvailability: [{ stackKey: 'csharp-dotnet', status: 'available', topicSlug: 'program-entry-point' }] };
 
-const store = () => configureStore({ reducer: { content: contentReducer, map: mapReducer, stackGraph: stackGraphReducer, theme: themeReducer, wiki: wikiReducer } });
+const conceptBody = (id: string) => ({
+  ...entryPoint, id, title: id, sections: [], examples: [], relatedConcepts: [],
+  deck: { schemaVersion: 1, conceptId: id, cards: [{ id: `${id}-1`, number: 1, rarity: 'common', question: `${id} question?`, answer: 'Sample.', flowSteps: ['a', 'b'], whereYoullFindIt: [] }] },
+});
+
+const store = () => configureStore({ reducer: { content: contentReducer, decks: deckReducer, map: mapReducer, stackGraph: stackGraphReducer, theme: themeReducer, wiki: wikiReducer } });
 let root: Root; let container: HTMLDivElement; let fetchMock: ReturnType<typeof vi.fn>; let app: ReturnType<typeof store>;
 
 const tab = (name: string) => [...container.querySelectorAll<HTMLButtonElement>('.primary-nav button')].find((button) => button.textContent === name)!;
+const rail = (name: string) => [...container.querySelectorAll<HTMLButtonElement>('.study-rail button')].find((button) => button.textContent === name)!;
 const current = () => [...container.querySelectorAll('.primary-nav [aria-current="page"]')].map((button) => button.textContent);
 const press = async (button: HTMLButtonElement) => { await act(async () => { button.click(); }); };
 
 beforeEach(async () => {
-  fetchMock = vi.fn(async (url: string) => ({ ok: true, json: async () => url.includes('/topics/') ? topic(url.split('/').pop()!) : url.endsWith('/concepts') ? [entryPoint] : url.includes('/maps/') ? testStackGraph.map : url.endsWith('/technologies') ? testStackGraph.technologies : [] }));
+  fetchMock = vi.fn(async (url: string) => ({ ok: true, json: async () => url.includes('/topics/') ? topic(url.split('/').pop()!) : url.endsWith('/concepts') ? [entryPoint] : url.includes('/concepts/') ? conceptBody(url.split('/').pop()!) : url.includes('/maps/') ? testStackGraph.map : url.endsWith('/technologies') ? testStackGraph.technologies : [] }));
   vi.stubGlobal('fetch', fetchMock);
   vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} }));
   vi.stubGlobal('scrollTo', vi.fn());
@@ -51,7 +58,7 @@ describe('the Map, Decks and Check frame (#167)', () => {
     expect(current()).toEqual(['Map']);
     await press(tab('Decks'));
     expect(current()).toEqual(['Decks']);
-    expect(container.querySelector('.lesson-article')).toBeTruthy();
+    expect(container.querySelector('.flip-card')?.textContent).toContain('request question?');
     await press(tab('Check'));
     expect(current()).toEqual(['Check']);
     expect(container.querySelector('.quiz-panel')?.textContent).toContain('Sample question?');
@@ -59,14 +66,32 @@ describe('the Map, Decks and Check frame (#167)', () => {
     expect(current()).toEqual(['Map']);
   });
 
-  it('opens Check straight from the map, and keeps a practice session when Decks is pressed', async () => {
+  it('opens Check straight from the map, and keeps a practice session for when its guide is opened again', async () => {
     await press(tab('Check'));
     expect(container.querySelector('.quiz-panel')).toBeTruthy();
     await act(async () => { app.dispatch(setMode('practice')); });
-    expect(current()).toEqual(['Decks']);
-    await press(tab('Map'));
     await press(tab('Decks'));
+    expect(container.querySelector('.flip-card')).toBeTruthy();
+    await press([...container.querySelectorAll<HTMLButtonElement>('.part-strip button')].find((button) => button.textContent === 'Entry point')!);
+    await press(rail('Read the guide'));
     expect(container.querySelector('.practice-panel')).toBeTruthy();
+  });
+
+  it('opens the deck again where the learner left it, and its guide for reading after a check (#50)', async () => {
+    await act(async () => { app.dispatch(openDeck('entry-point')); });
+    await press(rail('Check what you know'));
+    expect(current()).toEqual(['Check']);
+    await press(tab('Decks'));
+    expect(app.getState().wiki).toMatchObject({ screen: 'deck', activeTopic: 'entry-point' });
+    await press(rail('Read the guide'));
+    expect(container.querySelector('.lesson-article')).toBeTruthy();
+  });
+
+  it('moves focus to the deck title when a deck opens (#50)', async () => {
+    await press(tab('Decks'));
+    expect(document.activeElement?.textContent).toBe('Request deck');
+    await press([...container.querySelectorAll<HTMLButtonElement>('.part-strip button')].find((button) => button.textContent === 'Logic')!);
+    expect(document.activeElement?.textContent).toBe('Logic deck');
   });
 
   it('starts each new screen at the top of its pane (#170)', async () => {
@@ -83,7 +108,7 @@ describe('the Map, Decks and Check frame (#167)', () => {
   });
 
   it('still reaches the overview of a concept whose card opens a guide', async () => {
-    await press(tab('Decks'));
+    await act(async () => { app.dispatch(openTopic('program-entry-point')); await app.dispatch(fetchTopic('program-entry-point')); });
     await press([...container.querySelectorAll<HTMLButtonElement>('.study-rail button')].find((button) => button.textContent?.includes('Entry point overview'))!);
     expect(app.getState().wiki).toMatchObject({ screen: 'concept', activeTopic: 'entry-point' });
   });

@@ -42,15 +42,13 @@ export const fetchDeck = createAsyncThunk<ConceptDeck | null, string, { rejectVa
 /** Counts a page as studied once the learner opened it and it loaded, in whichever order that happened. */
 function markStudied(state: MapState, id: string) {
   state.studied[id] = true;
-  // Back on the map, "you are here" moves on to the next part.
-  state.selectedPartId = null;
 }
 
 const mapSlice = createSlice({
   name: 'map',
   initialState,
   reducers: {
-    selectPart(state, action: PayloadAction<string>) {
+    selectPart(state, action: PayloadAction<string | null>) {
       state.selectedPartId = action.payload;
     },
   },

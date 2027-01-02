@@ -3,7 +3,10 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { Provider } from 'react-redux';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { contentReducer, fetchConcept } from '../wiki/contentSlice';
+import { mapReducer } from '../map/mapSlice';
+import { testStackGraph } from '../stack/stackGraph.fixture';
+import { stackGraphReducer } from '../stack/stackGraphSlice';
+import { contentReducer } from '../wiki/contentSlice';
 import type { CardRarity } from '../wiki/types';
 import { openDeck, setStack, wikiReducer } from '../wiki/wikiSlice';
 import { deckReducer, nextCardIndex } from './deckSlice';
@@ -17,11 +20,11 @@ const card = (number: number, rarity: CardRarity) => ({
   whereYoullFindIt: [{ stackKey: 'csharp-dotnet', location: '`Add…` calls', fileName: 'Program.cs' }, { stackKey: 'swift', location: 'In `main()`', fileName: 'main.swift' }],
 });
 const logic = {
-  schemaVersion: 1, id: 'application-logic', title: 'Logic', summary: '', category: 'sample', order: 4, readTimeMinutes: 1, sections: [], examples: [], relatedConcepts: [],
-  deck: { schemaVersion: 1, conceptId: 'application-logic', cards: [card(1, 'common'), card(2, 'rare'), card(3, 'epic')] },
+  schemaVersion: 1, id: 'logic', title: 'Logic', summary: '', category: 'sample', order: 4, readTimeMinutes: 1, sections: [], examples: [], relatedConcepts: [],
+  deck: { schemaVersion: 1, conceptId: 'logic', cards: [card(1, 'common'), card(2, 'rare'), card(3, 'epic')] },
 };
 
-const store = () => configureStore({ reducer: { content: contentReducer, decks: deckReducer, wiki: wikiReducer } });
+const store = () => configureStore({ reducer: { content: contentReducer, decks: deckReducer, map: mapReducer, stackGraph: stackGraphReducer, wiki: wikiReducer } });
 let app: ReturnType<typeof store>; let root: Root; let container: HTMLDivElement; let concept: unknown; let conceptOk: boolean;
 
 const find = <T extends HTMLElement>(selector: string) => container.querySelector<T>(selector)!;
@@ -31,16 +34,18 @@ const space = async (target: Element) => { const event = new KeyboardEvent('keyd
 const ratingButtons = () => [...container.querySelectorAll('.deck-rating button')].map((item) => item.textContent);
 
 async function open() {
-  app.dispatch(openDeck('application-logic'));
+  app.dispatch(openDeck('logic'));
   await act(async () => { root.render(<Provider store={app}><DeckView /></Provider>); });
-  await act(async () => { await app.dispatch(fetchConcept('application-logic')); });
 }
 
 beforeEach(() => {
   concept = logic; conceptOk = true;
   vi.stubGlobal('fetch', vi.fn(async (url: string) => url.endsWith('/stacks')
     ? { ok: true, json: async () => [{ key: 'csharp-dotnet', label: 'C# / .NET', category: 'x' }, { key: 'swift', label: 'Swift', category: 'x' }] }
-    : { ok: conceptOk, status: conceptOk ? 200 : 500, json: async () => concept }));
+    : url.endsWith('/technologies') ? { ok: true, json: async () => testStackGraph.technologies }
+      : url.includes('/maps/') ? { ok: true, json: async () => testStackGraph.map }
+        : url.endsWith('/concepts') ? { ok: true, json: async () => [] }
+          : { ok: conceptOk, status: conceptOk ? 200 : 500, json: async () => concept }));
   app = store();
   container = document.createElement('div'); document.body.append(container); root = createRoot(container);
 });
@@ -119,15 +124,39 @@ describe('the Decks screen (#50)', () => {
     expect(container.querySelectorAll('.deck-set-card')[2].getAttribute('aria-current')).toBe('true');
   });
 
-  it('explains an empty deck and a failed load', async () => {
+  it('shows where the deck sits, and lights the wiring when its set is done', async () => {
+    await open();
+    const strip = () => [...container.querySelectorAll<HTMLButtonElement>('.part-strip button')];
+    expect(strip().map((item) => item.textContent)).toEqual(['Request', 'Entry point', 'Routing', 'Logic', 'Data', 'Response']);
+    expect(strip().filter((item) => item.getAttribute('aria-current')).map((item) => item.textContent)).toEqual(['Logic']);
+    expect(container.querySelectorAll('.strip-wire-lit')).toHaveLength(0);
+    for (let count = 0; count < 3; count += 1) { await press(find('.card-front')); await press(button('Got it')); }
+    expect(strip()[3].getAttribute('aria-label')).toBe('Logic: studied');
+    expect(container.querySelectorAll('.strip-wire-lit').length).toBeGreaterThan(0);
+    await press(button('Data'));
+    expect(app.getState().wiki.activeTopic).toBe('data');
+  });
+
+  it('goes back to this part on the map', async () => {
+    await open();
+    await press(button('See it on the map'));
+    expect(app.getState().wiki.screen).toBe('map');
+    expect(app.getState().map.selectedPartId).toBe('logic');
+  });
+
+  it('explains an empty deck', async () => {
     concept = { ...logic, deck: { ...logic.deck, cards: [] } };
     await open();
     expect(container.textContent).toContain('This part has no cards yet.');
+  });
+
+  it('offers a retry when the cards cannot load', async () => {
     conceptOk = false;
-    app.dispatch(openDeck('routing'));
-    await act(async () => { await app.dispatch(fetchConcept('routing')); });
-    expect(find('[role="alert"]')).toBeTruthy();
-    expect(button('Try again')).toBeTruthy();
+    await open();
+    expect(find('[role="alert"]').textContent).toContain('Could not load these cards.');
+    conceptOk = true;
+    await press(button('Try again'));
+    expect(find('.card-front')).toBeTruthy();
   });
 
   it('replaces the turn with a fade for reduced motion', () => {

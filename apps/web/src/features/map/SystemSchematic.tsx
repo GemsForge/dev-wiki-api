@@ -1,9 +1,8 @@
 import { useEffect, useRef, type CSSProperties } from 'react';
 import type { ProjectMapSummary } from '../stack/types';
-import type { PartStatus } from './mapProgress';
+import { statusWords, type PartStatus } from './mapProgress';
 import { boardWidth, boxHeight, boxShare, layOutWiring } from './wiring';
 
-const statusWords: Record<PartStatus, string> = { studied: 'studied', next: 'next up', 'not-started': 'not started' };
 const noteHeight = 46;
 const traceGap = 26;
 
