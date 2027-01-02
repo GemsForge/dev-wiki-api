@@ -1,0 +1,11 @@
+/* The API status message (#61). Kept beside its component: it sits above the app, not inside a screen. */
+.api-status { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:0 var(--space-4); padding:var(--space-1) var(--space-4); border-bottom:1px solid var(--warn); background:var(--warn-bg); color:var(--ink); font-size:var(--fs-small); }
+.api-status p { margin:0; line-height:1.5; }
+.api-status .text-button { min-height:var(--control); text-decoration:underline; text-underline-offset:3px; }
+
+/* While it shows, the screen below takes the rest of the window, so the page still doesn't scroll (#170). */
+@media (min-width:681px) and (min-height:481px) {
+  #root:has(> .api-status) { height:100vh; height:100dvh; display:grid; grid-template-rows:auto minmax(0,1fr); }
+  #root > .api-status ~ .app-shell,#root > .api-status ~ .setup-shell { height:auto; min-height:0; }
+}
+@media (max-width:680px) { .api-status { justify-content:flex-start; } }

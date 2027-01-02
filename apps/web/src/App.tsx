@@ -14,11 +14,13 @@ export function App() {
   const { screen, activeTopic } = useAppSelector((state) => state.wiki);
   const themeMode = useAppSelector((state) => state.theme.mode);
   const { concept, conceptStatus, topic, status } = useAppSelector((state) => state.content);
+  const deckStatus = useAppSelector((state) => state.map.decks[activeTopic]?.status);
   const viewKey = screen === 'concept' || screen === 'deck' || screen === 'learning' || screen === 'topic' ? `${screen}:${activeTopic}` : screen;
   const previousViewKey = useRef(viewKey);
   const lastFocusedHeading = useRef<HTMLElement | null>(null);
-  const viewReady = screen === 'concept' || screen === 'deck'
+  const viewReady = screen === 'concept'
     ? conceptStatus === 'failed' || (conceptStatus === 'succeeded' && concept?.id === activeTopic)
+    : screen === 'deck' ? deckStatus === 'succeeded' || deckStatus === 'failed'
     : screen === 'learning' || screen === 'topic'
       ? status === 'failed' || (status === 'succeeded' && topic?.slug === activeTopic)
       : true;
@@ -53,8 +55,8 @@ export function App() {
 
   useEffect(() => {
     const viewTitle = screen === 'setup' ? 'Set up your field guide'
-      : screen === 'map' ? 'Project concepts'
-        : screen === 'deck' ? (conceptStatus === 'succeeded' && concept?.id === activeTopic ? `${concept.title} deck` : 'Decks')
+      : screen === 'map' ? 'Your system'
+        : screen === 'deck' ? 'Decks'
         : screen === 'concept' ? (conceptStatus === 'succeeded' && concept?.id === activeTopic ? concept.title : 'Concept reader')
           : (status === 'succeeded' && topic?.slug === activeTopic ? topic.title : 'Learning hub');
     document.title = `${viewTitle} — Dev Wiki`;
