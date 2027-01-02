@@ -125,7 +125,7 @@ Cloudflare should create the DNS record for `devwiki-api.gemsforge.com`. The API
 
 ## Run and verify a session
 
-1. From the repository root, start the local API:
+1. Check that `dotnet --list-sdks` shows a 10.x version. If it doesn't, install the [.NET 10 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) first. Then, from the repository root, start the local API:
 
    ```sh
    ASPNETCORE_ENVIRONMENT=Development dotnet run --project services/api/DevWiki.Api.csproj

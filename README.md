@@ -45,7 +45,7 @@ The web app owns screen navigation and interaction state. The API owns curated l
 
 - Node.js 20.19+ or 22.12+
 - npm 10+
-- .NET SDK 9
+- .NET SDK 10
 
 ## Run locally
 
