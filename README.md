@@ -28,7 +28,13 @@ This repository contains the first web-first vertical slice for a C#/.NET API. T
 - Versioned JSON concept documents, with shared explanations and stack-tagged examples.
 - A concept catalog and reader that can be browsed without choosing a stack.
 
-All six project concepts have stack-neutral overviews. Code examples are available for the entry-point concept in C#/.NET and Swift/Vapor; more stack examples and activities can be added without duplicating the shared concept. PostgreSQL persistence and the React Native app are follow-up work, not included in this first slice.
+All eight concepts have stack-neutral overviews and code examples in C#/.NET and Swift/Vapor. Every concept but the entry point also has React/TypeScript, and the Dapper, SQLite, PostgreSQL, Redux and React Native examples cover the concepts that apply to them.
+
+**To add or change an example:** edit `services/api/Content/ConceptExamples.cs`. All examples of one concept share one scenario. A stored concept that already has its own examples keeps them.
+
+**Example:** a Redux example for DTOs is one more entry under `["dtos"]`, with its own ID, the `redux` stack key, a caption and the code.
+
+PostgreSQL persistence and the React Native app are follow-up work, not included in this first slice.
 
 ## Architecture
 

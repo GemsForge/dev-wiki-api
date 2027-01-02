@@ -208,6 +208,12 @@ public static class SeedConcepts
         };
     }
 
+    /// <summary>Gives a stored concept without code the seeded examples. A concept that has its own examples keeps them.</summary>
+    public static WikiConcept WithExamples(WikiConcept concept) =>
+        concept.Examples.Count == 0 && SeedConceptExamples.ById.TryGetValue(concept.Id, out var examples)
+            ? concept with { Examples = examples }
+            : concept;
+
     private static IReadOnlyList<WikiConcept> BaseConcepts { get; } =
     [
         new(CurrentSchemaVersion, "entry-point", "Entry point", "Where an application is configured and started.", "project-structure", 1, 5,
@@ -233,5 +239,5 @@ public static class SeedConcepts
     ];
 
     // Declared after BaseConcepts: static initializers run in source order.
-    public static IReadOnlyList<WikiConcept> All { get; } = BaseConcepts.Select(WithExplanation).ToArray();
+    public static IReadOnlyList<WikiConcept> All { get; } = BaseConcepts.Select(WithExplanation).Select(WithExamples).ToArray();
 }

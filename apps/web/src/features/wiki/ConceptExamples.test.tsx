@@ -12,7 +12,7 @@ import { setOnlyMyStack, setStack, wikiReducer } from './wikiSlice';
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-const example = (key: string, code: string) => ({ id: `${key}-example`, stackKeys: [key], language: key, scenario: 'Same scenario.', caption: 'Sample.', code });
+const example = (key: string, code: string) => ({ id: `${key}-example`, stackKeys: [key], language: key, scenario: 'Same scenario.', caption: 'Starts with `Run`.', code });
 const concept: WikiConcept = {
   schemaVersion: 1, id: 'entry-point', title: 'Entry point', summary: '', category: 'sample', order: 1, readTimeMinutes: 1, sections: [], relatedConcepts: [],
   examples: [example('csharp-dotnet', 'csharp code'), example('swift', 'swift code')],
@@ -55,6 +55,15 @@ describe('Peek at another stack (#48)', () => {
     expect(container.textContent).not.toContain('swift code');
     expect(document.activeElement).toBe(button('Swift'));
     expect(app.getState().wiki.stack).toEqual(['C#', '.NET']);
+  });
+
+  it('shows code names in a caption as code, and lets the keyboard reach the code to scroll it (#187)', async () => {
+    await open(['C#']);
+    expect(container.querySelector('.example-caption code')!.textContent).toBe('Run');
+    expect(container.querySelector('.example-caption')!.textContent).toBe('Starts with Run. CSHARP-DOTNET');
+    const code = container.querySelector<HTMLElement>('.code-sample')!;
+    expect(code.getAttribute('aria-label')).toBe('C# / .NET code example');
+    expect(code.tabIndex).toBe(0);
   });
 
   it('offers only other stacks, counting what the learner\'s tools bring with them as their own', async () => {
