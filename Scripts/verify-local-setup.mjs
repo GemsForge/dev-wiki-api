@@ -51,6 +51,12 @@ try {
   assert.ok(healthy, `API did not become healthy within 60 seconds\n${output}`);
 
   const contentSignal = AbortSignal.timeout(10_000);
+  const healthResponse = await fetch(`${baseUrl}/api/health`, { signal: contentSignal });
+  assert.equal(healthResponse.status, 200);
+  const health = await healthResponse.json();
+  assert.match(health.version, /^\d+\.\d+\.\d+/, 'The health endpoint has no API version');
+  assert.match(health.commit, /^([0-9a-f]{40}|unknown)$/, 'The health endpoint has no commit');
+
   const [topicsResponse, conceptsResponse] = await Promise.all([
     fetch(`${baseUrl}/api/v1/topics`, { signal: contentSignal }),
     fetch(`${baseUrl}/api/v1/concepts`, { signal: contentSignal }),
@@ -61,7 +67,7 @@ try {
   assert.ok(topics.length > 0, 'Fresh database has no seeded topics');
   assert.ok(concepts.length > 0, 'Fresh database has no seeded concepts');
   assert.ok((await stat(databasePath)).size > 0, 'SQLite database was not created');
-  console.log(`Local setup verified: ${topics.length} topics and ${concepts.length} concepts in a fresh SQLite database.`);
+  console.log(`Local setup verified: ${topics.length} topics and ${concepts.length} concepts in a fresh SQLite database (API ${health.version}, commit ${health.commit.slice(0, 7)}).`);
 } finally {
   if (api.pid && api.exitCode === null) {
     api.kill('SIGTERM');
