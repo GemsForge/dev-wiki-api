@@ -33,7 +33,7 @@ main h1:focus-visible { outline:3px solid var(--focus); outline-offset:6px; }
 .onboarding-layout { min-height: 100vh; min-height:100dvh; max-width: 1240px; margin: auto; padding: var(--space-10) var(--space-7) var(--space-4); display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.9fr); gap: clamp(24px, 4vw, 56px); align-items: center; }
 .onboarding-intro { max-width: 580px; }
 .intro-disclosure { display:none; }
-.eyebrow,.step-index,.page-kicker,.component-number,.component-state,.read-time,.quiz-meta,.quiz-context,.task-label,.editor-heading,.answer-key { font-family: var(--font-body); font-weight: 700;  }
+.eyebrow,.step-index,.page-kicker,.read-time,.quiz-meta,.quiz-context,.task-label,.editor-heading,.answer-key { font-family: var(--font-body); font-weight: 700;  }
 .eyebrow { color:var(--muted); font-size:var(--fs-small); text-transform: uppercase; margin: 0 0 6px; }
 .onboarding-intro h1 { margin: 0; font:800 clamp(30px, 2.9vw, 40px)/1.05 var(--font-heading); letter-spacing:-.015em; }
 .intro-copy { max-width: 470px; margin: 14px 0 18px; line-height: 1.6; color: var(--muted); font-size: var(--fs-body); }
@@ -109,21 +109,7 @@ main h1:focus-visible { outline:3px solid var(--focus); outline-offset:6px; }
 .page-heading-row { display:flex; justify-content:space-between; align-items:end; gap:25px; margin:6px 0 14px; }
 .page-heading-row h1,.learning-title h1 { font:800 var(--fs-h1)/1.1 var(--font-heading); letter-spacing:-.015em; margin:0; }
 .page-lede { color:var(--muted); font-size:var(--fs-body); margin:var(--space-1) 0 0; line-height:1.5; }
-.component-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(185px,1fr)); gap:10px; }
-.component-card { min-height:0; display:grid; grid-template-columns:20px minmax(0,1fr); grid-template-rows:1fr auto; gap:6px var(--space-2); text-align:left; padding:var(--space-3); border:1px solid var(--line-strong); border-radius:var(--radius-card); background:var(--surface); position:relative; cursor:pointer; }
-.component-card-planned { border-style:dashed; }
 .component-availability { font-size:var(--fs-small); line-height:1.4; color:var(--muted); }
-.component-card-ready { cursor:pointer; }
-.component-card:hover { background:var(--surface-2); border-color:var(--line-strong); }
-.component-card:disabled { color:inherit; opacity:1; }
-.component-number { font-size:var(--fs-small); color:var(--muted); padding-top:2px; }
-.component-copy { display:grid; align-content:start; gap:2px; }
-.component-copy strong { font:800 var(--fs-h3) var(--font-heading); }
-.component-file { font:600 var(--fs-small) var(--font-body); color:var(--muted); }
-.component-description { color:var(--muted); font-size:var(--fs-small); line-height:1.45; }
-.component-foot { grid-column:2; display:flex; flex-wrap:wrap; justify-content:space-between; gap:0 var(--space-2); }
-.component-state { font-size:var(--fs-small); color:var(--accent-text); }
-.component-card:not(.component-card-ready) .component-state { color:var(--muted); }
 .continue-panel { padding:14px var(--space-4); border-radius:var(--radius-card); background:var(--surface-2); display:grid; justify-items:start; gap:var(--space-1); }
 .continue-panel .eyebrow { margin-bottom:2px; font-size:var(--fs-small); }
 .continue-panel h2 { font:800 var(--fs-h3) var(--font-heading); margin:0; }
@@ -131,6 +117,49 @@ main h1:focus-visible { outline:3px solid var(--focus); outline-offset:6px; }
 .text-button,.aside-link { border:0; background:none; color:var(--accent-text); font-size:var(--fs-small); font-weight:700; padding:var(--space-1) 0; white-space:nowrap; }
 .text-button span { margin-left:7px; }
 .api-notice { display:flex; justify-content:space-between; gap:var(--space-3); align-items:center; padding:var(--space-3); border-left:2px solid var(--line-strong); border-radius:0 var(--radius-card) var(--radius-card) 0; background:var(--warn-bg); margin-top:14px; color:var(--muted); font-size:var(--fs-small); }
+
+/* The system map (#49): always the dark "night" surface, in both themes. Its own colors are in schematic.css. */
+.schematic { --layer:var(--wire); background:var(--dark); color:var(--on-dark); border:1px solid var(--night-line); border-radius:22px; padding:var(--space-4) var(--space-6); }
+.schematic button:focus-visible { outline-color:var(--on-dark); outline-offset:6px; }
+.schematic-scroll { overflow-x:auto; padding-block:var(--space-1) var(--space-2); scrollbar-width:thin; scrollbar-color:var(--wire) transparent; }
+.schematic-board { position:relative; min-width:780px; margin-left:88px; }
+.schematic-wires { position:absolute; inset:0 auto auto 0; width:100%; overflow:visible; }
+.wire { fill:none; stroke:var(--wire); stroke-width:3px; vector-effect:non-scaling-stroke; transition:stroke .55s; }
+.wire-alternative { stroke-width:2px; stroke-dasharray:6 5; }
+.wire-lit { stroke:var(--trail); }
+.wire-label { position:absolute; padding:3px 6px 0; text-align:center; color:var(--on-dark-muted); font-size:var(--fs-meta); line-height:1.25; }
+.schematic-parts { list-style:none; margin:0; padding:0; }
+.schematic-parts li { position:absolute; display:grid; justify-items:center; gap:10px; }
+.part-box { padding:0; border:2px solid var(--wire); border-radius:4px; background:var(--dark-hover); color:var(--on-dark); font:600 var(--fs-small) var(--font-code); text-transform:lowercase; white-space:nowrap; transition:background .2s; }
+.part-box:hover { border-color:var(--on-dark); }
+.part-box.part-next { border:3px solid var(--trail); }
+.part-box.part-studied { background:var(--trail); border-color:var(--trail); color:var(--on-trail); }
+.part-box[aria-pressed="true"] { box-shadow:0 0 0 3px var(--dark), 0 0 0 5px var(--on-dark); }
+.part-note { max-width:100%; text-align:center; color:var(--on-dark-muted); font:400 var(--fs-meta)/1.3 var(--font-code); }
+.trace { position:absolute; left:0; right:0; }
+.trace::before { content:''; position:absolute; left:0; right:0; top:50%; height:3px; margin-top:-1.5px; background:var(--layer); }
+.trace-name { position:absolute; left:-88px; top:50%; transform:translateY(-50%); font-weight:700; font-size:var(--fs-small); }
+.trace-pad { position:absolute; top:50%; width:12px; height:12px; transform:translate(-50%,-50%); border:3px solid var(--layer); border-radius:3px; background:var(--dark); }
+.trace-pad-selected { width:18px; height:18px; background:var(--layer); border-color:var(--on-dark); border-width:2px; }
+.schematic-detail { margin-top:var(--space-3); padding-top:var(--space-3); border-top:1px solid var(--night-line); }
+.schematic-detail h2 { margin:0 0 var(--space-2); font:800 var(--fs-h3) var(--font-heading); }
+.schematic-detail dl { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--space-2) var(--space-6); margin:0; }
+.schematic-detail dt { display:flex; align-items:center; gap:var(--space-2); font-weight:700; font-size:var(--fs-small); }
+.schematic-detail dt::before { content:''; width:10px; height:10px; border-radius:2px; background:var(--layer); }
+.schematic-detail dd { margin:2px 0 0; color:var(--on-dark-muted); font-size:var(--fs-small); }
+.schematic-progress { margin:var(--space-3) 0 0; font-size:var(--fs-small); }
+.next-study { display:grid; gap:var(--space-3); }
+.next-study h2 { margin:0; font:800 var(--fs-h2)/1.2 var(--font-heading); }
+.next-study-note { margin:0; color:var(--muted); font-size:var(--fs-small); }
+.next-card { --frame:var(--rarity-common); min-height:190px; display:flex; flex-direction:column; border:5px solid var(--frame); border-radius:var(--radius-card); background:var(--card-fill); color:var(--on-card); }
+.next-card.rarity-rare { --frame:var(--rarity-rare); }
+.next-card.rarity-epic { --frame:var(--rarity-epic); }
+.next-card.rarity-legendary { --frame:var(--rarity-legendary); }
+.next-card p { margin:0; }
+.next-card .next-card-band { display:flex; justify-content:space-between; gap:var(--space-2); padding:2px 10px 6px; background:var(--frame); color:var(--on-rarity); font:800 var(--fs-body) var(--font-heading); }
+.next-card-number { font:600 var(--fs-small) var(--font-code); }
+.next-card .next-card-question { padding:14px var(--space-3); font:600 var(--fs-h2)/1.2 var(--font-heading); }
+.next-card .next-card-foot { display:flex; justify-content:space-between; margin-top:auto; padding:0 var(--space-3) 10px; color:var(--on-card-muted); font:600 var(--fs-meta) var(--font-code); }
 
 .learning-title { display:flex; justify-content:space-between; align-items:end; gap:var(--space-6); margin:6px 0 14px; }
 .learning-title .eyebrow { margin-bottom:var(--space-2); }
@@ -296,7 +325,8 @@ main h1:focus-visible { outline:3px solid var(--focus); outline-offset:6px; }
   .setup-actions { width:100%; justify-content:space-between; }
   .setup-toolbar { top:10px; right:16px; }
   .theme-control span { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
-  .component-grid { grid-template-columns:minmax(0,1fr); gap:10px; }
+  .schematic { padding:var(--space-4); }
+  .schematic-detail dl { grid-template-columns:minmax(0,1fr); }
   .learning-title { align-items:start; }
   .example-heading { align-items:flex-start; flex-direction:column; }
   .translation-columns { grid-template-columns:1fr; }

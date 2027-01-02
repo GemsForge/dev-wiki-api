@@ -17,7 +17,7 @@ This repository contains the first web-first vertical slice for a C#/.NET API. T
 ## Current vertical slice
 
 - Stack and project setup for Web app, API, and Mobile app contexts.
-- Project map for a .NET API, including the entry point, endpoints, data models, DTOs, data access, and testing.
+- A system map drawn as a circuit schematic: six parts labeled in your stack, other routes as dashed wires, and security, modularity, and testing beneath. Pick a part to see its next card and study it.
 - A curated `Program.cs` lesson delivered by the .NET API.
 - A cross-project startup lesson with zsh shortcuts, labels, port checks, and guided practice.
 - Stack catalog and curated Swift API entry-point lesson with quiz and practice exercise.

@@ -5,6 +5,7 @@ import { App } from './App';
 import { store } from './app/store';
 import { ApiStatusNotice } from './features/apiStatus/ApiStatusNotice';
 import '../../../design/tokens.css';
+import './schematic.css';
 import './fonts.css';
 import './styles.css';
 import './features/apiStatus/apiStatus.css';
