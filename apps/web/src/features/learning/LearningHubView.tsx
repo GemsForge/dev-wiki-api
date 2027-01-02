@@ -2,12 +2,9 @@ import { useEffect, useRef, useState, type RefObject } from 'react';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { StudyFrame } from '../frame/StudyFrame';
 import { fetchConcept, fetchTopic } from '../wiki/contentSlice';
+import { InlineCodeText } from '../wiki/InlineCodeText';
 import type { PracticeExercise, QuizQuestion, WikiTopic } from '../wiki/types';
 import { advanceQuiz, completeReflection, openConcept, openTopic, recordQuizResult, revealHint, selectOption, setMode, updateReflection } from '../wiki/wikiSlice';
-
-function InlineCodeText({ text }: { text: string }) {
-  return <>{text.split(/(`[^`]+`)/g).map((part, index) => part.startsWith('`') && part.endsWith('`') ? <code key={index}>{part.slice(1, -1)}</code> : part)}</>;
-}
 
 export function LearningHubView() {
   const dispatch = useAppDispatch();

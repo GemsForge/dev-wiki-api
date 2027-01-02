@@ -1,6 +1,6 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
-export type WikiScreen = 'setup' | 'map' | 'learning' | 'topic' | 'concept';
+export type WikiScreen = 'setup' | 'map' | 'learning' | 'topic' | 'concept' | 'deck';
 
 interface WikiState {
   screen: WikiScreen;
@@ -33,7 +33,7 @@ interface TopicProgress {
 const emptyProgress = (): TopicProgress => ({ activeMode: 'read', selectedOption: null, quizSubmitted: false, hintVisible: false, reflectionText: '', reflectionComplete: false, quizIndex: 0, quizResults: [] });
 
 function saveProgress(state: WikiState) {
-  if (!state.activeTopic || state.screen === 'concept') return;
+  if (!state.activeTopic || state.screen === 'concept' || state.screen === 'deck') return;
   state.topicProgress[state.activeTopic] = {
     activeMode: state.activeMode,
     selectedOption: state.selectedOption,
@@ -115,6 +115,13 @@ const wikiSlice = createSlice({
       state.activeMode = 'read';
       state.screen = 'concept';
     },
+    /** Opens the card deck of one concept (#50). */
+    openDeck(state, action: PayloadAction<string>) {
+      saveProgress(state);
+      state.activeTopic = action.payload;
+      state.activeMode = 'read';
+      state.screen = 'deck';
+    },
     selectOption(state, action: PayloadAction<string>) {
       if (!state.quizSubmitted) { state.selectedOption = action.payload; saveProgress(state); }
     },
@@ -162,6 +169,7 @@ export const {
   setMode,
   openTopic,
   openConcept,
+  openDeck,
   selectOption,
   submitQuiz,
   revealHint,

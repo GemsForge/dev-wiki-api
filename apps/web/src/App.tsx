@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useAppSelector } from './app/hooks';
+import { DeckView } from './features/decks/DeckView';
 import { AppHeader } from './features/frame/AppHeader';
 import { ThemeControl } from './features/theme/ThemeControl';
 import { themeStorageKey } from './features/theme/themeSlice';
@@ -13,10 +14,10 @@ export function App() {
   const { screen, activeTopic } = useAppSelector((state) => state.wiki);
   const themeMode = useAppSelector((state) => state.theme.mode);
   const { concept, conceptStatus, topic, status } = useAppSelector((state) => state.content);
-  const viewKey = screen === 'concept' || screen === 'learning' || screen === 'topic' ? `${screen}:${activeTopic}` : screen;
+  const viewKey = screen === 'concept' || screen === 'deck' || screen === 'learning' || screen === 'topic' ? `${screen}:${activeTopic}` : screen;
   const previousViewKey = useRef(viewKey);
   const lastFocusedHeading = useRef<HTMLElement | null>(null);
-  const viewReady = screen === 'concept'
+  const viewReady = screen === 'concept' || screen === 'deck'
     ? conceptStatus === 'failed' || (conceptStatus === 'succeeded' && concept?.id === activeTopic)
     : screen === 'learning' || screen === 'topic'
       ? status === 'failed' || (status === 'succeeded' && topic?.slug === activeTopic)
@@ -53,6 +54,7 @@ export function App() {
   useEffect(() => {
     const viewTitle = screen === 'setup' ? 'Set up your field guide'
       : screen === 'map' ? 'Project concepts'
+        : screen === 'deck' ? (conceptStatus === 'succeeded' && concept?.id === activeTopic ? `${concept.title} deck` : 'Decks')
         : screen === 'concept' ? (conceptStatus === 'succeeded' && concept?.id === activeTopic ? concept.title : 'Concept reader')
           : (status === 'succeeded' && topic?.slug === activeTopic ? topic.title : 'Learning hub');
     document.title = `${viewTitle} — Dev Wiki`;
@@ -83,7 +85,7 @@ export function App() {
     <div className="app-shell">
       <button className="skip-link" type="button" onClick={focusMainHeading}>Skip to main content</button>
       <AppHeader />
-      {screen === 'map' ? <WikiHomeView /> : screen === 'concept' ? <ConceptReaderView /> : <LearningHubView />}
+      {screen === 'map' ? <WikiHomeView /> : screen === 'concept' ? <ConceptReaderView /> : screen === 'deck' ? <DeckView /> : <LearningHubView />}
     </div>
   );
 }

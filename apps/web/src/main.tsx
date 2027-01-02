@@ -6,6 +6,8 @@ import { store } from './app/store';
 import '../../../design/tokens.css';
 import './fonts.css';
 import './styles.css';
+import './features/decks/brief-colors.css';
+import './features/decks/decks.css';
 
 createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
