@@ -19,10 +19,13 @@ export async function getSession(): Promise<Session> {
 
 /**
  * Sends a change as the current visitor. The anti-forgery token changes whenever someone signs in or out, in any
- * tab, so each request gets a fresh one. Throws when the API can't be reached; check `ok` for the rest.
+ * tab, so each request gets a fresh one. Pass the learner's email as `onlyAs` when the change belongs to them: if
+ * another tab has signed in as someone else, nothing is sent. Throws then, and when the API can't be reached; check
+ * `ok` for the rest.
  */
-export async function sendChange(path: string, body?: unknown): Promise<Response> {
-  const { csrfToken } = await getSession();
+export async function sendChange(path: string, body?: unknown, onlyAs?: string): Promise<Response> {
+  const { csrfToken, email } = await getSession();
+  if (onlyAs !== undefined && email !== onlyAs) throw new Error('Someone else is signed in now');
   return fetch(`${apiBaseUrl}${path}`, {
     method: 'POST',
     credentials: 'include',

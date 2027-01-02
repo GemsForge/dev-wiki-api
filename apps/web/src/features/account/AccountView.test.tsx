@@ -5,6 +5,7 @@ import { Provider } from 'react-redux';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { openAccount, setScreen, wikiReducer } from '../wiki/wikiSlice';
 import { AccountView } from './AccountView';
+import { sendChange } from './accountApi';
 import { accountReducer, fetchSession } from './accountSlice';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -122,5 +123,14 @@ describe('the account screen (#56)', () => {
     accountsReachable = true;
     await press('Try again');
     expect(field('email')).toBeTruthy();
+  });
+
+  it('sends a learner’s change only while that learner is signed in', async () => {
+    signedInAs = 'learner@example.test';
+    await sendChange('/v1/progress', { cards: [] }, 'learner@example.test');
+    expect(posts).toHaveLength(1);
+    signedInAs = 'someone-else@example.test';
+    await expect(sendChange('/v1/progress', { cards: [] }, 'learner@example.test')).rejects.toThrow();
+    expect(posts).toHaveLength(1);
   });
 });
