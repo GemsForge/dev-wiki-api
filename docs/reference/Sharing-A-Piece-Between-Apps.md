@@ -1,6 +1,6 @@
 # Reference: sharing a piece built in one app
 
-**What this is:** how a feature built inside one GemsForge app becomes a package that any site can install, using the PDF writer (`@gemsforge/pdf`) as the worked example. Added 2026-12-31. It follows [platform decision 0019](https://github.com/GemsForge/platform/blob/staging/decisions/0019-build-once-then-share.md).
+**What this is:** how a feature built inside one GemsForge app becomes a package that any site can install, using the PDF writer (`@gemsforge/pdf`) and the block editor (`@gemsforge/editor`) as worked examples. Added 2026-12-31, editor added 2027-01-01. It follows [platform decision 0019](https://github.com/GemsForge/platform/blob/staging/decisions/0019-build-once-then-share.md).
 
 ## 1. The steps
 
@@ -32,6 +32,7 @@ flowchart TB
 | Part | Package | Site |
 |---|---|---|
 | **PDF writer** | Pages, boxes, sections, page numbers, character check, logo reader | The words, the colors, where the logo is stored |
+| **Block editor** | Blocks, layouts, menus, undo, when to save or retry | Where pages and files are stored, sign-in, theme, mentions, its own blocks |
 | **Messages** | Conversation rules, server, screens | Database, email service, theme, sign-in |
 
 **Test for "stays":** if another client would want it different, it is an option or it stays in the site.
@@ -43,6 +44,10 @@ flowchart TB
 | **Old against new** | Generate many inputs, run both versions, compare the bytes | The PDF writer comparison covered 1,200 documents and 9,213 pages, all identical |
 | **In the package** | A test holds the checksum of a sample | `a file keeps its exact bytes from one version to the next` |
 | **In the site** | Write the checksum test on the old code first, then switch | A saved letter's PDF, with and without a logo |
+
+**For a piece with a screen:** move its own tests with it and run them unchanged, compare the source files, then open it in a browser and install the packed file in an empty app.
+
+**Example:** the block editor's 288 tests moved with it and pass in the package. Only the endings of its internal imports changed.
 
 **Why it matters for PDFs:** a site may save only the words and make the file again on request. A changed writer would then change documents people already signed.
 
@@ -65,10 +70,34 @@ const file = renderPdf({
 
 **Every option:** see the [package README](https://github.com/GemsForge/ui/blob/staging/packages/pdf/README.md).
 
-## 5. Gotchas
+## 5. Using the block editor
+
+**What it is:** a React 19 page editor for documents, grid pages and canvases. An **adapter** is the object an app writes to load, save and store files.
+
+**Example:** a page kept in memory, for trying it out.
+
+```tsx
+import { BlockEditor, createMemoryAdapter } from '@gemsforge/editor';
+import '@gemsforge/editor/editor.css';
+
+// Create it once for each page: a new adapter loads the page again.
+const adapter = createMemoryAdapter([
+  { id: '1', parentID: null, kind: 'Text', content: { text: 'Sow the beans' }, props: {} },
+]);
+
+export const Page = () => <BlockEditor adapter={adapter} label="Page content" />;
+```
+
+**For a real site:** write an adapter with `load`, `apply`, `upload` and `readFile`, and check every saved step on the server. The theme is a set of `--block-editor-…` CSS properties; without them the editor uses plain system colors.
+
+**Every option:** see the [package README](https://github.com/GemsForge/ui/blob/staging/packages/editor/README.md).
+
+## 6. Gotchas
 
 - **Fonts:** the writer uses the fonts every PDF reader has, which cover Western European letters. Check the words first; a missing letter prints as `?`.
 - **Logo:** make a small JPEG on white in the browser at upload. A free Cloudflare Worker has too little time to unpack a full picture.
 - **Colors:** only `#rrggbb` is taken. Anything else throws, because it would break the file.
+- **Internal imports:** end them in `.js` (`./model.js`). Without that, a bundler loads the built package but plain Node, and some test runners, can't.
+- **Two copies until the switch:** the first app keeps its own copy until it installs the package, so fix a bug in both.
 - **Built files:** a new package's `dist/` must be added to `.gitignore` in GemsForge/ui, which lists each one.
 - **Release first:** a site installs the released file into `vendor/gemsforge/`, so the package must be released before the site's PR can merge.
