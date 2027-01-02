@@ -96,7 +96,7 @@ function StackNotes({ concept, stackKeys, named = false }: { concept: WikiConcep
 function ExampleCode({ example }: { example: ConceptExample }) {
   return <>
     <p className="example-scenario">{example.scenario}</p>
-    <pre className="code-sample"><code>{example.code}</code></pre>
-    <p className="example-caption">{example.caption} <span>{example.language.toUpperCase()}</span></p>
+    <pre className="code-sample" tabIndex={0} role="region" aria-label={`${example.stackKeys.map(stackName).join(', ')} code example`}><code>{example.code}</code></pre>
+    <p className="example-caption"><span><InlineCodeText text={example.caption} /></span> <span className="example-language">{example.language.toUpperCase()}</span></p>
   </>;
 }

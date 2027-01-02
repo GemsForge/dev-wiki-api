@@ -327,7 +327,7 @@ public sealed class WikiContentRepository(string connectionString) : IWikiConten
             var currentSeed = SeedConcepts.All.FirstOrDefault(item => item.Id == row.Id);
             concept = concept with { GuideAvailability = currentSeed?.GuideAvailability ?? [] };
         }
-        return SeedConcepts.WithExplanation(concept);
+        return SeedConcepts.WithExamples(SeedConcepts.WithExplanation(concept));
     }
 
     private static Task<int> InsertTopicAsync(SqliteConnection connection, WikiTopic topic, CancellationToken cancellationToken) =>
