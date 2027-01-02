@@ -59,6 +59,9 @@ public static class AccountServices
             options.Cookie.Name = SessionCookie;
             options.ExpireTimeSpan = TimeSpan.FromDays(14);
             options.SlidingExpiration = true;
+            // The API has no sign-in page to redirect to. The web app needs the plain status.
+            options.Events.OnRedirectToLogin = context => SetStatus(context.Response, StatusCodes.Status401Unauthorized);
+            options.Events.OnRedirectToAccessDenied = context => SetStatus(context.Response, StatusCodes.Status403Forbidden);
         });
         services.AddAntiforgery(options =>
         {
@@ -85,6 +88,12 @@ public static class AccountServices
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = attemptsPerMinute, Window = TimeSpan.FromMinutes(1) }));
         });
         services.AddAuthorization();
+    }
+
+    private static Task SetStatus(HttpResponse response, int status)
+    {
+        response.StatusCode = status;
+        return Task.CompletedTask;
     }
 
     /// <summary>Adds any missing Identity tables. Existing tables and wiki content stay as they are.</summary>

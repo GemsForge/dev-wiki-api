@@ -228,6 +228,29 @@ public sealed class WikiContentRepository(string connectionString) : IWikiConten
         };
     }
 
+    public Task<bool> SaveConceptAsync(WikiConcept concept, CancellationToken cancellationToken = default) =>
+        SaveDocumentAsync("UPDATE WikiConcepts SET SchemaVersion = @SchemaVersion, DocumentJson = @DocumentJson WHERE Id = @Id",
+            concept.Id, concept.SchemaVersion, JsonSerializer.Serialize(concept, JsonOptions), cancellationToken);
+
+    public Task<bool> SaveDeckAsync(ConceptDeck deck, CancellationToken cancellationToken = default) =>
+        SaveDocumentAsync("""
+            INSERT OR REPLACE INTO ConceptDecks (ConceptId, SchemaVersion, DocumentJson)
+            SELECT Id, @SchemaVersion, @DocumentJson FROM WikiConcepts WHERE Id = @Id
+            """, deck.ConceptId, deck.SchemaVersion, JsonSerializer.Serialize(deck, JsonOptions), cancellationToken);
+
+    public Task<bool> SaveChecksAsync(ConceptCheckSet checks, CancellationToken cancellationToken = default) =>
+        SaveDocumentAsync("""
+            INSERT OR REPLACE INTO ConceptChecks (ConceptId, SchemaVersion, DocumentJson)
+            SELECT Id, @SchemaVersion, @DocumentJson FROM WikiConcepts WHERE Id = @Id
+            """, checks.ConceptId, checks.SchemaVersion, JsonSerializer.Serialize(checks, JsonOptions), cancellationToken);
+
+    private async Task<bool> SaveDocumentAsync(string sql, string id, int schemaVersion, string documentJson, CancellationToken cancellationToken)
+    {
+        await using var connection = new SqliteConnection(connectionString);
+        return await connection.ExecuteAsync(new CommandDefinition(sql,
+            new { Id = id, SchemaVersion = schemaVersion, DocumentJson = documentJson }, cancellationToken: cancellationToken)) > 0;
+    }
+
     private static ConceptCheckSet ToChecks(ConceptDocumentRow row)
     {
         if (row.SchemaVersion != SeedConceptChecks.CurrentSchemaVersion)

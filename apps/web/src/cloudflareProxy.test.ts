@@ -83,7 +83,7 @@ describe('Cloudflare Pages API proxy', () => {
   describe('sign-in (#56)', () => {
     const site = 'https://devwiki.example.test';
     const post = (path: string, headers: Record<string, string> = {}, body = '{"email":"learner@example.test"}') =>
-      new Request(`${site}/api/v1/account/${path}`, { method: 'POST', body, headers: { origin: site, 'content-type': 'application/json', ...headers } });
+      new Request(`${site}/api/v1/${path}`, { method: 'POST', body, headers: { origin: site, 'content-type': 'application/json', ...headers } });
     const stubApi = (headers = new Headers()) => {
       const fetchMock = vi.fn(async (_url: URL, _init: RequestInit) => new Response(null, { status: 204, headers }));
       vi.stubGlobal('fetch', fetchMock);
@@ -93,7 +93,7 @@ describe('Cloudflare Pages API proxy', () => {
     it('forwards the body, the token, the visitor address and only the API cookies', async () => {
       const fetchMock = stubApi();
       const response = await onRequest({
-        request: post('login', {
+        request: post('account/login', {
           cookie: 'CF_Authorization=access-session; devwiki_session=abc=; devwiki_csrf=def; other=1',
           'X-DevWiki-CSRF': 'token', 'cf-connecting-ip': '192.0.2.1', 'X-DevWiki-Client-IP': '203.0.113.9',
         }),
@@ -118,21 +118,29 @@ describe('Cloudflare Pages API proxy', () => {
       headers.append('set-cookie', 'devwiki_csrf=def; path=/; secure; httponly');
       stubApi(headers);
 
-      const response = await onRequest({ request: post('login'), env: environment });
+      const response = await onRequest({ request: post('account/login'), env: environment });
 
       expect(response.headers.getSetCookie()).toEqual(['devwiki_session=abc; path=/; secure; httponly', 'devwiki_csrf=def; path=/; secure; httponly']);
     });
 
     it.each([
-      ['another site', () => post('login', { origin: 'https://evil.example.test' }), 403],
+      ['another site', () => post('account/login', { origin: 'https://evil.example.test' }), 403],
       ['a request that names no site', () => new Request(`${site}/api/v1/account/login`, { method: 'POST', body: '{}' }), 403],
-      ['an unknown account route', () => post('delete'), 405],
-      ['a body that is too large', () => post('login', {}, 'x'.repeat(5000)), 413],
+      ['an unknown account route', () => post('account/delete'), 405],
+      ['a body that is too large', () => post('account/login', {}, 'x'.repeat(5000)), 413],
+      ['progress that is too large', () => post('progress', {}, 'x'.repeat(65 * 1024)), 413],
+      ['a content edit', () => post('concepts/entry-point'), 405],
       ['a PUT', () => new Request(`${site}/api/v1/account/login`, { method: 'PUT', body: '{}', headers: { origin: site } }), 405],
     ])('refuses %s', async (_, request, status) => {
       const fetchMock = stubApi();
       expect((await onRequest({ request: request(), env: environment })).status).toBe(status);
       expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it('forwards saved progress, which is larger than a sign-in (#52)', async () => {
+      const fetchMock = stubApi();
+      expect((await onRequest({ request: post('progress', {}, 'x'.repeat(50 * 1024)), env: environment })).status).toBe(204);
+      expect(fetchMock.mock.calls[0][0].toString()).toBe('https://api.example.test/api/v1/progress');
     });
   });
 });

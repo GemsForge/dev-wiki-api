@@ -179,7 +179,7 @@ public static class SeedTopics
 
 public static class SeedConcepts
 {
-    private const int CurrentSchemaVersion = 1;
+    public const int CurrentSchemaVersion = 1;
 
     private static IReadOnlyList<ConceptGuideAvailability> PlannedGuideAvailability { get; } =
         StackCatalog.All.Select(stack => new ConceptGuideAvailability(stack.Key, "planned")).ToArray();

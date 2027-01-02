@@ -12,11 +12,11 @@ interface PagesContext {
 /** The API's own cookies (services/api/Accounts/AccountServices.cs). No other cookie crosses the proxy. */
 const apiCookies = ['devwiki_session', 'devwiki_csrf'];
 
-/** The only paths that accept a POST: sign-up, sign-in and sign-out (#56). */
-const accountChange = /^\/v1\/account\/(register|login|logout)$/;
-
-/** More than any email and password need. */
-const maximumBodyBytes = 4096;
+/** The only paths that accept a POST, and the most each may send: an email and password, or a learner's ratings. */
+const changes = [
+  { path: /^\/v1\/account\/(register|login|logout)$/, maximumBytes: 4 * 1024 },
+  { path: /^\/v1\/progress$/, maximumBytes: 64 * 1024 },
+];
 
 const isApiCookie = (cookie: string) => apiCookies.includes(cookie.split('=', 1)[0].trim());
 
@@ -35,19 +35,19 @@ export async function onRequest({ request, env }: PagesContext): Promise<Respons
     return new Response('Not found', { status: 404 });
   }
 
-  const isAccountChange = request.method === 'POST' && accountChange.test(suffix);
-  if (request.method !== 'GET' && request.method !== 'HEAD' && !isAccountChange) {
+  const change = request.method === 'POST' ? changes.find(({ path }) => path.test(suffix)) : undefined;
+  if (request.method !== 'GET' && request.method !== 'HEAD' && !change) {
     return new Response('Method not allowed', {
       status: 405,
       headers: { Allow: 'GET, HEAD' },
     });
   }
-  // Browsers always send Origin with a POST, so another site can't sign someone in or out.
-  if (isAccountChange && request.headers.get('origin') !== incoming.origin) {
+  // Browsers always send Origin with a POST, so another site can't change anything for a visitor.
+  if (change && request.headers.get('origin') !== incoming.origin) {
     return new Response('Requests from other sites are not allowed.', { status: 403 });
   }
-  const body = isAccountChange ? await request.arrayBuffer() : undefined;
-  if (body && body.byteLength > maximumBodyBytes) {
+  const body = change ? await request.arrayBuffer() : undefined;
+  if (change && body && body.byteLength > change.maximumBytes) {
     return new Response('The request is too large.', { status: 413 });
   }
 
