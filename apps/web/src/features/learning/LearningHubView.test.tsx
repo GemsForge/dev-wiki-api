@@ -3,9 +3,10 @@ import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Provider } from 'react-redux';
 import { describe, expect, it, vi } from 'vitest';
+import { stackGraphReducer } from '../stack/stackGraphSlice';
 import { contentReducer, fetchTopic } from '../wiki/contentSlice';
 import type { WikiTopic } from '../wiki/types';
-import { openTopic, setMode, updateReflection, wikiReducer } from '../wiki/wikiSlice';
+import { openTopic, setMode, setOnlyMyStack, updateReflection, wikiReducer } from '../wiki/wikiSlice';
 import { LearningHubView } from './LearningHubView';
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -37,7 +38,7 @@ const programEntryTopic: WikiTopic = {
 };
 
 function setup(mode: 'read' | 'quiz' | 'practice' = 'read', topic: WikiTopic = startupTopic) {
-  const store = configureStore({ reducer: { content: contentReducer, wiki: wikiReducer } });
+  const store = configureStore({ reducer: { content: contentReducer, stackGraph: stackGraphReducer, wiki: wikiReducer } });
   store.dispatch(openTopic(topic.slug));
   store.dispatch(fetchTopic.pending('request', topic.slug));
   store.dispatch(fetchTopic.fulfilled(topic, 'request', topic.slug));
@@ -49,7 +50,7 @@ function setup(mode: 'read' | 'quiz' | 'practice' = 'read', topic: WikiTopic = s
 
 describe('learning hub walkthrough', () => {
   it('connects the Program.cs quiz to the startup example and explains a correct answer', async () => {
-    const store = configureStore({ reducer: { content: contentReducer, wiki: wikiReducer } });
+    const store = configureStore({ reducer: { content: contentReducer, stackGraph: stackGraphReducer, wiki: wikiReducer } });
     store.dispatch(openTopic(programEntryTopic.slug));
     store.dispatch(fetchTopic.pending('program', programEntryTopic.slug));
     store.dispatch(fetchTopic.fulfilled(programEntryTopic, 'program', programEntryTopic.slug));
@@ -206,9 +207,19 @@ describe('learning hub walkthrough', () => {
     await act(async () => root.unmount()); container.remove();
   });
 
+  it('leaves out lessons for other stacks when only the learner\'s stack is shown (#48)', async () => {
+    const { store, container, root } = setup();
+    await act(async () => { root.render(<Provider store={store}><LearningHubView /></Provider>); });
+    const lessons = () => [...container.querySelectorAll('.other-lessons button')].map((item) => item.textContent);
+    expect(lessons()).toEqual(['What belongs in Program.cs?', 'Starting a Swift API']);
+    await act(async () => { store.dispatch(setOnlyMyStack(true)); });
+    expect(lessons()).toEqual(['What belongs in Program.cs?']);
+    await act(async () => root.unmount()); container.remove();
+  });
+
   it('offers quiz summary and practice for a single-question topic', async () => {
     const topic = { ...startupTopic, quizQuestions: undefined };
-    const store = configureStore({ reducer: { content: contentReducer, wiki: wikiReducer } });
+    const store = configureStore({ reducer: { content: contentReducer, stackGraph: stackGraphReducer, wiki: wikiReducer } });
     store.dispatch(openTopic(topic.slug));
     store.dispatch(fetchTopic.pending('single', topic.slug));
     store.dispatch(fetchTopic.fulfilled(topic, 'single', topic.slug));

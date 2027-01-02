@@ -1,0 +1,14 @@
+/* A concept in the learner's stack, with Peek beside it (#48). */
+.peek-row { display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-2) var(--space-3); margin-top:var(--space-2); color:var(--muted); font-size:var(--fs-small); }
+.peek-stacks { display:flex; flex-wrap:wrap; gap:var(--space-2); }
+.peek-stacks .stack-chip { color:var(--ink); }
+.peek-stacks .stack-chip.selected { color:var(--accent-text); }
+.peek-columns { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--space-4); margin-top:var(--space-3); align-items:start; }
+.stack-example h3 { margin:0; font:800 var(--fs-lead) var(--font-heading); }
+.stack-example h3:focus { outline:3px solid var(--focus); outline-offset:3px; }
+.stack-note { margin:var(--space-2) 0 0; font-size:var(--fs-body); line-height:1.6; }
+.peek-empty { margin:var(--space-2) 0 0; color:var(--muted); font-size:var(--fs-body); }
+.peek-note { margin:var(--space-3) 0 0; color:var(--muted); font-size:var(--fs-small); }
+.peek-panel { padding:var(--space-3) var(--space-4) var(--space-4); background:var(--surface-2); border:1px solid var(--line); border-radius:var(--radius-card); }
+.peek-heading { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--space-2); }
+@media (min-width:1000px) { .peek-columns.peeking { grid-template-columns:repeat(2,minmax(0,1fr)); } }
