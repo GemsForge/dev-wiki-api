@@ -3,7 +3,7 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { Provider } from 'react-redux';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { deckReducer, rateCard } from '../decks/deckSlice';
+import { progressReducer, rateCard } from '../progress/progressSlice';
 import { mapReducer } from '../map/mapSlice';
 import { testStackGraph } from '../stack/stackGraph.fixture';
 import { stackGraphReducer } from '../stack/stackGraphSlice';
@@ -30,7 +30,7 @@ const match: MatchCheck = {
 const listMatch = { ...match, jobs: match.jobs.map(({ id, description }) => ({ id, description })) };
 const graph = { ...testStackGraph, map: { ...testStackGraph.map, parts: testStackGraph.map.parts.map((part) => ({ ...part, summary: `What ${part.name} does.` })) } };
 
-const store = () => configureStore({ reducer: { check: checkReducer, content: contentReducer, decks: deckReducer, map: mapReducer, stackGraph: stackGraphReducer, wiki: wikiReducer } });
+const store = () => configureStore({ reducer: { check: checkReducer, content: contentReducer, map: mapReducer, progress: progressReducer, stackGraph: stackGraphReducer, wiki: wikiReducer } });
 let app: ReturnType<typeof store>; let root: Root; let container: HTMLDivElement;
 let checks: Record<string, ConceptCheck[]>; let failing: Set<string>;
 

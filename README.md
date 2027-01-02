@@ -113,6 +113,8 @@ The Dev Wiki has its own look: the `devwiki` theme from `@gemsforge/tokens`, in 
 | POST | `/api/v1/account/register` | Create an account and sign in |
 | POST | `/api/v1/account/login` | Sign in |
 | POST | `/api/v1/account/logout` | Sign out |
+| GET | `/api/v1/progress` | The signed-in learner's card ratings and review dates |
+| POST | `/api/v1/progress` | Save card ratings; the newest of each card wins, and the merged list comes back |
 | PUT | `/api/v1/concepts/{id}` | Replace a concept (author) |
 | PUT | `/api/v1/concepts/{id}/deck` | Replace its cards (author) |
 | PUT | `/api/v1/concepts/{id}/checks` | Replace its checks (author) |
@@ -126,7 +128,7 @@ Accounts are optional: everything works as a guest (#56). The [sign-in decision]
 - **Session:** a cookie that scripts can't read, good for 14 days after the last visit. The keys that protect it are in `keys/` next to the database. Without them, everyone has to sign in again.
 - **Anti-forgery:** each POST needs the `csrfToken` from `/session` in an `X-DevWiki-CSRF` header. The token changes at sign-in and sign-out.
 - **Limits:** 5 wrong passwords pause an account for 5 minutes. Each visitor gets 10 sign-in or sign-up tries a minute, which `ACCOUNT_ATTEMPTS_PER_MINUTE` changes.
-- **Not built yet:** email confirmation, password reset, and saving progress to an account.
+- **Not built yet:** email confirmation and password reset.
 
 **Local browsers:** the cookies are `Secure`. Chrome, Edge and Firefox accept them on `http://localhost`; Safari doesn't, so test sign-in in another browser.
 
@@ -154,6 +156,18 @@ dotnet run --project services/api/DevWiki.Api.csproj -- remove-author learner@ex
 **Add a route:** use `MapLearnerGroup` or `MapAuthorGroup` in `services/api/Accounts/RoleEndpoints.cs`. A test fails when a route that changes data is open to guests.
 
 **Example:** a guest who sends `PUT /api/v1/concepts/entry-point/deck` gets a 401. A learner gets a 403. An author who sends a deck with no cards gets a 400 that says so.
+
+## Saved progress
+
+Card ratings last between visits (#52): in the account when signed in, and in the browser for a guest. Check answers and guide quizzes still last for one visit.
+
+- **Account:** the `CardProgress` table in the same SQLite file, one row per learner and card. Deleting an account deletes its rows. Every query takes the learner from the session cookie, never from the request.
+- **Guest:** `devwiki.progress` in the browser's local storage, in the same shape as the API's list. Signing in leaves it alone.
+- **Schedule:** "Still learning" is due straight away, "Almost" tomorrow, and "Got it" after 3, 7, 14, then 30 days. The web app works it out in `apps/web/src/features/progress/reviewSchedule.ts`, and the API only stores the result.
+- **Counting up:** "Got it" moves a card along only when the card was due, so rating it twice in one evening changes nothing.
+- **When a save fails:** a message under the header offers a retry. Until then the rating lasts as long as the page is open.
+
+**Example:** `{"cards":[{"cardId":"entry-point-what-runs-first","rating":"got","step":1,"ratedAt":"2027-01-02T20:30:00Z","dueAt":"2027-01-05T00:00:00Z"}]}` says the card was known once and comes back on 5 January.
 
 ## API version
 

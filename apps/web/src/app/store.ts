@@ -1,8 +1,8 @@
 import { configureStore } from '@reduxjs/toolkit';
 import { accountReducer } from '../features/account/accountSlice';
 import { checkReducer } from '../features/check/checkSlice';
-import { deckReducer } from '../features/decks/deckSlice';
 import { mapReducer } from '../features/map/mapSlice';
+import { progressReducer } from '../features/progress/progressSlice';
 import { stackGraphReducer } from '../features/stack/stackGraphSlice';
 import { themeReducer } from '../features/theme/themeSlice';
 import { contentReducer } from '../features/wiki/contentSlice';
@@ -13,8 +13,8 @@ export const store = configureStore({
     account: accountReducer,
     check: checkReducer,
     content: contentReducer,
-    decks: deckReducer,
     map: mapReducer,
+    progress: progressReducer,
     stackGraph: stackGraphReducer,
     theme: themeReducer,
     wiki: wikiReducer,

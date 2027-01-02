@@ -1,6 +1,6 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
-export type WikiScreen = 'setup' | 'map' | 'learning' | 'topic' | 'concept' | 'deck' | 'check' | 'account';
+export type WikiScreen = 'setup' | 'map' | 'learning' | 'topic' | 'concept' | 'deck' | 'check' | 'review' | 'account';
 
 interface WikiState {
   screen: WikiScreen;

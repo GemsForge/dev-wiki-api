@@ -12,7 +12,7 @@ export interface DeckEntry {
 export interface MapState {
   /** The part the learner picked, or null to follow their next part. */
   selectedPartId: string | null;
-  /** Concept ids and guide slugs opened this visit. Saved progress (#52) can fill this in later. */
+  /** Concept ids and guide slugs opened this visit. */
   studied: Record<string, true>;
   /** The concept or guide the learner opened last, and the guide that is loaded, to tell reading from prefetching. */
   openedId: string | null;

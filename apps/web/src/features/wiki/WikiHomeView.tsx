@@ -1,5 +1,5 @@
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
-import { nextCardIndex } from '../decks/deckSlice';
+import { nextCardIndex } from '../decks/nextCard';
 import { StudyFrame } from '../frame/StudyFrame';
 import { fetchDeck, selectPart } from '../map/mapSlice';
 import { NextCard } from '../map/NextCard';
@@ -21,17 +21,17 @@ export function WikiHomeView() {
   const { concepts, conceptsStatus, conceptsError } = useAppSelector((state) => state.content);
   const { graph, status: graphStatus } = useAppSelector((state) => state.stackGraph);
   const { selectedPartId, decks } = useAppSelector((state) => state.map);
-  const ratings = useAppSelector((state) => state.decks.ratings);
+  const progress = useAppSelector((state) => state.progress.cards);
 
   useLoadProjectMap();
-  const { parts, statuses, nextPart, coverageOf, partStack } = useProjectMap();
+  const { parts, statuses, known, nextPart, coverageOf, partStack } = useProjectMap();
   const { openGuide } = useOpenStudy();
   const selected = parts.find((part) => part.id === selectedPartId) ?? nextPart;
   const labels = Object.fromEntries(parts.map((part) => [part.id,
     stackLabel(coverageOf(part.id), decks[part.conceptId]?.deck) ?? (part.id === 'request' ? 'any client' : 'not chosen yet')]));
   const selectedDeck = selected && decks[selected.conceptId];
   const cards = selectedDeck?.deck?.cards ?? [];
-  const nextCard = cards[nextCardIndex(cards, ratings) ?? 0];
+  const nextCard = cards[nextCardIndex(cards, progress) ?? 0];
   const noCards = selectedDeck?.status === 'succeeded' && cards.length === 0;
   const selectedConcept = concepts.find((concept) => concept.id === selected?.conceptId);
   // A part without cards opens its guide instead, so it says when that is only an overview.
@@ -58,7 +58,7 @@ export function WikiHomeView() {
     </>}>
       <div className="page-heading-row"><div><h1>Here’s your system</h1><p className="page-lede">Follow a request through {systemNames[projectType] ?? 'your web API'}, then pick a part to study. Dashed wires show other routes it can take.</p></div></div>
       {selected && graph
-        ? <SystemSchematic map={graph.map} statuses={statuses} labels={labels} selectedPartId={selected.id} onSelect={(partId) => dispatch(selectPart(partId))} />
+        ? <SystemSchematic map={graph.map} statuses={statuses} known={known} labels={labels} selectedPartId={selected.id} onSelect={(partId) => dispatch(selectPart(partId))} />
         : graphStatus === 'failed'
           ? <div className="api-notice" role="alert"><span>The map could not be loaded.</span><button type="button" className="text-button" onClick={() => dispatch(fetchStackGraph())}>Retry</button></div>
           : <p className="page-lede" role="status">{graph ? 'This project has no map yet.' : 'Drawing your map…'}</p>}

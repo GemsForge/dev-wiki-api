@@ -26,15 +26,18 @@ internal sealed class Browser(WebApplicationFactory<Program> api, string address
     public async Task<HttpResponseMessage> PostAsync(string action, string? email = null, string? password = null) =>
         await SendPostAsync(action, email, password, (await GetSessionAsync()).CsrfToken);
 
-    public Task<HttpResponseMessage> SendPostAsync(string action, string? email, string? password, string? token)
+    public Task<HttpResponseMessage> SendPostAsync(string action, string? email, string? password, string? token) =>
+        SendPostAsync($"/api/v1/account/{action}", new Credentials(email, password), token);
+
+    /// <summary>Posts any body as JSON. Leave the token out to test that the request is refused.</summary>
+    public Task<HttpResponseMessage> SendPostAsync(string path, object body, string? token)
     {
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/api/v1/account/{action}")
-        {
-            Content = JsonContent.Create(new Credentials(email, password)),
-        };
+        var request = new HttpRequestMessage(HttpMethod.Post, path) { Content = JsonContent.Create(body) };
         if (token is not null) request.Headers.Add(AccountServices.AntiforgeryHeader, token);
         return SendAsync(request);
     }
+
+    public Task<HttpResponseMessage> GetAsync(string path) => SendAsync(new HttpRequestMessage(HttpMethod.Get, path));
 
     public async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request)
     {

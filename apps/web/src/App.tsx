@@ -4,7 +4,9 @@ import { AccountView } from './features/account/AccountView';
 import { fetchSession } from './features/account/accountSlice';
 import { CheckView } from './features/check/CheckView';
 import { DeckView } from './features/decks/DeckView';
+import { ReviewView } from './features/decks/ReviewView';
 import { AppHeader } from './features/frame/AppHeader';
+import { useProgressSync } from './features/progress/useProgressSync';
 import { ThemeControl } from './features/theme/ThemeControl';
 import { themeStorageKey } from './features/theme/themeSlice';
 import { updateThemeColor } from './features/theme/themeColor';
@@ -58,12 +60,14 @@ export function App() {
   }, [viewKey, viewReady]);
 
   useEffect(() => { dispatch(fetchSession()); }, [dispatch]);
+  useProgressSync();
 
   useEffect(() => {
     const viewTitle = screen === 'setup' ? 'Set up your field guide'
       : screen === 'map' ? 'Your system'
         : screen === 'deck' ? 'Decks'
         : screen === 'check' ? 'Check'
+        : screen === 'review' ? 'Review'
         : screen === 'account' ? 'Your account'
         : screen === 'concept' ? (conceptStatus === 'succeeded' && concept?.id === activeTopic ? concept.title : 'Concept reader')
           : (status === 'succeeded' && topic?.slug === activeTopic ? topic.title : 'Learning hub');
@@ -95,7 +99,7 @@ export function App() {
     <div className="app-shell">
       <button className="skip-link" type="button" onClick={focusMainHeading}>Skip to main content</button>
       <AppHeader />
-      {screen === 'map' ? <WikiHomeView /> : screen === 'concept' ? <ConceptReaderView /> : screen === 'deck' ? <DeckView /> : screen === 'check' ? <CheckView /> : screen === 'account' ? <AccountView /> : <LearningHubView />}
+      {screen === 'map' ? <WikiHomeView /> : screen === 'concept' ? <ConceptReaderView /> : screen === 'deck' ? <DeckView /> : screen === 'check' ? <CheckView /> : screen === 'review' ? <ReviewView /> : screen === 'account' ? <AccountView /> : <LearningHubView />}
     </div>
   );
 }

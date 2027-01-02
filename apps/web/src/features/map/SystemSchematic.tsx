@@ -10,6 +10,8 @@ const traceGap = 26;
 
 interface StudyMapProps {
   statuses: Record<string, PartStatus>;
+  /** Each part's cards rated "Got it", for its progress ring. */
+  known: Record<string, { known: number; total: number } | null>;
   /** What each part is called in the learner's stack. */
   labels: Record<string, string>;
   selectedPartId: string;
@@ -75,6 +77,7 @@ export function SystemSchematic({ map, onSelect, ...mode }: SystemSchematicProps
             {parts.map((part, index) => {
               const mark = sheet?.marks[part.id];
               const files = sheet?.matched?.[part.id] ?? [];
+              const cards = study?.known[part.id];
               const ways = links.filter((link) => link.fromPartId === part.id);
               return <li key={part.id} style={{ left: percent(index * column), width: percent(column), top: boxTop }}>
                 <button
@@ -82,9 +85,9 @@ export function SystemSchematic({ map, onSelect, ...mode }: SystemSchematicProps
                   className={study ? `part-box part-${study.statuses[part.id]}` : mark ? `part-box part-${mark}` : 'part-box'}
                   style={{ width: `${boxShare * 100}%`, height: boxHeight }}
                   aria-pressed={selected ? part.id === selected.id : undefined}
-                  aria-label={study ? `${part.name}, ${study.labels[part.id]}: ${statusWords[study.statuses[part.id]]}` : [part.name, mark && markWords[mark], ...files].filter(Boolean).join(', ')}
+                  aria-label={study ? `${part.name}, ${study.labels[part.id]}: ${statusWords[study.statuses[part.id]]}${cards ? `, ${cards.known} of ${cards.total} cards known` : ''}` : [part.name, mark && markWords[mark], ...files].filter(Boolean).join(', ')}
                   onClick={() => onSelect(part.id)}
-                >{part.name}</button>
+                >{part.name}{cards && <span aria-hidden="true" className="progress-ring" style={{ '--share': cards.known / cards.total } as CSSProperties} />}</button>
                 <span className="part-note" aria-hidden="true">{study ? breakable(study.labels[part.id]) : files.map((file) => <span key={file}>{breakable(file)}</span>)}</span>
                 {ways.length > 0 && <span className="sr-only">{ways.map((link) => `${link.kind === 'primary' ? 'Goes to' : 'Another way to'} ${nameOf(link.toPartId)}${study || link.kind !== 'primary' ? `: ${link.label}` : ''}.`).join(' ')}</span>}
               </li>;
@@ -108,7 +111,7 @@ export function SystemSchematic({ map, onSelect, ...mode }: SystemSchematicProps
           })}
         </dl>
       </div>}
-      <p className="schematic-progress">{study ? `${studied} of ${parts.length} parts studied this visit.${next ? ` Next up: ${next.name}.` : ''}` : 'Your progress is hidden here, so it can’t give the answer away.'}</p>
+      <p className="schematic-progress">{study ? `${studied} of ${parts.length} parts studied.${next ? ` Next up: ${next.name}.` : ''}` : 'Your progress is hidden here, so it can’t give the answer away.'}</p>
     </section>
   );
 }

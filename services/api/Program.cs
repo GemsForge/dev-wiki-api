@@ -2,6 +2,7 @@ using DevWiki.Api.Accounts;
 using DevWiki.Api.Content;
 using DevWiki.Api.Data;
 using DevWiki.Api.Endpoints;
+using DevWiki.Api.Progress;
 
 var builder = WebApplication.CreateBuilder(args);
 var port = Environment.GetEnvironmentVariable("PORT") ?? "5110";
@@ -27,6 +28,7 @@ var databasePath = Path.Combine(databaseDirectory, "dev-wiki.db");
 var connectionString = builder.Configuration.GetConnectionString("WikiDatabase")
     ?? $"Data Source={databasePath}";
 builder.Services.AddSingleton<IWikiContentRepository>(_ => new WikiContentRepository(connectionString));
+builder.Services.AddSingleton<ICardProgressRepository>(_ => new CardProgressRepository(connectionString));
 builder.Services.AddAccounts(connectionString, builder.Configuration);
 
 var app = builder.Build();
@@ -39,6 +41,7 @@ app.UseAuthorization();
 var repository = app.Services.GetRequiredService<IWikiContentRepository>();
 await repository.InitializeAsync();
 await app.Services.MigrateAccountsAsync();
+await app.Services.GetRequiredService<ICardProgressRepository>().InitializeAsync();
 if (await AuthorCommand.TryRunAsync(app.Services, args, AuthorCommand.ReadHiddenPassword, Console.Out) is { } exitCode) return exitCode;
 
 app.MapGet("/health", HealthEndpoints.Get);
@@ -83,6 +86,7 @@ app.MapGet("/api/v1/maps/{projectType}", ProjectMapEndpoints.GetByProjectTypeAsy
 app.MapGet("/api/v1/technologies", TechnologyEndpoints.GetAllAsync);
 app.MapGet("/api/v1/technologies/{key}", TechnologyEndpoints.GetByKeyAsync);
 app.MapAccounts();
+app.MapProgress();
 app.MapAuthoring();
 
 app.Run();

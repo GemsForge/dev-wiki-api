@@ -119,7 +119,7 @@ export function AccountView() {
       <section className="continue-panel" aria-labelledby="account-about-title">
         <h2 id="account-about-title">{status === 'signedIn' ? 'Good to know' : 'You don’t need an account'}</h2>
         {status !== 'signedIn' && <p>The map, decks and checks all work without one.</p>}
-        <p>Saving your progress to your account isn’t ready yet.</p>
+        <p>{status === 'signedIn' ? 'Your card ratings are kept in your account, so they’re there on any device.' : 'Without one, your card ratings stay in this browser. An account keeps its own.'}</p>
         <p>Dev Wiki can’t reset a forgotten password yet, so keep yours in a password manager.</p>
       </section>
     }>
