@@ -197,7 +197,7 @@ describe('the review queue (#52)', () => {
     expect(document.activeElement).toBe(find('.card-front'));
     await press(find('.card-front'));
     await press(button('Almost'));
-    expect(container.textContent).toContain('Nothing is due for review. Your next card comes back tomorrow.');
+    expect(container.textContent).toContain('That’s every card for now. Your next card comes back tomorrow.');
     expect(document.activeElement).toBe(find('h1'));
     expect(dueLink()).toBeNull();
   });
