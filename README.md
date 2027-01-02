@@ -102,12 +102,30 @@ The Dev Wiki has its own look: the `devwiki` theme from `@gemsforge/tokens`, in 
 
 | Method | Route | Purpose |
 | --- | --- | --- |
-| GET | `/health` | API health check |
+| GET | `/health`, `/api/health` | API health check: status, API version and commit SHA |
 | GET | `/api/v1/stacks` | Supported stack catalog |
 | GET | `/api/v1/topics?stack=csharp-dotnet` | Topic summaries, optionally filtered by stack |
 | GET | `/api/v1/topics/{slug}` | Full lesson, quiz, and practice content |
 | GET | `/api/v1/concepts` | Stack-neutral concept catalog and example availability |
 | GET | `/api/v1/concepts/{id}` | Versioned concept document with stack-specific examples |
+
+## API version
+
+The web app and the API deploy separately, so the web app checks the API once when it loads (#61). If the API is offline or the two don't match, a message appears above the page.
+
+- **API version:** `<Version>` in `services/api/DevWiki.Api.csproj`. `/health` returns it with the commit the API was built from.
+- **Version the app needs:** `requiredApiVersion` in `apps/web/src/features/apiStatus/apiVersion.ts`, as major.minor. `npm test` fails if it is newer than the API in this repository.
+- **Older APIs:** an API that sends no version counts as 1.0.
+
+| API change | Raise the API to | Raise `requiredApiVersion`? |
+| --- | --- | --- |
+| Fix that changes no response | `1.1.1` | No |
+| New route or field | `1.2.0` | Yes, to `1.2`, in the change where the app starts using it |
+| Route or field removed, renamed or given a new meaning | `2.0.0` | Yes, to `2.0` |
+
+**Keep one release of overlap:** add the new route or field first and remove the old one a release later, so the app that is already live keeps working.
+
+**Example:** a change adds `/api/v1/decks` and sets the API to `1.2.0`. The Decks screen that reads it sets `requiredApiVersion` to `1.2`. If the API host still runs `1.1.0`, the app says the API needs an update.
 
 ## Focused tests
 
