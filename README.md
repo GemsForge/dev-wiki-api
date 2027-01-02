@@ -34,6 +34,8 @@ All eight concepts have stack-neutral overviews and code examples in C#/.NET and
 
 **Example:** a Redux example for DTOs is one more entry under `["dtos"]`, with its own ID, the `redux` stack key, a caption and the code.
 
+**Code colors:** every code block is colored by its language: C#, Swift, TypeScript, SQL or shell. An example in another language stays plain until its grammar is added to `apps/web/src/features/code/highlighter.ts`.
+
 PostgreSQL persistence and the React Native app are follow-up work, not included in this first slice.
 
 ## Architecture

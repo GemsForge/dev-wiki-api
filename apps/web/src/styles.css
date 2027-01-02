@@ -172,6 +172,14 @@ main h1:focus-visible { outline:3px solid var(--focus); outline-offset:6px; }
 .lesson-section h3 { margin:0 0 var(--space-1); font:800 var(--fs-h3) var(--font-heading); }
 .lesson-section p { margin:0; font-size:var(--fs-body); line-height:1.6; color:var(--muted); }
 .code-sample { border-radius:0 4px 4px 0; padding:10px 14px; margin:var(--space-2) 0; white-space:pre-wrap; overflow-wrap:anywhere; background:var(--code-bg); color:var(--code-text); font:var(--fs-small)/1.6 var(--font-code); }
+/* What each piece of code is, in the theme's colors (#194). The names come from features/code/highlighter.ts. */
+.code-comment { color:var(--code-comment); }
+.code-keyword { color:var(--code-keyword); }
+.code-string { color:var(--code-string); }
+.code-number { color:var(--code-number); }
+.code-function { color:var(--code-function); }
+.code-type { color:var(--code-type); }
+.code-punctuation { color:var(--code-punctuation); }
 .lesson-article .primary-button { margin-top:var(--space-1); }
 .learning-aside { padding:14px var(--space-4); border-radius:var(--radius-card); background:var(--surface-2); }
 .learning-aside .eyebrow { font-size:var(--fs-small); margin-bottom:var(--space-1); }

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
+import { CodeBlock } from '../code/CodeBlock';
 import { useHidesOtherStacks, useOwnStackKeys } from '../stack/useOwnStackKeys';
 import { fetchStacks } from './contentSlice';
 import { InlineCodeText } from './InlineCodeText';
@@ -96,7 +97,7 @@ function StackNotes({ concept, stackKeys, named = false }: { concept: WikiConcep
 function ExampleCode({ example }: { example: ConceptExample }) {
   return <>
     <p className="example-scenario">{example.scenario}</p>
-    <pre className="code-sample" tabIndex={0} role="region" aria-label={`${example.stackKeys.map(stackName).join(', ')} code example`}><code>{example.code}</code></pre>
+    <CodeBlock code={example.code} language={example.language} label={`${example.stackKeys.map(stackName).join(', ')} code example`} />
     <p className="example-caption"><span><InlineCodeText text={example.caption} /></span> <span className="example-language">{example.language.toUpperCase()}</span></p>
   </>;
 }

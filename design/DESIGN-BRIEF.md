@@ -185,6 +185,7 @@ Lively but meaningful, and never frantic.
   - **No loss:** a card that is due again keeps its "Got it" and its part stays lit until the learner rates it lower.
 - **Peek as built (implementation, #48):** on a concept's page, Peek opens another stack beside the learner's own and never changes their stack.
   - **With code (#187):** every concept has examples, and all of one concept's examples show the same scenario, so two stacks can be compared. Long lines scroll inside the code box, as in the guides, so the code keeps its indentation.
+  - **Code colors (#194):** every code block colors keywords, strings, types, functions, numbers and comments with the theme's `--code-*` tokens, as Gem Life's page editor does (owner request, 2 Jan 2027, [project thread](https://claude.ai/code/project/chan_01TVU4kYLQeY8LKZXJmbsZKE?thread=cmsg_01TVU4kYLQeY8LKZXJmbsZKE4BpbuntB2zBgf6Bx2CV5jb)). Use `apps/web/src/features/code/CodeBlock.tsx` for any new block. Text that isn't code stays plain.
   - **Without code:** where a concept has no example for a stack, such as DTOs in Redux, Peek shows the API's note on what changes there, if it has one, and says "No Redux example yet".
   - **"Only show my stack":** it sits with the stack choices on the setup screen. It hides Peek, other stacks on card backs and lessons for other stacks.
 - **Build stories:** #167 (frame), #170 (fit), #173 (shared sizes), #49 (map), #50 (decks), #51 (check).

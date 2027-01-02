@@ -43,7 +43,7 @@ describe('the devwiki theme (#167)', () => {
         expect(contrast(t.focus, bg), `focus on ${bg}`).toBeGreaterThanOrEqual(3);
       }
       expect(contrast(t['on-accent'], t.accent), 'button text').toBeGreaterThanOrEqual(4.5);
-      expect(contrast(t['code-text'], t['code-bg']), 'code').toBeGreaterThanOrEqual(4.5);
+      for (const text of ['text', 'comment', 'keyword', 'string', 'number', 'function', 'type', 'punctuation']) expect(contrast(t[`code-${text}`], t['code-bg']), `code ${text}`).toBeGreaterThanOrEqual(4.5);
       expect(contrast(t.muted, t['warn-bg']), 'notices').toBeGreaterThanOrEqual(4.5);
     });
   }
