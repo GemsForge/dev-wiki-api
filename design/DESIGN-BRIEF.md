@@ -17,6 +17,7 @@ Only these are the owner's decisions:
 | Cards | **C3, collectible trading cards** | "cards worth collecting, knowledge worth obtaining" |
 | Map | **M2, circuit schematic** | "several ways to implement a concept" |
 | Layout | **Map, decks and check**, with checks answered on the map (`design/prototype.html`) | 1 Jan 2027, [Dev Wiki project thread](https://claude.ai/code/project/chan_01TVU4kYLQeY8LKZXJmbsZKE?thread=cmsg_01TVU4kYLQeY8LKZXJmbsZKETLrAoMJDUjgBuVjopdNcNV): "I like it", then "Yes, record it and plan the build" |
+| Look | **The prototype's look**: this brief's colors and fonts, not the Studio themes | 1 Jan 2027, [Dev Wiki project thread](https://claude.ai/code/project/chan_01TVU4kYLQeY8LKZXJmbsZKE?thread=cmsg_01TVU4kYLQeY8LKZXJmbsZKETLrAoMJDUjgBuVjopdNcNV): "The look in the mockup" |
 | Interview answers | Mood: map leads, then playful study, then dev-tool sharp. Density: focus + side rail. Motion: lively feedback. Never: hero + 3 cards, same-size grids, dashboard chrome, marketing pages, emoji/stock icons, code-first screens, fake metrics | (multiple choice) |
 
 Everything else in this brief is **proposed** and marked as such: colors P1 doesn't define (epic violet, common frame, dark-mode variants), spacing, radius and the type scale. Treat proposals as defaults that the owner may still change. Never describe them as the owner's choice.
@@ -161,7 +162,7 @@ Lively but meaningful, and never frantic.
 - **More than one right box:** where a part has several valid routes, each of its boxes counts as correct.
 - **Example:** for a request with an empty name, both `filter` and `service` are right, and the explanation names the other one.
 - **Samples only:** the cards, file names, progress and filter/service branch show the layout. Real content comes from the API, and the rule for collecting a card stays the one in #53 (across spaced reviews, not on the first "Got it").
-- **To do:** the owner still has to choose the colors and fonts for these screens. The prototype uses this brief's look; the app has followed the GemsForge Studio themes and Georgia headings since #99. Don't treat approval of the layout as that choice.
+- **Look, decided (owner, 1 Jan 2027, [same thread](https://claude.ai/code/project/chan_01TVU4kYLQeY8LKZXJmbsZKE?thread=cmsg_01TVU4kYLQeY8LKZXJmbsZKETLrAoMJDUjgBuVjopdNcNV)):** these screens use this brief's colors and fonts, as in the prototype, and Dev Wiki stops following the theme picked in GemsForge Studio. This replaces the palette, heading font and Studio picker choices in #99. The app changes when #167 is built.
 - **Build stories:** #167 (frame), #49 (map), #50 (decks), #51 (check).
 
 ## 7. Do / Never
