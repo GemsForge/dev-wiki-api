@@ -139,11 +139,13 @@ Cloudflare should create the DNS record for `devwiki-api.gemsforge.com`. The API
    cloudflared tunnel run devwiki-api
    ```
 
-3. Check the local service and the protected origin. From the API host, `curl http://localhost:5110/health` should return JSON with `"status":"ok"`. A direct unauthenticated request to the API Tunnel hostname should be rejected by Access (typically HTTP 403).
+3. Check the local service and the protected origin. From the API host, `curl http://localhost:5110/health` should return JSON with `"status":"ok"`, the API version and the commit it was built from. A direct unauthenticated request to the API Tunnel hostname should be rejected by Access (typically HTTP 403).
 
 4. Sign in to `https://dev-wiki-fit.pages.dev/api/v1/concepts` as an approved reviewer. The request should return JSON through the same-origin Pages Function. Confirm the home screen and a content view load through `/api/v1/...`. In browser developer tools, the API request should use the `dev-wiki-fit.pages.dev` hostname and should not contain either service-token header. Test with an unapproved identity too; it should not reach the preview. The eventual production URL is a separate project and remains unaffected.
 
-5. If a Function request returns `502`, check that the local API and Tunnel processes are running and that the Pages service-token secrets match the API Access policy. A `503` from `/api/...` means the Function variables are missing.
+5. If a Function request returns `502`, check that the local API and Tunnel processes are running and that the Pages service-token secrets match the API Access policy. A `503` from `/api/...` means the Function variables are missing. In both cases the app shows "The Dev Wiki API is offline."
+
+6. If the app says "The Dev Wiki API needs an update," the API host runs older code than the web app. Pull the latest code there and restart the API. See [API version](../README.md#api-version).
 
 > **Local data remains local.** The API uses the Development database at `services/api/.data/dev-wiki.db` unless `ConnectionStrings__WikiDatabase` is explicitly set. Starting the API initializes/seed content; do not point this test at a production database or commit the `.data` folder. Back up any local edits you care about before resetting that file.
 

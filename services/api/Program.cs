@@ -31,7 +31,9 @@ app.UseCors();
 var repository = app.Services.GetRequiredService<IWikiContentRepository>();
 await repository.InitializeAsync();
 
-app.MapGet("/health", () => Results.Ok(new { status = "ok", service = "dev-wiki-api" }));
+app.MapGet("/health", HealthEndpoints.Get);
+// The same path the web app uses behind the Cloudflare proxy, so its version check also works locally (#61).
+app.MapGet("/api/health", HealthEndpoints.Get);
 app.MapGet("/api/v1/stacks", () => Results.Ok(StackCatalog.All));
 app.MapGet("/api/v1/topics", async (string? stack, CancellationToken cancellationToken) =>
     Results.Ok(await repository.GetTopicsAsync(stack, cancellationToken)));
