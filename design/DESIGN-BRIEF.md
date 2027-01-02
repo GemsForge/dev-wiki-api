@@ -164,8 +164,8 @@ Lively but meaningful, and never frantic.
 - **Samples only:** the cards, file names, progress and filter/service branch show the layout. Real content comes from the API, and the rule for collecting a card stays the one in #53 (across spaced reviews, not on the first "Got it").
 - **Look, decided (owner, 1 Jan 2027, [same thread](https://claude.ai/code/project/chan_01TVU4kYLQeY8LKZXJmbsZKE?thread=cmsg_01TVU4kYLQeY8LKZXJmbsZKETLrAoMJDUjgBuVjopdNcNV)):** these screens use this brief's colors and fonts, as in the prototype, and Dev Wiki stops following the theme picked in GemsForge Studio. This replaces the palette, heading font and Studio picker choices in #99. Built in #167: the app's colors come from the `devwiki` theme in `@gemsforge/tokens`, copied to `design/tokens.css`.
 - **Fits the window, decided (owner, 1 Jan 2027, [same thread](https://claude.ai/code/project/chan_01TVU4kYLQeY8LKZXJmbsZKE?thread=cmsg_01TVU4kYLQeY8LKZXJmbsZKETLrAoMJDUjgBuVjopdNcNV)):** "I shouldn't have to scroll the page." On a laptop or desktop the page never scrolls.
-- **How it fits (implementation, #170):** compact sizes (14px body, 24–30px page titles, 36px controls with a mouse, 44px on touch). Content longer than the window scrolls in its own pane, with the header and rail in view. Phones scroll as a normal page. New screens follow this.
-- **Build stories:** #167 (frame), #170 (fit), #49 (map), #50 (decks), #51 (check).
+- **How it fits (implementation, #170):** compact sizes (14px body, 24–30px page titles, 36px controls with a mouse, 44px on touch). Content longer than the window scrolls in its own pane, with the header and rail in view. Phones scroll as a normal page. New screens follow this. The sizes are the GemsForge/ui defaults (#173): use `--fs-*`, `--space-*` and `--control`, not fixed pixels.
+- **Build stories:** #167 (frame), #170 (fit), #173 (shared sizes), #49 (map), #50 (decks), #51 (check).
 
 ## 7. Do / Never
 

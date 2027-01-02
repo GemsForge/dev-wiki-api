@@ -50,6 +50,17 @@ describe('the devwiki theme (#167)', () => {
     expect(used.filter((name) => !defined.has(name))).toEqual([]);
   });
 
+  it('takes text, control and spacing sizes from the shared tokens (#173)', () => {
+    const scale = block(':root {');
+    expect(scale).toMatchObject({ 'fs-body': '14px', 'target-min': '36px', 'target-touch': '44px' });
+    const px = (group: string) => Object.entries(scale).filter(([name, value]) => name.startsWith(group) && /^\d+px$/.test(value)).map(([, value]) => value);
+    const declared = (property: string) => [...styles.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(new RegExp(`[;{\\s](?:${property})\\s*:\\s*([^;}]+)`, 'g'))].flatMap((match) => match[1].split(/[\s/]+/));
+    // A fixed size that equals a token ignores the next change to the library.
+    expect(declared('font|font-size').filter((value) => px('fs-').includes(value))).toEqual([]);
+    expect(declared('(?:padding|margin)[a-z-]*|(?:row-|column-)?gap').filter((value) => px('space-').includes(value))).toEqual([]);
+    expect(declared('min-height').filter((value) => ['36px', '44px'].includes(value))).toEqual([]);
+  });
+
   it('uses only the three brief fonts, served by the app', () => {
     expect([...new Set([...fonts.matchAll(/font-family:'([^']+)'/g)].map((match) => match[1]))]).toEqual(['Bricolage Grotesque', 'Manrope', 'IBM Plex Mono']);
     expect(fonts).not.toMatch(/https?:/);
