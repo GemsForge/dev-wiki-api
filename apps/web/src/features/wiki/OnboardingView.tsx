@@ -2,13 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { StackCompletionPanel } from '../stack/StackCompletionPanel';
 import { fetchConcepts, fetchTopic } from './contentSlice';
-import { clearStack, setProjectType, setScreen, toggleStack } from './wikiSlice';
+import { clearStack, setOnlyMyStack, setProjectType, setScreen, toggleStack } from './wikiSlice';
 
 const stackOptions = ['Swift', 'C#', '.NET', 'Node.js', 'React', 'TypeScript', 'Next.js', 'Redux', 'Dapper', 'SQLite', 'PostgreSQL', 'React Native'];
 
 export function OnboardingView() {
   const dispatch = useAppDispatch();
-  const { projectType, stack } = useAppSelector((state) => state.wiki);
+  const { projectType, stack, onlyMyStack } = useAppSelector((state) => state.wiki);
   const { topic, status, error, conceptsStatus, conceptsError } = useAppSelector((state) => state.content);
   const [building, setBuilding] = useState(false);
   const [introExpanded, setIntroExpanded] = useState(false);
@@ -86,6 +86,11 @@ export function OnboardingView() {
           <div className="stack-options">
             {stackOptions.map((item) => <button type="button" key={item} className={stack.includes(item) ? 'stack-chip selected' : 'stack-chip'} aria-pressed={stack.includes(item)} onClick={() => { setStackMessage(''); dispatch(toggleStack(item)); }}>{stack.includes(item) && <span aria-hidden="true">✓ </span>}{item}</button>)}
           </div>
+          <label className="own-stack-setting">
+            <input type="checkbox" checked={onlyMyStack} aria-describedby="own-stack-hint" onChange={(event) => dispatch(setOnlyMyStack(event.target.checked))} />
+            <span>Only show my stack</span>
+          </label>
+          <p id="own-stack-hint" className="field-hint own-stack-hint">Hides Peek and examples from other stacks.</p>
         </fieldset>
         <StackCompletionPanel onAnnounce={setStackMessage} />
         <div className="setup-footer">

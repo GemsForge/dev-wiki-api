@@ -49,6 +49,17 @@ describe('onboarding project context', () => {
     await act(async () => root.unmount()); container.remove();
   });
 
+  it('offers "Only show my stack", off until the learner turns it on (#48)', async () => {
+    const { store, container, root } = setup();
+    await render(store, root);
+    const setting = container.querySelector<HTMLInputElement>('.own-stack-setting input')!;
+    expect(setting.closest('label')?.textContent).toBe('Only show my stack');
+    expect(setting.checked).toBe(false);
+    await act(async () => { setting.click(); });
+    expect(store.getState().wiki.onlyMyStack).toBe(true);
+    await act(async () => root.unmount()); container.remove();
+  });
+
   it('announces an empty stack and prevents submitting it', async () => {
     const { store, container, root } = setup();
     store.dispatch(setStack([]));

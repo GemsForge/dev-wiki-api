@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { InlineCodeText } from '../wiki/InlineCodeText';
+import { noExampleYet } from '../wiki/stackTranslation';
 import type { ConceptCard } from '../wiki/types';
 
 interface FlipCardProps {
@@ -13,6 +14,8 @@ interface FlipCardProps {
   stackLabel: (key: string) => string;
   /** Technology keys in the learner's own stack. */
   ownStackKeys: string[];
+  /** Leaves out the places in other stacks (#48). */
+  ownStackOnly: boolean;
 }
 
 function Band({ card, partName }: { card: ConceptCard; partName: string }) {
@@ -23,10 +26,11 @@ function Band({ card, partName }: { card: ConceptCard; partName: string }) {
  * One collectible card: the question on the front, the answer on the back (#50). The side facing away
  * is `inert`, so neither the keyboard nor a screen reader can reach it before the card is flipped.
  */
-export function FlipCard({ card, partName, flipped, onFlip, focusOnMount, stackLabel, ownStackKeys }: FlipCardProps) {
+export function FlipCard({ card, partName, flipped, onFlip, focusOnMount, stackLabel, ownStackKeys, ownStackOnly }: FlipCardProps) {
   const frontRef = useRef<HTMLButtonElement>(null);
   const answerRef = useRef<HTMLParagraphElement>(null);
   const previouslyFlipped = useRef(flipped);
+  const places = card.whereYoullFindIt.filter((place) => !ownStackOnly || ownStackKeys.includes(place.stackKey));
 
   useEffect(() => {
     if (focusOnMount) frontRef.current?.focus();
@@ -54,14 +58,14 @@ export function FlipCard({ card, partName, flipped, onFlip, focusOnMount, stackL
             <ol className="card-flow" aria-label="How it flows">{card.flowSteps.map((step) => <li key={step}>{step}</li>)}</ol>
             <div className="card-places">
               <h2>Where you’ll find it</h2>
-              <ul>{card.whereYoullFindIt.map((place) => {
+              {places.length > 0 ? <ul>{places.map((place) => {
                 const own = ownStackKeys.includes(place.stackKey);
                 return <li key={`${place.stackKey}:${place.location}`} className={own ? 'own-stack' : undefined}>
                   <span className="place-stack">{stackLabel(place.stackKey)}{own && <b>Your stack</b>}</span>
                   {place.fileName && <span className="place-file">{place.fileName}</span>}
                   <span className="place-location"><InlineCodeText text={place.location} /></span>
                 </li>;
-              })}</ul>
+              })}</ul> : <p>{noExampleYet(ownStackKeys)}.</p>}
             </div>
             <button type="button" className="card-flip-back" onClick={onFlip}>Flip back</button>
           </div>

@@ -173,6 +173,9 @@ Lively but meaningful, and never frantic.
   - **Card names:** the API's cards have a question but no short name, so the set lists the questions.
   - **Ratings, not collecting:** the set says how each card was rated this visit. Collecting a card is #53.
   - **Guides:** "Read the guide" or "Read the overview" in the rail keeps the written lessons one step from their deck.
+- **Peek as built (implementation, #48):** on a concept's page, Peek opens another stack beside the learner's own and never changes their stack.
+  - **Without code:** most concepts have no code example yet, so Peek shows the API's note on what changes in that stack and says "No Swift example yet".
+  - **"Only show my stack":** it sits with the stack choices on the setup screen. It hides Peek, other stacks on card backs and lessons for other stacks.
 - **Build stories:** #167 (frame), #170 (fit), #173 (shared sizes), #49 (map), #50 (decks), #51 (check).
 
 ## 7. Do / Never

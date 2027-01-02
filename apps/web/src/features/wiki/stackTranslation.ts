@@ -19,17 +19,12 @@ export function chosenStackKeys(selection: string[]): string[] {
     .map(([key]) => key);
 }
 
-export function translateStackSelection(
-  currentSelection: string[],
-  sourceStackKeys: string[],
-  targetStackKey: string,
-): string[] | null {
-  const sourceSelections = sourceStackKeys.flatMap((key) => selectionsByStack[key] ?? []);
-  const targetSelections = selectionsByStack[targetStackKey];
-  if (sourceSelections.length === 0 || !targetSelections) return null;
+/** A technology's display name, such as "C# / .NET". */
+export function stackName(key: string): string {
+  return selectionsByStack[key]?.join(' / ') ?? key;
+}
 
-  return [...new Set([
-    ...currentSelection.filter((selection) => !sourceSelections.includes(selection)),
-    ...targetSelections,
-  ])];
+/** Says that a concept has no example for these technologies, such as "No Dapper or SQLite example yet". */
+export function noExampleYet(stackKeys: string[]): string {
+  return `No ${new Intl.ListFormat('en-GB', { type: 'disjunction' }).format(stackKeys.map(stackName))} example yet`;
 }
