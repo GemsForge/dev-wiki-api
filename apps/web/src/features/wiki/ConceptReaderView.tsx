@@ -81,7 +81,7 @@ export function ConceptReaderView() {
         <button className="text-button concept-back" onClick={() => dispatch(setScreen('map'))}>← Back to all concepts</button>
     </>}>
       <div className="page-kicker"><span>CONCEPT READER</span><span className="kicker-line" /><span>{current.category.toUpperCase()}</span></div>
-      <div className="learning-title"><div><p className="eyebrow">PROJECT CONCEPT</p><h1>{current.title}</h1><p className="page-lede">{current.summary}</p></div><span className="read-time">{current.readTimeMinutes} min read</span></div>
+      <div className="learning-title"><div><h1>{current.title}</h1><p className="page-lede">{current.summary}</p></div><span className="read-time">{current.readTimeMinutes} min read</span></div>
 
       <article className="lesson-article concept-article">
         {current.sections.map((section) => <section className="lesson-section" key={section.heading}><h2>{section.heading}</h2><p>{section.explanation}</p>{section.scenario && <p className="scenario-note"><strong>In practice</strong> {section.scenario}</p>}</section>)}

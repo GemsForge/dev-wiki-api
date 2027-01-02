@@ -44,10 +44,10 @@ export function WikiCardGrid({ concepts }: { concepts: WikiConceptSummary[] }) {
             <strong>{concept.title}</strong>
             <span className="component-file">{concept.stackKeys.length ? concept.stackKeys.map((key) => stackLabels[key] ?? key).join(' · ') : 'Stack-neutral overview'}</span>
             <span className="component-description">{concept.summary}</span>
-            {action.statusMessage && <span className="component-availability">{action.statusMessage}</span>}
-            {action.planned && <span className="component-availability">Guide planned</span>}
+            {/* "Guide planned" below already says this on screen, so the full sentence is kept for the card's name only. */}
+            {action.statusMessage && <span className={action.planned ? 'sr-only' : 'component-availability'}>{action.statusMessage}</span>}
           </span>
-          <span className="component-state">{action.buttonLabel}</span>
+          <span className="component-foot"><span className="component-state">{action.buttonLabel}</span>{action.planned && <span className="component-availability">Guide planned</span>}</span>
         </button>;
       })}
     </div>

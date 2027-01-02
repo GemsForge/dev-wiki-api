@@ -37,6 +37,9 @@ export function LearningHubView() {
 
   useEffect(() => {
     if (previousMode.current !== wiki.activeMode) {
+      // Each step starts at its top, also when the last one was scrolled (#170).
+      const pane = document.querySelector('.study-main');
+      if (pane) pane.scrollTop = 0;
       stepHeadingRef.current?.focus();
       previousMode.current = wiki.activeMode;
     }
@@ -76,7 +79,7 @@ export function LearningHubView() {
       ].filter(([slug]) => slug !== topic.slug).map(([slug, title]) => <li key={slug}><button className="aside-link" onClick={() => { dispatch(openTopic(slug)); dispatch(fetchTopic(slug)); }}>{title}</button></li>)}</ul>
     </div>}>
     <div className="page-kicker"><span>{section.toUpperCase()}</span><span className="kicker-line" /><span>{topLabel}</span></div>
-    <div className="learning-title"><div><p className="eyebrow">YOUR PATH · {topLabel}</p><h1>{heading}</h1><p className="page-lede"><InlineCodeText text={topic.summary} /></p></div><span className="read-time">{topic.readTimeMinutes} min read</span></div>
+    <div className="learning-title"><div><h1>{heading}</h1><p className="page-lede"><InlineCodeText text={topic.summary} /></p></div><span className="read-time">{topic.readTimeMinutes} min read</span></div>
     <div className="learning-tabs" role="group" aria-label="Choose a learning activity">
       <button aria-pressed={wiki.activeMode === 'read'} className={wiki.activeMode === 'read' ? 'learning-tab active' : 'learning-tab'} onClick={() => dispatch(setMode('read'))}>01 <span>Learn</span></button>
       <button aria-pressed={wiki.activeMode === 'quiz'} className={wiki.activeMode === 'quiz' ? 'learning-tab active' : 'learning-tab'} onClick={() => dispatch(setMode('quiz'))}>02 <span>Check understanding</span></button>
@@ -110,7 +113,7 @@ export function LearningHubView() {
       }} />}
       {wiki.activeMode === 'quiz' && <Quiz key={topic.slug} questions={questions} technology={languageLabel} headingRef={stepHeadingRef} index={wiki.quizIndex} selectedOption={wiki.selectedOption} quizSubmitted={wiki.quizSubmitted} results={wiki.quizResults} />}
       {wiki.activeMode === 'practice' && <Practice exercise={topic.exercise} fileName={context?.practiceFileName ?? (swift ? 'routes.swift' : fileName)} language={context?.language ?? (swift ? 'Swift' : 'C#')} headingRef={stepHeadingRef} />}
-      {copyMessage && <span className="visually-hidden" role="status">{copyMessage}</span>}
+      {copyMessage && <span className="sr-only" role="status">{copyMessage}</span>}
     </section>
   </StudyFrame>;
 }
@@ -198,7 +201,7 @@ function Practice({ exercise, fileName, language, headingRef }: { exercise: Prac
     {hintVisible && <div className="hint-box" role="status"><strong>Hint</strong><p><InlineCodeText text={exercise.hint} /></p></div>}
     <div className="reflection-field">
       <label htmlFor="topic-reflection">{exercise.reflection}</label>
-      <textarea id="topic-reflection" ref={reflectionRef} rows={4} value={reflectionText} onChange={(event) => { dispatch(updateReflection(event.target.value)); if (event.target.value.trim()) setReflectionError(false); }} aria-describedby={reflectionError ? 'reflection-session-note reflection-error' : 'reflection-session-note'} aria-invalid={reflectionError} />
+      <textarea id="topic-reflection" ref={reflectionRef} rows={3} value={reflectionText} onChange={(event) => { dispatch(updateReflection(event.target.value)); if (event.target.value.trim()) setReflectionError(false); }} aria-describedby={reflectionError ? 'reflection-session-note reflection-error' : 'reflection-session-note'} aria-invalid={reflectionError} />
       <p id="reflection-session-note" className="field-hint">Your response stays with this topic for the current session.</p>
       {reflectionError && <p id="reflection-error" className="inline-error" role="alert">Write a short answer before saving.</p>}
     </div>
