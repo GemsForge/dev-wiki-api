@@ -1,11 +1,12 @@
 import { createAsyncThunk, createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import { apiBaseUrl, fetchConcept, fetchTopic } from '../wiki/contentSlice';
-import type { ConceptDeck, WikiConcept } from '../wiki/types';
+import type { ConceptCheck, ConceptDeck, WikiConcept } from '../wiki/types';
 import { openConcept, openTopic } from '../wiki/wikiSlice';
 
 export interface DeckEntry {
   status: 'loading' | 'succeeded' | 'failed';
   deck: ConceptDeck | null;
+  checks: ConceptCheck[];
 }
 
 export interface MapState {
@@ -22,16 +23,17 @@ export interface MapState {
 const initialState: MapState = { selectedPartId: null, studied: {}, openedId: null, loadedTopic: null, decks: {} };
 
 /**
- * Loads one part's deck for the map. It is separate from `fetchConcept`, which opens the reader, so that
+ * Loads one part's deck and checks. It is separate from `fetchConcept`, which opens the reader, so that
  * looking at a part never counts as studying it.
  */
-export const fetchDeck = createAsyncThunk<ConceptDeck | null, string, { rejectValue: string; state: { map: MapState } }>(
+export const fetchDeck = createAsyncThunk<{ deck: ConceptDeck | null; checks: ConceptCheck[] }, string, { rejectValue: string; state: { map: MapState } }>(
   'map/fetchDeck',
   async (conceptId, { rejectWithValue }) => {
     try {
       const response = await fetch(`${apiBaseUrl}/v1/concepts/${encodeURIComponent(conceptId)}`);
       if (!response.ok) return rejectWithValue('These cards could not be loaded.');
-      return ((await response.json()) as WikiConcept).deck ?? null;
+      const { deck, checks } = (await response.json()) as WikiConcept;
+      return { deck: deck ?? null, checks: checks ?? [] };
     } catch {
       return rejectWithValue('These cards could not be loaded.');
     }
@@ -54,10 +56,10 @@ const mapSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      .addCase(fetchDeck.pending, (state, action) => { state.decks[action.meta.arg] = { status: 'loading', deck: null }; })
-      .addCase(fetchDeck.fulfilled, (state, action) => { state.decks[action.meta.arg] = { status: 'succeeded', deck: action.payload }; })
+      .addCase(fetchDeck.pending, (state, action) => { state.decks[action.meta.arg] = { status: 'loading', deck: null, checks: [] }; })
+      .addCase(fetchDeck.fulfilled, (state, action) => { state.decks[action.meta.arg] = { status: 'succeeded', ...action.payload }; })
       .addCase(fetchDeck.rejected, (state, action) => {
-        if (!action.meta.condition) state.decks[action.meta.arg] = { status: 'failed', deck: null };
+        if (!action.meta.condition) state.decks[action.meta.arg] = { status: 'failed', deck: null, checks: [] };
       })
       .addCase(fetchConcept.fulfilled, (state, action) => {
         if (state.openedId === action.meta.arg) markStudied(state, action.meta.arg);

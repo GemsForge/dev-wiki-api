@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useAppSelector } from './app/hooks';
+import { CheckView } from './features/check/CheckView';
 import { DeckView } from './features/decks/DeckView';
 import { AppHeader } from './features/frame/AppHeader';
 import { ThemeControl } from './features/theme/ThemeControl';
@@ -57,6 +58,7 @@ export function App() {
     const viewTitle = screen === 'setup' ? 'Set up your field guide'
       : screen === 'map' ? 'Your system'
         : screen === 'deck' ? 'Decks'
+        : screen === 'check' ? 'Check'
         : screen === 'concept' ? (conceptStatus === 'succeeded' && concept?.id === activeTopic ? concept.title : 'Concept reader')
           : (status === 'succeeded' && topic?.slug === activeTopic ? topic.title : 'Learning hub');
     document.title = `${viewTitle} — Dev Wiki`;
@@ -87,7 +89,7 @@ export function App() {
     <div className="app-shell">
       <button className="skip-link" type="button" onClick={focusMainHeading}>Skip to main content</button>
       <AppHeader />
-      {screen === 'map' ? <WikiHomeView /> : screen === 'concept' ? <ConceptReaderView /> : screen === 'deck' ? <DeckView /> : <LearningHubView />}
+      {screen === 'map' ? <WikiHomeView /> : screen === 'concept' ? <ConceptReaderView /> : screen === 'deck' ? <DeckView /> : screen === 'check' ? <CheckView /> : <LearningHubView />}
     </div>
   );
 }

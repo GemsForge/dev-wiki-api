@@ -4,6 +4,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { Provider } from 'react-redux';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
+import { checkReducer } from './features/check/checkSlice';
 import { deckReducer } from './features/decks/deckSlice';
 import { mapReducer } from './features/map/mapSlice';
 import { testStackGraph } from './features/stack/stackGraph.fixture';
@@ -28,7 +29,7 @@ const conceptBody = (id: string) => ({
   deck: { schemaVersion: 1, conceptId: id, cards: [{ id: `${id}-1`, number: 1, rarity: 'common', question: `${id} question?`, answer: 'Sample.', flowSteps: ['a', 'b'], whereYoullFindIt: [] }] },
 });
 
-const store = () => configureStore({ reducer: { content: contentReducer, decks: deckReducer, map: mapReducer, stackGraph: stackGraphReducer, theme: themeReducer, wiki: wikiReducer } });
+const store = () => configureStore({ reducer: { check: checkReducer, content: contentReducer, decks: deckReducer, map: mapReducer, stackGraph: stackGraphReducer, theme: themeReducer, wiki: wikiReducer } });
 let root: Root; let container: HTMLDivElement; let fetchMock: ReturnType<typeof vi.fn>; let app: ReturnType<typeof store>;
 
 const tab = (name: string) => [...container.querySelectorAll<HTMLButtonElement>('.primary-nav button')].find((button) => button.textContent === name)!;
@@ -61,14 +62,18 @@ describe('the Map, Decks and Check frame (#167)', () => {
     expect(container.querySelector('.flip-card')?.textContent).toContain('request question?');
     await press(tab('Check'));
     expect(current()).toEqual(['Check']);
-    expect(container.querySelector('.quiz-panel')?.textContent).toContain('Sample question?');
+    expect(container.querySelector('.check-view')).toBeTruthy();
+    expect(document.title).toBe('Check — Dev Wiki');
+    expect(document.activeElement?.tagName).toBe('H1');
     await press(tab('Map'));
     expect(current()).toEqual(['Map']);
   });
 
-  it('opens Check straight from the map, and keeps a practice session for when its guide is opened again', async () => {
-    await press(tab('Check'));
-    expect(container.querySelector('.quiz-panel')).toBeTruthy();
+  it('keeps a guide under Decks, with its own questions, and keeps a practice session for when it is opened again', async () => {
+    await act(async () => { app.dispatch(openTopic('program-entry-point')); await app.dispatch(fetchTopic('program-entry-point')); });
+    await act(async () => { app.dispatch(setMode('quiz')); });
+    expect(container.querySelector('.quiz-panel')?.textContent).toContain('Sample question?');
+    expect(current()).toEqual(['Decks']);
     await act(async () => { app.dispatch(setMode('practice')); });
     await press(tab('Decks'));
     expect(container.querySelector('.flip-card')).toBeTruthy();

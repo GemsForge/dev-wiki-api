@@ -173,6 +173,12 @@ Lively but meaningful, and never frantic.
   - **Card names:** the API's cards have a question but no short name, so the set lists the questions.
   - **Ratings, not collecting:** the set says how each card was rated this visit. Collecting a card is #53.
   - **Guides:** "Read the guide" or "Read the overview" in the rail keeps the written lessons one step from their deck.
+- **Check as built (implementation, #51):** `apps/web/src/features/check/` asks the API's checks on the map. Five things differ from the prototype's samples:
+  - **Order:** questions skip along the map instead of following it, because a part's questions are usually answered with that part.
+  - **Wrong answers:** the explanation is the check's own, or what the chosen part does. It never names the right part.
+  - **Match files:** the files already matched are listed under their part. A check whose jobs name no part shows a plain list of jobs instead of the map.
+  - **Phone:** the question sits above the map and the explanation below it. Keyboard and screen reader order is the same everywhere.
+  - **Guide questions:** a guide's own quiz stays inside the guide, under Decks.
 - **Build stories:** #167 (frame), #170 (fit), #173 (shared sizes), #49 (map), #50 (decks), #51 (check).
 
 ## 7. Do / Never

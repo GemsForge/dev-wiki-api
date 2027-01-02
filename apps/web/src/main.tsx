@@ -8,6 +8,7 @@ import '../../../design/tokens.css';
 import './schematic.css';
 import './fonts.css';
 import './styles.css';
+import './features/check/check.css';
 import './features/decks/decks.css';
 import './features/apiStatus/apiStatus.css';
 

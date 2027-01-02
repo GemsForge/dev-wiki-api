@@ -42,11 +42,8 @@ export function LearningHubView() {
     }
   }, [wiki.activeMode]);
 
-  // The header tab this guide is open under (features/frame/sections.ts).
-  const section = wiki.activeMode === 'quiz' ? 'Check' : 'Decks';
-
   if (status !== 'succeeded' || topic?.slug !== wiki.activeTopic) {
-    return <StudyFrame label={section}><p className="eyebrow">{section.toUpperCase()}</p><h1>Getting your learning session ready</h1><p className="page-lede">Loading the guide and practice exercise.</p>{error && <div className="api-notice" role="alert">{error}<button className="text-button" onClick={() => dispatch(fetchTopic(wiki.activeTopic))}>Try again</button></div>}</StudyFrame>;
+    return <StudyFrame label="Decks"><p className="eyebrow">DECKS</p><h1>Getting your learning session ready</h1><p className="page-lede">Loading the guide and practice exercise.</p>{error && <div className="api-notice" role="alert">{error}<button className="text-button" onClick={() => dispatch(fetchTopic(wiki.activeTopic))}>Try again</button></div>}</StudyFrame>;
   }
 
   // The map card opens this guide directly, so its concept overview is linked from here.
@@ -61,7 +58,7 @@ export function LearningHubView() {
   const contextDescription = context?.description ?? <>This session is connected to the project map’s <strong>Entry point</strong> component.</>;
   const questions = topic.quizQuestions?.length ? topic.quizQuestions : [topic.quiz];
 
-  return <StudyFrame label={section} railLabel="About this guide" rail={<div className="learning-aside">
+  return <StudyFrame label="Decks" railLabel="About this guide" rail={<div className="learning-aside">
       <p className="eyebrow">YOUR PROJECT CONTEXT</p><h2>{context?.label ?? 'API startup'}</h2><p>{contextDescription}</p>
       <div className="context-file"><span className="file-icon">{context?.icon ?? (swift ? 'SW' : 'CS')}</span><span><b>{fileName}</b><small>{languageLabel}</small></span></div>
       <div className="aside-divider" /><p className="eyebrow">IN THIS SESSION</p>
@@ -75,7 +72,7 @@ export function LearningHubView() {
         ['project-startup-shortcuts', 'Start projects from the terminal'],
       ].filter(([slug]) => slug !== topic.slug).map(([slug, title]) => <li key={slug}><button className="aside-link" onClick={() => { dispatch(openTopic(slug)); dispatch(fetchTopic(slug)); }}>{title}</button></li>)}</ul>
     </div>}>
-    <div className="page-kicker"><span>{section.toUpperCase()}</span><span className="kicker-line" /><span>{topLabel}</span></div>
+    <div className="page-kicker"><span>DECKS</span><span className="kicker-line" /><span>{topLabel}</span></div>
     <div className="learning-title"><div><h1>{heading}</h1><p className="page-lede"><InlineCodeText text={topic.summary} /></p></div><span className="read-time">{topic.readTimeMinutes} min read</span></div>
     <div className="learning-tabs" role="group" aria-label="Choose a learning activity">
       <button aria-pressed={wiki.activeMode === 'read'} className={wiki.activeMode === 'read' ? 'learning-tab active' : 'learning-tab'} onClick={() => dispatch(setMode('read'))}>01 <span>Learn</span></button>
