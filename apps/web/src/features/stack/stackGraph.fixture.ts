@@ -28,5 +28,18 @@ export const testStackGraph: StackGraph = {
     parts: ['request', 'entry-point', 'routing', 'logic', 'data', 'response'].map((id, index) => ({
       id, name: ['Request', 'Entry point', 'Routing', 'Logic', 'Data', 'Response'][index], order: index + 1, conceptId: id, summary: '',
     })),
+    links: [
+      { id: 'request-to-entry', fromPartId: 'request', toPartId: 'entry-point', kind: 'primary', label: 'Arrives at the running app' },
+      { id: 'entry-to-routing', fromPartId: 'entry-point', toPartId: 'routing', kind: 'primary', label: 'Passes through middleware to the router' },
+      { id: 'routing-to-logic', fromPartId: 'routing', toPartId: 'logic', kind: 'primary', label: 'Handler calls the feature logic' },
+      { id: 'routing-to-logic-controller', fromPartId: 'routing', toPartId: 'logic', kind: 'alternative', label: 'Controller action calls the feature logic' },
+      { id: 'logic-to-data', fromPartId: 'logic', toPartId: 'data', kind: 'primary', label: 'Reads or writes stored data' },
+      { id: 'data-to-response', fromPartId: 'data', toPartId: 'response', kind: 'primary', label: 'Results are shaped into the response' },
+      { id: 'logic-to-response', fromPartId: 'logic', toPartId: 'response', kind: 'alternative', label: 'Answers without touching storage' },
+    ],
+    layers: ['Security', 'Modularity', 'Testing'].map((name, index) => ({
+      id: name.toLowerCase(), name, colorToken: `layer-${name.toLowerCase()}`, order: index + 1,
+      entries: ['request', 'entry-point', 'routing', 'logic', 'data', 'response'].map((partId) => ({ partId, whatThisMeansHere: `${name} at ${partId}.` })),
+    })),
   },
 };

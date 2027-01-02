@@ -1,4 +1,5 @@
 import { configureStore } from '@reduxjs/toolkit';
+import { mapReducer } from '../features/map/mapSlice';
 import { stackGraphReducer } from '../features/stack/stackGraphSlice';
 import { themeReducer } from '../features/theme/themeSlice';
 import { contentReducer } from '../features/wiki/contentSlice';
@@ -7,6 +8,7 @@ import { wikiReducer } from '../features/wiki/wikiSlice';
 export const store = configureStore({
   reducer: {
     content: contentReducer,
+    map: mapReducer,
     stackGraph: stackGraphReducer,
     theme: themeReducer,
     wiki: wikiReducer,

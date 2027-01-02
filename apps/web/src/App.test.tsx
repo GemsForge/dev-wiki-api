@@ -4,6 +4,8 @@ import { createRoot, type Root } from 'react-dom/client';
 import { Provider } from 'react-redux';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
+import { mapReducer } from './features/map/mapSlice';
+import { testStackGraph } from './features/stack/stackGraph.fixture';
 import { stackGraphReducer } from './features/stack/stackGraphSlice';
 import { themeReducer } from './features/theme/themeSlice';
 import { contentReducer } from './features/wiki/contentSlice';
@@ -20,7 +22,7 @@ const topic = (slug: string) => ({
 
 const entryPoint = { id: 'entry-point', title: 'Entry point', summary: 'Sample.', category: 'sample', order: 1, stackKeys: ['csharp-dotnet'], hasExamples: true, guideAvailability: [{ stackKey: 'csharp-dotnet', status: 'available', topicSlug: 'program-entry-point' }] };
 
-const store = () => configureStore({ reducer: { content: contentReducer, stackGraph: stackGraphReducer, theme: themeReducer, wiki: wikiReducer } });
+const store = () => configureStore({ reducer: { content: contentReducer, map: mapReducer, stackGraph: stackGraphReducer, theme: themeReducer, wiki: wikiReducer } });
 let root: Root; let container: HTMLDivElement; let fetchMock: ReturnType<typeof vi.fn>; let app: ReturnType<typeof store>;
 
 const tab = (name: string) => [...container.querySelectorAll<HTMLButtonElement>('.primary-nav button')].find((button) => button.textContent === name)!;
@@ -28,7 +30,7 @@ const current = () => [...container.querySelectorAll('.primary-nav [aria-current
 const press = async (button: HTMLButtonElement) => { await act(async () => { button.click(); }); };
 
 beforeEach(async () => {
-  fetchMock = vi.fn(async (url: string) => ({ ok: true, json: async () => url.includes('/topics/') ? topic(url.split('/').pop()!) : url.endsWith('/concepts') ? [entryPoint] : [] }));
+  fetchMock = vi.fn(async (url: string) => ({ ok: true, json: async () => url.includes('/topics/') ? topic(url.split('/').pop()!) : url.endsWith('/concepts') ? [entryPoint] : url.includes('/maps/') ? testStackGraph.map : url.endsWith('/technologies') ? testStackGraph.technologies : [] }));
   vi.stubGlobal('fetch', fetchMock);
   vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} }));
   vi.stubGlobal('scrollTo', vi.fn());

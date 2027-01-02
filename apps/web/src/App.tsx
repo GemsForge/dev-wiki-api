@@ -52,7 +52,7 @@ export function App() {
 
   useEffect(() => {
     const viewTitle = screen === 'setup' ? 'Set up your field guide'
-      : screen === 'map' ? 'Project concepts'
+      : screen === 'map' ? 'Your system'
         : screen === 'concept' ? (conceptStatus === 'succeeded' && concept?.id === activeTopic ? concept.title : 'Concept reader')
           : (status === 'succeeded' && topic?.slug === activeTopic ? topic.title : 'Learning hub');
     document.title = `${viewTitle} — Dev Wiki`;

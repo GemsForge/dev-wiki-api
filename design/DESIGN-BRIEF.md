@@ -165,6 +165,10 @@ Lively but meaningful, and never frantic.
 - **Look, decided (owner, 1 Jan 2027, [same thread](https://claude.ai/code/project/chan_01TVU4kYLQeY8LKZXJmbsZKE?thread=cmsg_01TVU4kYLQeY8LKZXJmbsZKETLrAoMJDUjgBuVjopdNcNV)):** these screens use this brief's colors and fonts, as in the prototype, and Dev Wiki stops following the theme picked in GemsForge Studio. This replaces the palette, heading font and Studio picker choices in #99. Built in #167: the app's colors come from the `devwiki` theme in `@gemsforge/tokens`, copied to `design/tokens.css`.
 - **Fits the window, decided (owner, 1 Jan 2027, [same thread](https://claude.ai/code/project/chan_01TVU4kYLQeY8LKZXJmbsZKE?thread=cmsg_01TVU4kYLQeY8LKZXJmbsZKETLrAoMJDUjgBuVjopdNcNV)):** "I shouldn't have to scroll the page." On a laptop or desktop the page never scrolls.
 - **How it fits (implementation, #170):** compact sizes (14px body, 24–30px page titles, 36px controls with a mouse, 44px on touch). Content longer than the window scrolls in its own pane, with the header and rail in view. Phones scroll as a normal page. New screens follow this. The sizes are the GemsForge/ui defaults (#173): use `--fs-*`, `--space-*` and `--control`, not fixed pixels.
+- **Map as built (implementation, #49):** `apps/web/src/features/map/` draws the parts, routes and layers the API returns. Three things differ from the prototype's samples:
+  - **Routes:** the API has no filter and service boxes. Its other routes (a controller, or answering without storage) are dashed wires with a label.
+  - **Layers:** the API's layer notes are full sentences, so each trace has a pad per part and the notes for the selected part sit below the map.
+  - **Progress:** a part lights once its guide or overview has been opened this visit. The card decks (#50) and saved progress (#52) replace that rule in `mapProgress.ts`.
 - **Build stories:** #167 (frame), #170 (fit), #173 (shared sizes), #49 (map), #50 (decks), #51 (check).
 
 ## 7. Do / Never
@@ -227,6 +231,7 @@ These are suggestions, not the owner's decisions:
 - `design/devwiki-redesign-concepts.html`: older exploration (Flashdeck, Trail, Lens).
 - `design/tokens.css`: this brief's colors as the app uses them, copied from the `devwiki` theme in GemsForge/ui by `Scripts/sync-design-tokens.mjs`. Never edit it by hand.
 - `apps/web/src/styles.css`: the app's styles. They use those tokens and the three fonts (#167).
+- `apps/web/src/schematic.css`: this brief's trail, layer, rarity and wire colors, which the shared theme has no name for (#49).
 - A "minimal concept atlas" direction from Codex was rejected as a generic minimal website.
 
 ## 9. Glossary

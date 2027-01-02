@@ -1,0 +1,19 @@
+/* Colors from design/DESIGN-BRIEF.md (section 5) that the shared devwiki theme has no name for (#49).
+   The schematic and the cards are dark in both themes, so each has one value. Everything else comes from design/tokens.css. */
+:root {
+  --night-line: #2F5446;
+  --wire: #5C8F79;
+  --trail: #F2E15B;
+  --on-trail: #16201C;
+  --layer-security: #E8836F;
+  --layer-modularity: #6A9BD6;
+  --layer-testing: #8DB84A;
+  --card-fill: #1F4D3A;
+  --on-card: #FFFFFF;
+  --on-card-muted: #DCE8E1;
+  --on-rarity: #0E1A15;
+  --rarity-common: #A9C2B6;
+  --rarity-rare: #6A9BD6;
+  --rarity-epic: #A58DD8;
+  --rarity-legendary: #F2E15B;
+}

@@ -4,6 +4,7 @@ import { Provider } from 'react-redux';
 import { App } from './App';
 import { store } from './app/store';
 import '../../../design/tokens.css';
+import './schematic.css';
 import './fonts.css';
 import './styles.css';
 
