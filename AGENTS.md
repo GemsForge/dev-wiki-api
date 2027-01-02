@@ -156,5 +156,6 @@ This repository is the source of truth for the interactive stack-aware developer
 ## Project architecture
 
 - Keep UI responsibilities feature-oriented: views compose, Redux owns durable cross-feature workflow state, and data access belongs at explicit API boundaries.
+- EF Core only for Identity tables; all other data access uses Dapper (`docs/research/2027-01-Sign-In-Decision.md`).
 - Keep curated wiki/learning content in the API boundary and preserve reusable content contracts for a future React Native client.
 - Run focused validation appropriate to the change. See the root README for local app commands and `.github/ISSUE_WORKFLOW.md` for CI/story checks.

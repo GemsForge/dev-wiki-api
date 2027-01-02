@@ -123,6 +123,7 @@ As a learner, I want small rewards for real progress.
 ### E0. Spike: identity packages (#55)
 As a developer, I want the shortest safe path to accounts so I don't build identity by hand.
 - Confirms ASP.NET Core Identity with `MapIdentityApi` (cookie mode), EF Core SQLite store for the Identity tables only, Resend for email, built-in rate limiting, React Hook Form + Zod on the web.
+- Decision record: [`2027-01-Sign-In-Decision.md`](../research/2027-01-Sign-In-Decision.md), which also compares Cloudflare Access.
 - Records the chosen packages and versions; adds "EF Core only for Identity tables; everything else uses Dapper" to `AGENTS.md`.
 
 ### E1. Sign-up, sign-in, sign-out (#56)
