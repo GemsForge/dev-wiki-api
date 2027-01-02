@@ -3,7 +3,7 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { Provider } from 'react-redux';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { deckReducer, rateCard } from '../decks/deckSlice';
+import { progressReducer, rateCard } from '../progress/progressSlice';
 import { mapReducer } from '../map/mapSlice';
 import { testStackGraph } from '../stack/stackGraph.fixture';
 import { stackGraphReducer } from '../stack/stackGraphSlice';
@@ -45,7 +45,7 @@ async function render(stack = ['C#', '.NET', 'Dapper']) {
       : path.startsWith('topics/') ? { slug: path.slice(7), title: 'Guide' } : conceptBody(path.slice(9));
     return { ok: !failing.has(path), status: 500, json: async () => body };
   }));
-  const store = configureStore({ reducer: { content: contentReducer, decks: deckReducer, map: mapReducer, stackGraph: stackGraphReducer, wiki: wikiReducer } });
+  const store = configureStore({ reducer: { content: contentReducer, map: mapReducer, progress: progressReducer, stackGraph: stackGraphReducer, wiki: wikiReducer } });
   store.dispatch(setStack(stack));
   store.dispatch(setScreen('map'));
   container = document.createElement('div'); document.body.append(container); root = createRoot(container);

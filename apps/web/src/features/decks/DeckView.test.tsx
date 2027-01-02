@@ -9,7 +9,9 @@ import { stackGraphReducer } from '../stack/stackGraphSlice';
 import { contentReducer } from '../wiki/contentSlice';
 import type { CardRarity } from '../wiki/types';
 import { openDeck, setOnlyMyStack, setStack, wikiReducer } from '../wiki/wikiSlice';
-import { deckReducer, nextCardIndex } from './deckSlice';
+import { progressReducer } from '../progress/progressSlice';
+import type { CardRating } from '../progress/reviewSchedule';
+import { nextCardIndex } from './nextCard';
 import { DeckView } from './DeckView';
 import css from './decks.css?raw';
 
@@ -24,7 +26,7 @@ const logic = {
   deck: { schemaVersion: 1, conceptId: 'logic', cards: [card(1, 'common'), card(2, 'rare'), card(3, 'epic')] },
 };
 
-const store = () => configureStore({ reducer: { content: contentReducer, decks: deckReducer, map: mapReducer, stackGraph: stackGraphReducer, wiki: wikiReducer } });
+const store = () => configureStore({ reducer: { content: contentReducer, map: mapReducer, progress: progressReducer, stackGraph: stackGraphReducer, wiki: wikiReducer } });
 let app: ReturnType<typeof store>; let root: Root; let container: HTMLDivElement; let concept: unknown; let conceptOk: boolean;
 
 const find = <T extends HTMLElement>(selector: string) => container.querySelector<T>(selector)!;

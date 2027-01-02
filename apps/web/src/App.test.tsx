@@ -5,7 +5,7 @@ import { Provider } from 'react-redux';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
 import { checkReducer } from './features/check/checkSlice';
-import { deckReducer } from './features/decks/deckSlice';
+import { progressReducer } from './features/progress/progressSlice';
 import { mapReducer } from './features/map/mapSlice';
 import { testStackGraph } from './features/stack/stackGraph.fixture';
 import { stackGraphReducer } from './features/stack/stackGraphSlice';
@@ -30,7 +30,7 @@ const conceptBody = (id: string) => ({
   deck: { schemaVersion: 1, conceptId: id, cards: [{ id: `${id}-1`, number: 1, rarity: 'common', question: `${id} question?`, answer: 'Sample.', flowSteps: ['a', 'b'], whereYoullFindIt: [] }] },
 });
 
-const store = () => configureStore({ reducer: { account: accountReducer, check: checkReducer, content: contentReducer, decks: deckReducer, map: mapReducer, stackGraph: stackGraphReducer, theme: themeReducer, wiki: wikiReducer } });
+const store = () => configureStore({ reducer: { account: accountReducer, check: checkReducer, content: contentReducer, map: mapReducer, progress: progressReducer, stackGraph: stackGraphReducer, theme: themeReducer, wiki: wikiReducer } });
 let root: Root; let container: HTMLDivElement; let fetchMock: ReturnType<typeof vi.fn>; let app: ReturnType<typeof store>;
 
 const tab = (name: string) => [...container.querySelectorAll<HTMLButtonElement>('.primary-nav button')].find((button) => button.textContent === name)!;
