@@ -1,11 +1,11 @@
 # Decision: how people sign in to Dev Wiki
 
-- **Status:** Proposed, 2 Jan 2027. Waiting for the owner's choice. Story: [#55](https://github.com/GemsForge/dev-wiki-api/issues/55).
+- **Decided:** the owner chose A, Dev Wiki's own accounts, on 1 Jan 2027 on a decision card in the [project thread](https://claude.ai/code/project/chan_01TVU4kYLQeY8LKZXJmbsZKE?thread=cmsg_01TVU4kYLQeY8LKZXJmbsZKE6uEL5Aqu4Vb9syVeRK5Dei). Story: [#55](https://github.com/GemsForge/dev-wiki-api/issues/55).
 - **Scope:** sign-in only. The API stays ASP.NET Core ([#62](https://github.com/GemsForge/dev-wiki-api/issues/62)).
 
 ## 1. The short answer
 
-- **Recommended: A, ASP.NET Core Identity.** Dev Wiki keeps its own accounts, in its own SQLite file.
+- **Chosen: A, ASP.NET Core Identity.** Dev Wiki keeps its own accounts, in its own SQLite file.
 - **Why:** the goal is a public visitor who tries the app as a guest and then signs up ([product direction](../Product-Direction.md)). Cloudflare Access stops new people at 50 users on the free plan, then costs $7 per user per month.
 - **What it costs us:** more to build, and passwords to look after.
 - **Until launch:** Access stays in front of the test sites, so testers pass the Access PIN first and then sign in to Dev Wiki.
@@ -27,7 +27,7 @@
 
 - **When B would win:** if Dev Wiki stays a private tool for a small, known group, B is the better choice.
 
-## 3. What the decision means if A is chosen
+## 3. What the decision means
 
 **Packages and versions** (checked on NuGet and npm, 2 Jan 2027)
 
@@ -42,7 +42,7 @@
 | `@hookform/resolvers` | 7.1.2 | Connects the two |
 
 - **No extra package:** rate limiting, anti-forgery and roles ship with ASP.NET Core. Resend needs one HTTP call, so its pre-1.0 .NET package (0.34.0) isn't needed.
-- **Data access:** EF Core only for Identity tables; everything else uses Dapper. This PR adds that rule to `AGENTS.md`.
+- **Data access:** EF Core only for Identity tables; everything else uses Dapper. `AGENTS.md` carries the rule.
 
 **Rules for the build stories** (each came from the test or the code)
 
@@ -63,7 +63,7 @@
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"fontFamily":"Comfortaa, Verdana, sans-serif","fontSize":"15px","background":"#ffffff","textColor":"#1f2a22","primaryColor":"#f4f4f2","primaryTextColor":"#1f2a22","primaryBorderColor":"#365e3c","secondaryColor":"#ffffff","secondaryTextColor":"#1f2a22","secondaryBorderColor":"#5f6b66","tertiaryColor":"#ffffff","tertiaryTextColor":"#1f2a22","tertiaryBorderColor":"#5f6b66","lineColor":"#365e3c","clusterBkg":"#ffffff","clusterBorder":"#5f6b66","titleColor":"#1f2a22","edgeLabelBackground":"#ffffff","nodeTextColor":"#1f2a22","cScale0":"#365e3c","cScaleLabel0":"#ffffff","cScale1":"#e3ede4","cScaleLabel1":"#1f2a22","cScale2":"#f4f4f2","cScaleLabel2":"#1f2a22","cScale3":"#e3ede4","cScaleLabel3":"#1f2a22","cScale4":"#f4f4f2","cScaleLabel4":"#1f2a22","cScale5":"#e3ede4","cScaleLabel5":"#1f2a22","cScale6":"#f4f4f2","cScaleLabel6":"#1f2a22","cScale7":"#e3ede4","cScaleLabel7":"#1f2a22","cScale8":"#f4f4f2","cScaleLabel8":"#1f2a22","cScale9":"#e3ede4","cScaleLabel9":"#1f2a22","cScale10":"#f4f4f2","cScaleLabel10":"#1f2a22","cScale11":"#e3ede4","cScaleLabel11":"#1f2a22","cScalePeer0":"#365e3c","cScalePeer1":"#365e3c","cScalePeer2":"#365e3c","cScalePeer3":"#365e3c","cScalePeer4":"#365e3c","cScalePeer5":"#365e3c","cScalePeer6":"#365e3c","cScalePeer7":"#365e3c","cScalePeer8":"#365e3c","cScalePeer9":"#365e3c","cScalePeer10":"#365e3c","cScalePeer11":"#365e3c","cScaleInv0":"#365e3c","cScaleInv1":"#365e3c","cScaleInv2":"#365e3c","cScaleInv3":"#365e3c","cScaleInv4":"#365e3c","cScaleInv5":"#365e3c","cScaleInv6":"#365e3c","cScaleInv7":"#365e3c","cScaleInv8":"#365e3c","cScaleInv9":"#365e3c","cScaleInv10":"#365e3c","cScaleInv11":"#365e3c"},"flowchart":{"curve":"linear","padding":14,"nodeSpacing":36,"rankSpacing":44,"htmlLabels":true,"wrappingWidth":300,"useMaxWidth":false},"themeCSS":".cluster-label, .cluster-label span, .titleText, .section text, b, strong { font-family: Georgia, 'Times New Roman', serif; } .cluster-label span { font-weight: 700; } .edgeLabel { color: #5f6b66; } .eventWrapper { filter: none; }","timeline":{"useMaxWidth":false,"padding":8}}}%%
-%% title: Order of work if A is chosen
+%% title: Order of work
 %% caption: The .NET move comes first, and Access leaves the web address only at public launch.
 flowchart TB
   A["<b>Move to .NET 10</b><br/>new story"]:::key --> B["<b>Accounts and proxy</b><br/>#56 with #60"]
@@ -80,13 +80,13 @@ flowchart TB
 
 **Caption:** the .NET move comes first, and Access leaves the web address only at public launch.
 
-## 4. What the decision means if B is chosen
+## 4. What B would have needed
 
 - **Package:** `Microsoft.AspNetCore.Authentication.JwtBearer`. Version 10.0.16 pulls in `Microsoft.Bcl.Cryptography` 10.0.2, which has a [high severity advisory](https://github.com/advisories/GHSA-jhxf-6qff-p2jg), so pin a fixed version.
 - **Access application and policy:** the existing application on each web address, with an Allow policy for the tester emails. The API address keeps its service-token policy.
 - **Token checks:** RS256 signature from the team's `/cdn-cgi/access/certs`, matched by key ID; issuer is the team domain; audience is the web application's AUD tag; not expired. Keys rotate every 6 weeks, so never hard-code one.
 - **Use a second header:** the API sits behind its own Access application, whose token describes the proxy's service token: no email and an empty `sub`. The proxy would send the person's token separately, for example as `X-DevWiki-User-Assertion`. *This is read from the docs and the proxy code, not tested on the live site.*
-- **Still to do:** repeat the test below with a real Access token.
+- **Not done:** repeat the test below with a real Access token.
 
 ## 5. What was tested
 
@@ -119,8 +119,9 @@ flowchart TB
 
 ## 8. Next steps
 
-- **To do (owner):** choose A or B.
-- **To do (agent, then):** record the choice here, update #56 to #58 and #60, and propose the .NET 10 story.
+- **Decided:** A. Stories #56, #57, #58 and #60 point here for their rules.
+- **To do (owner):** approve a story to move the API to .NET 10, which comes before #56.
+- **To do (later):** a story for email confirmation and password reset, before public launch.
 
 ## 9. Sources
 
