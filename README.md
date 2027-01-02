@@ -163,6 +163,7 @@ Card ratings last between visits (#52): in the account when signed in, and in th
 
 - **Account:** the `CardProgress` table in the same SQLite file, one row per learner and card. Deleting an account deletes its rows. Every query takes the learner from the session cookie, never from the request.
 - **Guest:** `devwiki.progress` in the browser's local storage, in the same shape as the API's list. Signing in leaves it alone.
+- **Moving guest ratings:** after sign-up or sign-in, the account screen asks whether to move them into the account (#58). It never does so unasked, because on a shared computer they can be someone else's. The browser's copy goes only once the account has saved it, and "Not now" keeps the offer on the account screen.
 - **Schedule:** "Still learning" is due straight away, "Almost" tomorrow, and "Got it" after 3, 7, 14, then 30 days. The web app works it out in `apps/web/src/features/progress/reviewSchedule.ts`, and the API only stores the result.
 - **Counting up:** "Got it" moves a card along only when the card was due, so rating it twice in one evening changes nothing.
 - **When a save fails:** a message under the header offers a retry. Until then the rating lasts as long as the page is open.

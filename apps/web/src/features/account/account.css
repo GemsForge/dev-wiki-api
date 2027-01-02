@@ -16,4 +16,9 @@
 .account-switch { margin:var(--space-4) 0 0; color:var(--muted); font-size:var(--fs-small); }
 .account-email { color:var(--ink); overflow-wrap:anywhere; }
 .account-panel > .text-button { display:block; margin-top:var(--space-3); }
+.move-progress { margin-bottom:var(--space-4); padding:var(--space-4); border:1px solid var(--line); border-radius:var(--radius-card); background:var(--surface); }
+.move-progress h2 { margin:0; font:800 var(--fs-h3) var(--font-heading); }
+.move-progress p { margin:var(--space-1) 0 var(--space-3); font-size:var(--fs-body); line-height:1.5; }
 @media (pointer:coarse), (max-width:680px) { .account-panel .text-button { min-height:var(--target-touch); } }
+/* Room for the heading’s focus ring. */
+.account-panel .page-lede { margin-top:var(--space-2); }

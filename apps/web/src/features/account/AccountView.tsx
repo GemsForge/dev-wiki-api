@@ -4,9 +4,13 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { StudyFrame } from '../frame/StudyFrame';
+import { readGuestProgress } from '../progress/guestProgress';
 import { closeAccount } from '../wiki/wikiSlice';
 import { postAccount, type Credentials } from './accountApi';
 import { fetchSession } from './accountSlice';
+import { MoveGuestProgress } from './MoveGuestProgress';
+
+const guestCardCount = () => Object.keys(readGuestProgress()).length;
 
 type FormMode = 'signIn' | 'create';
 
@@ -43,7 +47,8 @@ function AccountForm({ mode, email, onEmailChange }: { mode: FormMode; email: st
       return;
     }
     await dispatch(fetchSession());
-    dispatch(closeAccount());
+    // Stay when there is progress to move: the account screen now offers it (#58).
+    if (guestCardCount() === 0) dispatch(closeAccount());
   }
 
   return (
@@ -78,19 +83,25 @@ export function AccountView() {
   const [mode, setMode] = useState<FormMode>('signIn');
   const [typedEmail, setTypedEmail] = useState('');
   const [signedOut, setSignedOut] = useState(false);
+  const [moved, setMoved] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const headingRef = useRef<HTMLHeadingElement>(null);
   const title = status === 'signedIn' ? 'Your account' : status === 'unavailable' ? 'Sign-in isn’t available' : copy[mode].title;
   const previousTitle = useRef(title);
+  const guestCards = status === 'signedIn' ? guestCardCount() : 0;
+
+  function focusHeading() {
+    if (!headingRef.current) return;
+    headingRef.current.tabIndex = -1;
+    headingRef.current.focus();
+  }
 
   // The page changes in place, so a new heading takes focus, as it does for a new screen (App.tsx).
   useEffect(() => {
     if (previousTitle.current === title) return;
     previousTitle.current = title;
-    if (!headingRef.current) return;
-    headingRef.current.tabIndex = -1;
-    headingRef.current.focus();
+    focusHeading();
   }, [title]);
 
   async function signOut() {
@@ -102,6 +113,7 @@ export function AccountView() {
     else {
       setMode('signIn');
       setSignedOut(true);
+      setMoved(false);
       await dispatch(fetchSession());
     }
     setBusy(false);
@@ -119,7 +131,7 @@ export function AccountView() {
       <section className="continue-panel" aria-labelledby="account-about-title">
         <h2 id="account-about-title">{status === 'signedIn' ? 'Good to know' : 'You don’t need an account'}</h2>
         {status !== 'signedIn' && <p>The map, decks and checks all work without one.</p>}
-        <p>{status === 'signedIn' ? 'Your card ratings are kept in your account, so they’re there on any device.' : 'Without one, your card ratings stay in this browser. An account keeps its own.'}</p>
+        <p>{status === 'signedIn' ? 'Your card ratings are kept in your account, so they’re there on any device.' : 'Without one, your card ratings stay in this browser. After you sign in, you can move them into your account.'}</p>
         <p>Dev Wiki can’t reset a forgotten password yet, so keep yours in a password manager.</p>
       </section>
     }>
@@ -130,8 +142,9 @@ export function AccountView() {
             : status === 'unavailable' ? 'Dev Wiki couldn’t reach its accounts. You can keep studying without one.'
               : copy[mode].lede}</p>
         </div></div>
-        <p className="account-status" role="status">{signedOut && status === 'guest' ? 'You’re signed out.' : ''}</p>
-        {status === 'signedIn' && <button className="primary-button" type="button" aria-disabled={busy} onClick={signOut}>{busy ? 'Signing out…' : 'Sign out'}</button>}
+        <p className="account-status" role="status">{signedOut && status === 'guest' ? 'You’re signed out.' : moved && status === 'signedIn' ? 'Your progress is in your account now.' : ''}</p>
+        {guestCards > 0 && email && <MoveGuestProgress email={email} count={guestCards} onMoved={() => { setMoved(true); focusHeading(); }} />}
+        {status === 'signedIn' && <button className="secondary-button" type="button" aria-disabled={busy} onClick={signOut}>{busy ? 'Signing out…' : 'Sign out'}</button>}
         {status === 'unavailable' && <button className="primary-button" type="button" aria-disabled={busy} onClick={tryAgain}>{busy ? 'Checking…' : 'Try again'}</button>}
         {error && <p className="inline-error" role="alert">{error}</p>}
         {status === 'guest' && <>
@@ -139,7 +152,7 @@ export function AccountView() {
           <p className="account-switch">{mode === 'signIn' ? 'New to Dev Wiki?' : 'Already have an account?'}{' '}
             <button className="text-button" type="button" onClick={() => { setSignedOut(false); setMode(mode === 'signIn' ? 'create' : 'signIn'); }}>{mode === 'signIn' ? 'Create an account' : 'Sign in'}</button></p>
         </>}
-        <button className="text-button" type="button" onClick={() => dispatch(closeAccount())}>Back to studying</button>
+        <button className="text-button" type="button" onClick={() => dispatch(closeAccount())}>{guestCards > 0 ? 'Not now, back to studying' : 'Back to studying'}</button>
       </div>
     </StudyFrame>
   );

@@ -3,6 +3,8 @@ import { configureStore } from '@reduxjs/toolkit';
 import { createRoot, type Root } from 'react-dom/client';
 import { Provider } from 'react-redux';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { guestProgressKey, readGuestProgress } from '../progress/guestProgress';
+import { progressReducer } from '../progress/progressSlice';
 import { openAccount, setScreen, wikiReducer } from '../wiki/wikiSlice';
 import { AccountView } from './AccountView';
 import { sendChange } from './accountApi';
@@ -10,7 +12,7 @@ import { accountReducer, fetchSession } from './accountSlice';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-const store = () => configureStore({ reducer: { account: accountReducer, wiki: wikiReducer } });
+const store = () => configureStore({ reducer: { account: accountReducer, progress: progressReducer, wiki: wikiReducer } });
 let app: ReturnType<typeof store>; let root: Root; let container: HTMLDivElement;
 let signedInAs: string | null; let accountsReachable: boolean; let token: number;
 let answer: { status: number; body?: unknown };
@@ -31,7 +33,7 @@ beforeEach(async () => {
   vi.stubGlobal('fetch', vi.fn(async (url: string, init: RequestInit = {}) => {
     if (init.method === 'POST') {
       posts.push({ url, init });
-      if (answer.status === 204) signedInAs = url.endsWith('/logout') ? null : JSON.parse(init.body as string).email;
+      if (answer.status === 204) signedInAs = url.endsWith('/logout') ? null : url.endsWith('/progress') ? signedInAs : JSON.parse(init.body as string).email;
       return new Response(answer.body ? JSON.stringify(answer.body) : null, { status: answer.status });
     }
     token += 1;
@@ -44,7 +46,7 @@ beforeEach(async () => {
   await act(async () => { root.render(<Provider store={app}><AccountView /></Provider>); });
 });
 
-afterEach(async () => { await act(async () => root.unmount()); container.remove(); vi.unstubAllGlobals(); });
+afterEach(async () => { await act(async () => root.unmount()); container.remove(); localStorage.clear(); vi.unstubAllGlobals(); });
 
 describe('the account screen (#56)', () => {
   it('signs in with a fresh token, then goes back to the screen it was opened from', async () => {
@@ -132,5 +134,62 @@ describe('the account screen (#56)', () => {
     signedInAs = 'someone-else@example.test';
     await expect(sendChange('/v1/progress', { cards: [] }, 'learner@example.test')).rejects.toThrow();
     expect(posts).toHaveLength(1);
+  });
+});
+
+describe('moving guest progress into an account (#58)', () => {
+  const card = { cardId: 'request-1', rating: 'got', step: 1, ratedAt: '2027-01-02T09:00:00.000Z', dueAt: '2027-01-05T00:00:00.000Z' };
+  const offer = () => container.querySelector('.move-progress');
+  const signUp = async () => {
+    await press('Create an account');
+    await type('email', 'learner@example.test'); await type('password', 'four unrelated words');
+    await press('Create account');
+  };
+
+  beforeEach(() => localStorage.setItem(guestProgressKey, JSON.stringify({ cards: [card] })));
+
+  it('offers it after sign-up, and sends nothing until the learner says yes', async () => {
+    await signUp();
+    expect(app.getState().wiki.screen).toBe('account');
+    expect(offer()?.textContent).toContain('1 card was rated');
+    expect(document.activeElement).toBe(container.querySelector('h1'));
+    expect(posts).toHaveLength(1);
+
+    await press('Move my progress');
+    expect(posts[1].url).toMatch(/\/v1\/progress$/);
+    expect(JSON.parse(posts[1].init.body as string)).toEqual({ cards: [card] });
+    expect(readGuestProgress()).toEqual({});
+    expect(offer()).toBeNull();
+    expect(container.querySelector('.account-status')?.textContent).toBe('Your progress is in your account now.');
+    expect(document.activeElement).toBe(container.querySelector('h1'));
+  });
+
+  it('keeps the browser copy after "Not now", and offers it again on the account screen', async () => {
+    await signUp();
+    await press('Not now, back to studying');
+    expect(app.getState().wiki.screen).toBe('deck');
+    expect(Object.keys(readGuestProgress())).toEqual(['request-1']);
+    expect(posts).toHaveLength(1);
+    await act(async () => { app.dispatch(openAccount()); });
+    expect(offer()).toBeTruthy();
+  });
+
+  it('keeps the browser copy when the move fails, and can try again', async () => {
+    await signUp();
+    answer = { status: 500 };
+    await press('Move my progress');
+    expect(offer()?.querySelector('[role="alert"]')?.textContent).toContain('still in this browser');
+    expect(Object.keys(readGuestProgress())).toEqual(['request-1']);
+    answer = { status: 204 };
+    await press('Move my progress');
+    expect(readGuestProgress()).toEqual({});
+  });
+
+  it('sends nothing when another tab has signed in as someone else', async () => {
+    await signUp();
+    signedInAs = 'someone-else@example.test';
+    await press('Move my progress');
+    expect(posts).toHaveLength(1);
+    expect(Object.keys(readGuestProgress())).toEqual(['request-1']);
   });
 });
