@@ -162,7 +162,7 @@ Lively but meaningful, and never frantic.
 - **More than one right box:** where a part has several valid routes, each of its boxes counts as correct.
 - **Example:** for a request with an empty name, both `filter` and `service` are right, and the explanation names the other one.
 - **Samples only:** the cards, file names, progress and filter/service branch show the layout. Real content comes from the API, and the rule for collecting a card stays the one in #53 (across spaced reviews, not on the first "Got it").
-- **Look, decided (owner, 1 Jan 2027, [same thread](https://claude.ai/code/project/chan_01TVU4kYLQeY8LKZXJmbsZKE?thread=cmsg_01TVU4kYLQeY8LKZXJmbsZKETLrAoMJDUjgBuVjopdNcNV)):** these screens use this brief's colors and fonts, as in the prototype, and Dev Wiki stops following the theme picked in GemsForge Studio. This replaces the palette, heading font and Studio picker choices in #99. The app changes when #167 is built.
+- **Look, decided (owner, 1 Jan 2027, [same thread](https://claude.ai/code/project/chan_01TVU4kYLQeY8LKZXJmbsZKE?thread=cmsg_01TVU4kYLQeY8LKZXJmbsZKETLrAoMJDUjgBuVjopdNcNV)):** these screens use this brief's colors and fonts, as in the prototype, and Dev Wiki stops following the theme picked in GemsForge Studio. This replaces the palette, heading font and Studio picker choices in #99. Built in #167: the app's colors come from the `devwiki` theme in `@gemsforge/tokens`, copied to `design/tokens.css`.
 - **Build stories:** #167 (frame), #49 (map), #50 (decks), #51 (check).
 
 ## 7. Do / Never
@@ -223,7 +223,8 @@ These are suggestions, not the owner's decisions:
 - `design/devwiki-concept-map-redesign.html`: superseded as a layout by `design/prototype.html`. The earlier direction the owner liked: the dark map, flip card and check games. Keep its interactions (walk the map, flip and rate, match file → idea, "reject here" with an explanation). Its straight-line map is superseded by the schematic, its hard-shadow card by the collectible card, Its mist background stays.
 - `design/taste-picker.html` and `design/taste-picker-round2.html`: the options the owner chose from. Picked: T3, P1 (P3 second), C3, M2. Round 2 showed body and code fonts as "shared", which was a proposal; the owner later picked B5 Manrope and K1 IBM Plex Mono in `design/font-picker-body-code.html`.
 - `design/devwiki-redesign-concepts.html`: older exploration (Flashdeck, Trail, Lens).
-- `apps/web/src/styles.css`: the current app theme (Avenir, sage/gold). It predates this brief; follow the brief where they disagree.
+- `design/tokens.css`: this brief's colors as the app uses them, copied from the `devwiki` theme in GemsForge/ui by `Scripts/sync-design-tokens.mjs`. Never edit it by hand.
+- `apps/web/src/styles.css`: the app's styles. They use those tokens and the three fonts (#167).
 - A "minimal concept atlas" direction from Codex was rejected as a generic minimal website.
 
 ## 9. Glossary

@@ -2,8 +2,8 @@ import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { setThemeMode, type ThemeMode } from './themeSlice';
 
 /**
- * Light/dark control (System, Light, Dark; System by default). The colour
- * theme itself follows GemsForge Studio (#99), so it has no control here.
+ * Light/dark control (System, Light, Dark; System by default). The colors are
+ * the devwiki theme's in both modes (design/tokens.css, #167).
  */
 export function ThemeControl() {
   const dispatch = useAppDispatch();

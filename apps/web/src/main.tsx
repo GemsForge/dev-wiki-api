@@ -3,7 +3,8 @@ import { createRoot } from 'react-dom/client';
 import { Provider } from 'react-redux';
 import { App } from './App';
 import { store } from './app/store';
-import './site-themes.css';
+import '../../../design/tokens.css';
+import './fonts.css';
 import './styles.css';
 
 createRoot(document.getElementById('root')!).render(

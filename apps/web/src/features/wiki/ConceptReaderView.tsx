@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
+import { StudyFrame } from '../frame/StudyFrame';
 import { fetchConcept, fetchStacks } from './contentSlice';
 import { openConcept, setScreen, setStack } from './wikiSlice';
 import { translateStackSelection } from './stackTranslation';
@@ -71,11 +72,14 @@ export function ConceptReaderView() {
   }
 
   if (!current) {
-    return <main className="page-content"><p className="eyebrow">CONCEPT READER</p><h1>{conceptStatus === 'failed' ? 'This concept could not be loaded' : 'Opening concept'}</h1><p className="page-lede" role={conceptStatus === 'failed' ? 'alert' : 'status'}>{conceptError ?? 'Loading the guide and its examples…'}</p>{conceptStatus === 'failed' && <button className="primary-button" onClick={() => dispatch(fetchConcept(activeTopic))}>Try again <span aria-hidden="true">→</span></button>}</main>;
+    return <StudyFrame label="Concept reader"><p className="eyebrow">CONCEPT READER</p><h1>{conceptStatus === 'failed' ? 'This concept could not be loaded' : 'Opening concept'}</h1><p className="page-lede" role={conceptStatus === 'failed' ? 'alert' : 'status'}>{conceptError ?? 'Loading the guide and its examples…'}</p>{conceptStatus === 'failed' && <button className="primary-button" onClick={() => dispatch(fetchConcept(activeTopic))}>Try again <span aria-hidden="true">→</span></button>}</StudyFrame>;
   }
 
   return (
-    <main className="page-content concept-reader" tabIndex={0} aria-label="Concept reader">
+    <StudyFrame className="concept-reader" label="Concept reader" railLabel="Around this concept" rail={<>
+        {current.relatedConcepts.length > 0 && <section className="related-concepts"><p className="eyebrow">RELATED CONCEPTS</p><div>{current.relatedConcepts.map((id) => { const related = concepts.find((item) => item.id === id); return related ? <button type="button" className="secondary-button" key={id} onClick={() => { dispatch(openConcept(id)); dispatch(fetchConcept(id)); }}>{related.title} <span aria-hidden="true">→</span></button> : null; })}</div></section>}
+        <button className="text-button concept-back" onClick={() => dispatch(setScreen('map'))}>← Back to all concepts</button>
+    </>}>
       <div className="page-kicker"><span>CONCEPT READER</span><span className="kicker-line" /><span>{current.category.toUpperCase()}</span></div>
       <div className="learning-title"><div><p className="eyebrow">PROJECT CONCEPT</p><h1>{current.title}</h1><p className="page-lede">{current.summary}</p></div><span className="read-time">{current.readTimeMinutes} min read</span></div>
 
@@ -114,10 +118,7 @@ export function ConceptReaderView() {
             {translationNotice && <p ref={translationStatusRef} className="translation-message" role="status" tabIndex={-1}>{translationNotice}</p>}
           </section>
         </section> : <div className="empty-state"><strong>Concept overview</strong><p>Stack-specific code examples are being prepared. You can still explore the idea and how it fits into a project.</p></div>}
-
-        {current.relatedConcepts.length > 0 && <section className="related-concepts"><p className="eyebrow">RELATED CONCEPTS</p><div>{current.relatedConcepts.map((id) => { const related = concepts.find((item) => item.id === id); return related ? <button type="button" className="secondary-button" key={id} onClick={() => { dispatch(openConcept(id)); dispatch(fetchConcept(id)); }}>{related.title} <span aria-hidden="true">→</span></button> : null; })}</div></section>}
-        <button className="text-button concept-back" onClick={() => dispatch(setScreen('map'))}>← Back to all concepts</button>
       </article>
-    </main>
+    </StudyFrame>
   );
 }
