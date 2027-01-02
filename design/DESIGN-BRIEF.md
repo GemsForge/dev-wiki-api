@@ -168,7 +168,11 @@ Lively but meaningful, and never frantic.
 - **Map as built (implementation, #49):** `apps/web/src/features/map/` draws the parts, routes and layers the API returns. Three things differ from the prototype's samples:
   - **Routes:** the API has no filter and service boxes. Its other routes (a controller, or answering without storage) are dashed wires with a label.
   - **Layers:** the API's layer notes are full sentences, so each trace has a pad per part and the notes for the selected part sit below the map.
-  - **Progress:** a part lights once its guide or overview has been opened this visit. The card decks (#50) and saved progress (#52) replace that rule in `mapProgress.ts`.
+  - **Progress:** a part lights once every card in its deck is rated "Got it" this visit (#50). Saved progress (#52) supplies that later, in `mapProgress.ts`.
+- **Decks as built (implementation, #50):** `apps/web/src/features/decks/` shows one card at a time. Three things differ from the prototype's samples:
+  - **Card names:** the API's cards have a question but no short name, so the set lists the questions.
+  - **Ratings, not collecting:** the set says how each card was rated this visit. Collecting a card is #53.
+  - **Guides:** "Read the guide" or "Read the overview" in the rail keeps the written lessons one step from their deck.
 - **Build stories:** #167 (frame), #170 (fit), #173 (shared sizes), #49 (map), #50 (decks), #51 (check).
 
 ## 7. Do / Never

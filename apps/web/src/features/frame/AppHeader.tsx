@@ -1,7 +1,8 @@
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { ThemeControl } from '../theme/ThemeControl';
-import { fetchTopic } from '../wiki/contentSlice';
-import { openTopic, setMode, setScreen } from '../wiki/wikiSlice';
+import { useProjectMap } from '../map/useProjectMap';
+import { useOpenStudy } from '../wiki/useOpenStudy';
+import { openDeck, setScreen } from '../wiki/wikiSlice';
 import { currentSection, type StudySection } from './sections';
 
 const tabs: { id: StudySection; label: string }[] = [
@@ -13,29 +14,20 @@ const tabs: { id: StudySection; label: string }[] = [
 /**
  * The app header: Map, Decks and Check, then the stack and light or dark (#167).
  *
- * Until the card decks (#50) and map checks (#51) exist, Decks opens the current guide and Check opens
- * that guide's questions, so no tab leads to an empty page.
+ * Decks opens the last deck of this visit, or the next part's. Until the map checks (#51) exist, Check opens
+ * the current guide's questions, so no tab leads to an empty page.
  */
 export function AppHeader() {
   const dispatch = useAppDispatch();
-  const { screen, stack, activeTopic, activeMode, topicProgress } = useAppSelector((state) => state.wiki);
-  const { topic, status } = useAppSelector((state) => state.content);
+  const { screen, stack, activeMode, lastDeckId } = useAppSelector((state) => state.wiki);
+  const { nextPart } = useProjectMap();
+  const { openCheck } = useOpenStudy();
   const section = currentSection(screen, activeMode);
-
-  function openGuide(target: 'decks' | 'check') {
-    const onGuide = screen === 'topic' || screen === 'learning';
-    const slug = onGuide && activeTopic ? activeTopic : stack.includes('Swift') ? 'swift-api-entry-point' : 'program-entry-point';
-    const mode = onGuide ? activeMode : topicProgress[slug]?.activeMode ?? 'read';
-    if (!onGuide) dispatch(openTopic(slug));
-    // Decks keeps a practice session that is under way; it only leaves the questions.
-    if (target === 'check') dispatch(setMode('quiz'));
-    else if (mode === 'quiz') dispatch(setMode('read'));
-    if (topic?.slug !== slug || status !== 'succeeded') dispatch(fetchTopic(slug));
-  }
 
   function open(target: StudySection) {
     if (target === 'map') dispatch(setScreen('map'));
-    else openGuide(target);
+    else if (target === 'check') openCheck();
+    else dispatch(openDeck(lastDeckId ?? nextPart?.conceptId ?? 'entry-point'));
   }
 
   return (

@@ -19,7 +19,7 @@ export interface ConceptAction {
   planned: boolean;
 }
 
-export function resolveConceptAction(concept: WikiConceptSummary, selectedStack: string[]): ConceptAction {
+export function resolveConceptAction(concept: Pick<WikiConceptSummary, 'guideAvailability'>, selectedStack: string[]): ConceptAction {
   const matchingFamilies = stackFamilies.filter((family) => family.choices.some((choice) => selectedStack.includes(choice)));
   if (matchingFamilies.length > 1) {
     return { kind: 'overview', buttonLabel: 'Read overview ↗', statusMessage: 'Choose one stack family to see its guide availability.', planned: false };
