@@ -39,6 +39,7 @@ app.UseAuthorization();
 var repository = app.Services.GetRequiredService<IWikiContentRepository>();
 await repository.InitializeAsync();
 await app.Services.MigrateAccountsAsync();
+if (await AuthorCommand.TryRunAsync(app.Services, args, AuthorCommand.ReadHiddenPassword, Console.Out) is { } exitCode) return exitCode;
 
 app.MapGet("/health", HealthEndpoints.Get);
 // The same path the web app uses behind the Cloudflare proxy, so its version check also works locally (#61).
@@ -82,5 +83,7 @@ app.MapGet("/api/v1/maps/{projectType}", ProjectMapEndpoints.GetByProjectTypeAsy
 app.MapGet("/api/v1/technologies", TechnologyEndpoints.GetAllAsync);
 app.MapGet("/api/v1/technologies/{key}", TechnologyEndpoints.GetByKeyAsync);
 app.MapAccounts();
+app.MapAuthoring();
 
 app.Run();
+return 0;

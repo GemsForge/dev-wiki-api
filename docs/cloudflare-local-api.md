@@ -41,7 +41,7 @@ sequenceDiagram
 
 The browser calls `/api/...` on the same origin as the UI. The Pages Function adds the API service token and makes the request to the Tunnel. This avoids exposing a service token in JavaScript and avoids cross-origin browser CORS and Access-login redirects for API calls.
 
-The function passes on GET and HEAD requests, plus POST to the three account routes that change something (#56). For those:
+The function passes on GET and HEAD requests, plus POST to the three account routes that change something (#56) and to saved progress (#52). Author edits don't pass (#57). For those:
 
 - **Cookies:** only the API's own (`devwiki_session` and `devwiki_csrf`) pass, in both directions. Access cookies never reach the API.
 - **Origin:** a POST must come from the same site, or it gets a 403.

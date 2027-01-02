@@ -18,18 +18,26 @@ export async function getSession(): Promise<Session> {
 }
 
 /**
- * Signs in, signs up or signs out. Returns what went wrong, or null. The anti-forgery token changes whenever
- * someone signs in or out, in any tab, so each request gets a fresh one.
+ * Sends a change as the current visitor. The anti-forgery token changes whenever someone signs in or out, in any
+ * tab, so each request gets a fresh one. Pass the learner's email as `onlyAs` when the change belongs to them: if
+ * another tab has signed in as someone else, nothing is sent. Throws then, and when the API can't be reached; check
+ * `ok` for the rest.
  */
+export async function sendChange(path: string, body?: unknown, onlyAs?: string): Promise<Response> {
+  const { csrfToken, email } = await getSession();
+  if (onlyAs !== undefined && email !== onlyAs) throw new Error('Someone else is signed in now');
+  return fetch(`${apiBaseUrl}${path}`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'X-DevWiki-CSRF': csrfToken, ...(body !== undefined && { 'Content-Type': 'application/json' }) },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+}
+
+/** Signs in, signs up or signs out. Returns what went wrong, or null. */
 export async function postAccount(action: 'login' | 'register' | 'logout', credentials?: Credentials): Promise<AccountProblem | null> {
   try {
-    const { csrfToken } = await getSession();
-    const response = await fetch(`${apiBaseUrl}/v1/account/${action}`, {
-      method: 'POST',
-      credentials: 'include',
-      headers: { 'X-DevWiki-CSRF': csrfToken, ...(credentials && { 'Content-Type': 'application/json' }) },
-      body: credentials && JSON.stringify(credentials),
-    });
+    const response = await sendChange(`/v1/account/${action}`, credentials);
     if (response.ok) return null;
     const problem = (await response.json()) as Partial<AccountProblem> | null;
     return typeof problem?.message === 'string' ? { message: problem.message, field: problem.field ?? undefined } : { message: unreachable };

@@ -119,6 +119,9 @@ The Dev Wiki has its own look: the `devwiki` theme from `@gemsforge/tokens`, in 
 | POST | `/api/v1/account/register` | Create an account and sign in |
 | POST | `/api/v1/account/login` | Sign in |
 | POST | `/api/v1/account/logout` | Sign out |
+| PUT | `/api/v1/concepts/{id}` | Replace a concept (author) |
+| PUT | `/api/v1/concepts/{id}/deck` | Replace its cards (author) |
+| PUT | `/api/v1/concepts/{id}/checks` | Replace its checks (author) |
 
 ## Accounts
 
@@ -136,6 +139,27 @@ Accounts are optional: everything works as a guest (#56). The [sign-in decision]
 **Example:** `GET /session` answers `{"signedIn":false,"email":null,"csrfToken":"…"}`. Post `{"email":"learner@example.test","password":"four unrelated words"}` to `/register` with that token in the header and the API answers 204 and sets the cookie.
 
 **Change the account tables:** edit `services/api/Accounts/AccountDbContext.cs`, then run `dotnet ef migrations add <Name> --context AccountDbContext --output-dir Accounts/Migrations` in `services/api`. Everything else uses Dapper.
+
+## Roles
+
+- **Guest:** reads everything and changes nothing.
+- **Learner:** anyone who is signed in. Learners reach only their own data, because those routes take the learner from the session cookie and never from the request.
+- **Author:** also edits concepts, decks and checks. Edits stay when the API restarts.
+
+**Answers:** 401 for a guest, 403 for a learner without the role, and 400 without the anti-forgery token or with content that breaks a rule. A refused edit lists each reason and changes nothing.
+
+**Give or remove the Author role:** run this on the API's own computer. It asks for that account's password, because an email address alone proves nothing until emails are confirmed.
+
+```sh
+dotnet run --project services/api/DevWiki.Api.csproj -- make-author learner@example.test
+dotnet run --project services/api/DevWiki.Api.csproj -- remove-author learner@example.test
+```
+
+**Edit content:** there is no editing screen yet, and the Cloudflare proxy doesn't pass these routes on, so edits work only on the API's own computer. `PUT` takes the whole document, in the shape `GET /api/v1/concepts/{id}` returns.
+
+**Add a route:** use `MapLearnerGroup` or `MapAuthorGroup` in `services/api/Accounts/RoleEndpoints.cs`. A test fails when a route that changes data is open to guests.
+
+**Example:** a guest who sends `PUT /api/v1/concepts/entry-point/deck` gets a 401. A learner gets a 403. An author who sends a deck with no cards gets a 400 that says so.
 
 ## API version
 

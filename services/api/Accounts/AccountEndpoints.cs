@@ -40,19 +40,10 @@ public static class AccountEndpoints
         var account = app.MapGroup("/api/v1/account");
         account.MapGet("/session", GetSession);
 
-        var changes = account.MapGroup(string.Empty).AddEndpointFilter(RequireAntiforgeryToken);
+        var changes = account.MapGroup(string.Empty).RequireAntiforgeryToken();
         changes.MapPost("/register", RegisterAsync).RequireRateLimiting(AccountServices.RateLimitPolicy);
         changes.MapPost("/login", SignInAsync).RequireRateLimiting(AccountServices.RateLimitPolicy);
         changes.MapPost("/logout", SignOutAsync);
-    }
-
-    private static async ValueTask<object?> RequireAntiforgeryToken(
-        EndpointFilterInvocationContext context, EndpointFilterDelegate next)
-    {
-        var antiforgery = context.HttpContext.RequestServices.GetRequiredService<IAntiforgery>();
-        return await antiforgery.IsRequestValidAsync(context.HttpContext)
-            ? await next(context)
-            : Results.BadRequest(new AccountProblem("This page is out of date. Reload it, then try again."));
     }
 
     private static IResult GetSession(HttpContext context, IAntiforgery antiforgery)
