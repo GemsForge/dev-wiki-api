@@ -2,7 +2,7 @@ import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { ThemeControl } from '../theme/ThemeControl';
 import { useProjectMap } from '../map/useProjectMap';
 import { useOpenStudy } from '../wiki/useOpenStudy';
-import { openDeck, setScreen } from '../wiki/wikiSlice';
+import { openAccount, openDeck, setScreen } from '../wiki/wikiSlice';
 import { currentSection, type StudySection } from './sections';
 
 const tabs: { id: StudySection; label: string }[] = [
@@ -12,7 +12,7 @@ const tabs: { id: StudySection; label: string }[] = [
 ];
 
 /**
- * The app header: Map, Decks and Check, then the stack and light or dark (#167).
+ * The app header: Map, Decks and Check, then the stack, light or dark (#167), and the account (#56).
  *
  * Decks opens the last deck of this visit, or the next part's. Until the map checks (#51) exist, Check opens
  * the current guide's questions, so no tab leads to an empty page.
@@ -20,6 +20,7 @@ const tabs: { id: StudySection; label: string }[] = [
 export function AppHeader() {
   const dispatch = useAppDispatch();
   const { screen, stack, activeMode, lastDeckId } = useAppSelector((state) => state.wiki);
+  const account = useAppSelector((state) => state.account.status);
   const { nextPart } = useProjectMap();
   const { openCheck } = useOpenStudy();
   const section = currentSection(screen, activeMode);
@@ -41,6 +42,7 @@ export function AppHeader() {
           <span className="context-stack">{stack.length ? stack.slice(0, 3).join(' · ') : 'All stacks'}</span>
           <button className="context-edit" type="button" onClick={() => dispatch(setScreen('setup'))}>{stack.length ? 'Edit stack' : 'Choose stack'}</button>
           <ThemeControl />
+          {account !== 'loading' && <button className="context-edit" type="button" aria-current={screen === 'account' ? 'page' : undefined} onClick={() => dispatch(openAccount())}>{account === 'signedIn' ? 'Account' : 'Sign in'}</button>}
         </div>
       </div>
     </header>

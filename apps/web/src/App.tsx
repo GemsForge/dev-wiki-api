@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react';
-import { useAppSelector } from './app/hooks';
+import { useAppDispatch, useAppSelector } from './app/hooks';
+import { AccountView } from './features/account/AccountView';
+import { fetchSession } from './features/account/accountSlice';
 import { DeckView } from './features/decks/DeckView';
 import { AppHeader } from './features/frame/AppHeader';
 import { ThemeControl } from './features/theme/ThemeControl';
@@ -11,6 +13,7 @@ import { OnboardingView } from './features/wiki/OnboardingView';
 import { WikiHomeView } from './features/wiki/WikiHomeView';
 
 export function App() {
+  const dispatch = useAppDispatch();
   const { screen, activeTopic } = useAppSelector((state) => state.wiki);
   const themeMode = useAppSelector((state) => state.theme.mode);
   const { concept, conceptStatus, topic, status } = useAppSelector((state) => state.content);
@@ -53,10 +56,13 @@ export function App() {
     previousViewKey.current = viewKey;
   }, [viewKey, viewReady]);
 
+  useEffect(() => { dispatch(fetchSession()); }, [dispatch]);
+
   useEffect(() => {
     const viewTitle = screen === 'setup' ? 'Set up your field guide'
       : screen === 'map' ? 'Your system'
         : screen === 'deck' ? 'Decks'
+        : screen === 'account' ? 'Your account'
         : screen === 'concept' ? (conceptStatus === 'succeeded' && concept?.id === activeTopic ? concept.title : 'Concept reader')
           : (status === 'succeeded' && topic?.slug === activeTopic ? topic.title : 'Learning hub');
     document.title = `${viewTitle} — Dev Wiki`;
@@ -87,7 +93,7 @@ export function App() {
     <div className="app-shell">
       <button className="skip-link" type="button" onClick={focusMainHeading}>Skip to main content</button>
       <AppHeader />
-      {screen === 'map' ? <WikiHomeView /> : screen === 'concept' ? <ConceptReaderView /> : screen === 'deck' ? <DeckView /> : <LearningHubView />}
+      {screen === 'map' ? <WikiHomeView /> : screen === 'concept' ? <ConceptReaderView /> : screen === 'deck' ? <DeckView /> : screen === 'account' ? <AccountView /> : <LearningHubView />}
     </div>
   );
 }

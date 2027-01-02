@@ -1,9 +1,11 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
-export type WikiScreen = 'setup' | 'map' | 'learning' | 'topic' | 'concept' | 'deck';
+export type WikiScreen = 'setup' | 'map' | 'learning' | 'topic' | 'concept' | 'deck' | 'account';
 
 interface WikiState {
   screen: WikiScreen;
+  /** Where the account screen was opened from, to go back to. */
+  accountReturn: WikiScreen;
   projectType: string;
   stack: string[];
   dismissedSuggestions: string[];
@@ -50,6 +52,7 @@ function saveProgress(state: WikiState) {
 
 const initialState: WikiState = {
   screen: 'setup',
+  accountReturn: 'map',
   projectType: 'api',
   stack: ['C#', '.NET'],
   dismissedSuggestions: [],
@@ -72,6 +75,13 @@ const wikiSlice = createSlice({
   reducers: {
     setScreen(state, action: PayloadAction<WikiScreen>) {
       state.screen = action.payload;
+    },
+    openAccount(state) {
+      if (state.screen !== 'account') state.accountReturn = state.screen;
+      state.screen = 'account';
+    },
+    closeAccount(state) {
+      state.screen = state.accountReturn;
     },
     setProjectType(state, action: PayloadAction<string>) {
       state.projectType = action.payload;
@@ -164,6 +174,8 @@ const wikiSlice = createSlice({
 
 export const {
   setScreen,
+  openAccount,
+  closeAccount,
   setProjectType,
   toggleStack,
   clearStack,
