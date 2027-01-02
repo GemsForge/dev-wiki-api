@@ -27,7 +27,7 @@ afterEach(async () => {
 
 describe('the API status message (#61)', () => {
   it('shows nothing when the API matches, and asks only once', async () => {
-    await open(health('1.1.0'));
+    await open(health('1.2.0'));
     expect(container.querySelector('.api-status')).toBeNull();
     expect(fetch).toHaveBeenCalledOnce();
   });
@@ -42,7 +42,7 @@ describe('the API status message (#61)', () => {
 
   it('goes away when the API is back, and moves focus to the page heading', async () => {
     await open(offline);
-    reply = health('1.1.0');
+    reply = health('1.2.0');
     button().focus();
     await act(async () => { button().click(); });
     expect(container.querySelector('.api-status')).toBeNull();

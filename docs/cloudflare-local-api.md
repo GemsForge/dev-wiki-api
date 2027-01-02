@@ -41,6 +41,12 @@ sequenceDiagram
 
 The browser calls `/api/...` on the same origin as the UI. The Pages Function adds the API service token and makes the request to the Tunnel. This avoids exposing a service token in JavaScript and avoids cross-origin browser CORS and Access-login redirects for API calls.
 
+The function passes on GET and HEAD requests, plus POST to the three account routes that change something (#56). For those:
+
+- **Cookies:** only the API's own (`devwiki_session` and `devwiki_csrf`) pass, in both directions. Access cookies never reach the API.
+- **Origin:** a POST must come from the same site, or it gets a 403.
+- **Visitor address:** the function sets `X-DevWiki-Client-IP`, so the API can limit sign-in tries per visitor. It replaces any value the browser sends. The API trusts this header, so its Tunnel hostname must accept only the service token.
+
 The API still has a configurable exact-origin CORS policy for direct local browser development. If you choose to call the Tunnel hostname directly from the browser instead, set `CORS_ALLOWED_ORIGINS` to the exact Pages origin and test the Access login flow from a real browser. Cross-origin preflight requests may fail when an Access login redirect is returned; use the same-origin proxy path above for the shared test setup.
 
 ## One-time setup
