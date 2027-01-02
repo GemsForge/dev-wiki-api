@@ -224,7 +224,7 @@ public sealed class WikiContentRepository(string connectionString) : IWikiConten
         return concept with
         {
             Deck = deckRow is null ? new ConceptDeck(SeedConceptDecks.CurrentSchemaVersion, id, []) : ToDeck(deckRow),
-            Checks = checksRow is null ? [] : ToChecks(checksRow).Checks
+            Checks = checksRow is null ? [] : SeedConceptChecks.FillInParts(ToChecks(checksRow).Checks)
         };
     }
 

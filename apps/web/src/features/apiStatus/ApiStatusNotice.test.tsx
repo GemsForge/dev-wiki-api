@@ -2,6 +2,7 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiStatusNotice } from './ApiStatusNotice';
+import { requiredApiVersion } from './apiVersion';
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -27,7 +28,7 @@ afterEach(async () => {
 
 describe('the API status message (#61)', () => {
   it('shows nothing when the API matches, and asks only once', async () => {
-    await open(health('1.2.0'));
+    await open(health(`${requiredApiVersion}.0`));
     expect(container.querySelector('.api-status')).toBeNull();
     expect(fetch).toHaveBeenCalledOnce();
   });
@@ -42,7 +43,7 @@ describe('the API status message (#61)', () => {
 
   it('goes away when the API is back, and moves focus to the page heading', async () => {
     await open(offline);
-    reply = health('1.2.0');
+    reply = health(`${requiredApiVersion}.0`);
     button().focus();
     await act(async () => { button().click(); });
     expect(container.querySelector('.api-status')).toBeNull();

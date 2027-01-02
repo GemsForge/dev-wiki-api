@@ -47,7 +47,7 @@ function Deck({ conceptId, cards, partName }: { conceptId: string; cards: Concep
   const ratings = useAppSelector((state) => state.decks.ratings);
   const { stacks, concepts } = useAppSelector((state) => state.content);
   const { parts, partStack } = useProjectMap();
-  const { openGuide, openCheck } = useOpenStudy();
+  const { openGuide } = useOpenStudy();
   const part = parts.find((item) => item.conceptId === conceptId);
   const concept = concepts.find((item) => item.id === conceptId);
   const hasGuide = concept && resolveConceptAction(concept, partStack(part?.id)).kind === 'guide';
@@ -105,7 +105,7 @@ function Deck({ conceptId, cards, partName }: { conceptId: string; cards: Concep
       </li>)}</ol>
       <p className="deck-count">{gotCount} of {cards.length} rated “Got it” this visit.</p>
       <button type="button" className="primary-button" onClick={() => { if (part) dispatch(selectPart(part.id)); dispatch(setScreen('map')); }}>See it on the map</button>
-      <button type="button" className="secondary-button" onClick={openCheck}>Check what you know</button>
+      <button type="button" className="secondary-button" onClick={() => dispatch(setScreen('check'))}>Check what you know</button>
       <button type="button" className="text-button" onClick={() => openGuide(conceptId, partStack(part?.id))}>{hasGuide ? 'Read the guide' : 'Read the overview'}</button>
     </>}>
       <PartStrip conceptId={conceptId} />

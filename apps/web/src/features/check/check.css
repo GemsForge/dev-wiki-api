@@ -1,0 +1,49 @@
+/* The Check screen (#51): the map takes the answers, with the question and the explanation beside it. Layout from design/prototype.html.
+   The question comes before the map and the explanation after it, in the page's order and on a phone. */
+.check-board { display:grid; grid-template-columns:minmax(0,1fr) 260px; grid-template-rows:auto auto auto 1fr; grid-template-areas:"heading ask" "sheet ask" "sheet tell" "sheet next"; gap:0 var(--space-7); align-items:start; }
+.check-heading { grid-area:heading; margin-bottom:14px; }
+.check-heading h1 { margin:0; font:800 var(--fs-h1)/1.1 var(--font-heading); letter-spacing:-.015em; color:var(--heading); }
+.check-message { grid-column:1; }
+.check-ask { grid-area:ask; display:grid; gap:var(--space-4); margin-bottom:var(--space-4); }
+.check-sheet { grid-area:sheet; min-width:0; }
+.check-feedback { grid-area:tell; }
+.check-next { grid-area:next; margin-top:var(--space-4); display:grid; gap:var(--space-2); }
+.check-next p,.check-none { margin:0; color:var(--muted); font-size:var(--fs-small); }
+
+.check-kinds { display:flex; gap:var(--space-1); padding:var(--space-1); border-radius:var(--radius-ctl); background:var(--surface-2); }
+.check-kinds button { flex:1; min-height:var(--control); padding:0 var(--space-2); border:0; border-radius:8px; background:transparent; font-size:var(--fs-small); font-weight:700; }
+.check-kinds button[aria-pressed="true"] { background:var(--surface); box-shadow:inset 0 0 0 1px var(--control-line); }
+.check-question { display:grid; gap:var(--space-2); }
+.check-question:focus:not(:focus-visible) { outline:none; }
+.check-question:focus-visible { outline:3px solid var(--focus); outline-offset:4px; border-radius:2px; }
+.check-question h2 { margin:0; font:400 var(--fs-small) var(--font-body); color:var(--muted); }
+.check-question p { margin:0; }
+.check-question .check-behavior { font:600 var(--fs-h2)/1.25 var(--font-heading); color:var(--heading); text-wrap:pretty; }
+
+.check-files,.check-jobs ul { list-style:none; margin:0; padding:0; display:grid; gap:var(--space-2); }
+.check-file,.check-job { width:100%; min-height:var(--target-touch); display:grid; align-content:center; gap:2px; padding:6px var(--space-3); text-align:left; border:2px solid var(--control-line); border-radius:var(--radius-ctl); background:var(--surface); color:var(--ink); overflow-wrap:anywhere; }
+.check-file:hover,.check-job:hover { background:var(--surface-2); }
+.check-file b { font:600 var(--fs-small) var(--font-code); }
+.check-file small,.check-job small { color:var(--muted); font-size:var(--fs-small); }
+.check-file code { font:400 var(--fs-meta) var(--font-code); white-space:pre-wrap; }
+.check-file[aria-pressed="true"] { border-color:var(--ink); background:var(--tint); }
+/* The same green as a correct part. It is light in both themes, so its text is always dark. */
+.check-file.matched,.check-job.job-right { border-color:var(--layer-testing); background:var(--layer-testing); color:var(--on-trail); }
+.check-file.matched small,.check-job.job-right small { color:var(--on-trail); }
+.check-job.job-wrong { border-color:var(--layer-security); }
+.check-job small { font-family:var(--font-code); }
+
+.part-box.part-right { border-color:var(--layer-testing); background:var(--layer-testing); color:var(--on-trail); animation:check-pop .3s; }
+.part-box.part-wrong { border:3px solid var(--layer-security); animation:check-shake .35s; }
+.check-sheet .part-note > span { display:block; }
+
+.check-feedback { min-height:88px; padding:var(--space-3) var(--space-4); border-left:4px solid transparent; border-radius:var(--radius-card); background:var(--surface-2); }
+.check-feedback.feedback-right { border-color:var(--layer-testing); }
+.check-feedback.feedback-wrong { border-color:var(--layer-security); }
+.check-feedback p { margin:2px 0 0; }
+
+@keyframes check-pop { 50% { transform:scale(1.06); } }
+@keyframes check-shake { 25% { transform:translateX(-5px); } 75% { transform:translateX(5px); } }
+@media (max-width:1000px) { .check-board { grid-template-columns:minmax(0,1fr) 210px; } }
+@media (max-width:680px) { .check-board { display:block; } .check-sheet { margin-bottom:var(--space-4); } }
+@media (prefers-reduced-motion: reduce) { .part-box.part-right,.part-box.part-wrong { animation:none; } }

@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import fonts from '../../fonts.css?raw';
 import schematic from '../../schematic.css?raw';
+import check from '../check/check.css?raw';
 import decks from '../decks/decks.css?raw';
 import styleSheet from '../../styles.css?raw';
 import tokens from '../../../../../design/tokens.css?raw';
 
-const styles = styleSheet + decks;
+const styles = styleSheet + check + decks;
 
 /** WCAG contrast between two #rrggbb colors. */
 function contrast(a: string, b: string): number {
@@ -62,7 +63,7 @@ describe('the devwiki theme (#167)', () => {
       expect(contrast(t['on-dark'], t['dark-hover']), 'part name').toBeGreaterThanOrEqual(4.5);
       for (const line of ['wire', 'trail', 'layer-security', 'layer-modularity', 'layer-testing']) expect(contrast(own[line], t.dark), line).toBeGreaterThanOrEqual(3);
     }
-    expect(contrast(own['on-trail'], own.trail)).toBeGreaterThanOrEqual(4.5);
+    for (const fill of ['trail', 'layer-testing']) expect(contrast(own['on-trail'], own[fill]), fill).toBeGreaterThanOrEqual(4.5);
     for (const text of ['on-card', 'on-card-muted']) expect(contrast(own[text], own['card-fill']), text).toBeGreaterThanOrEqual(4.5);
     for (const rarity of ['common', 'rare', 'epic', 'legendary']) expect(contrast(own['on-rarity'], own[`rarity-${rarity}`]), rarity).toBeGreaterThanOrEqual(4.5);
   });

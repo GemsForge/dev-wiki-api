@@ -1,7 +1,6 @@
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { ThemeControl } from '../theme/ThemeControl';
 import { useProjectMap } from '../map/useProjectMap';
-import { useOpenStudy } from '../wiki/useOpenStudy';
 import { openAccount, openDeck, setScreen } from '../wiki/wikiSlice';
 import { currentSection, type StudySection } from './sections';
 
@@ -14,21 +13,18 @@ const tabs: { id: StudySection; label: string }[] = [
 /**
  * The app header: Map, Decks and Check, then the stack, light or dark (#167), and the account (#56).
  *
- * Decks opens the last deck of this visit, or the next part's. Until the map checks (#51) exist, Check opens
- * the current guide's questions, so no tab leads to an empty page.
+ * Decks opens the last deck of this visit, or the next part's. Check opens the checks on the map (#51).
  */
 export function AppHeader() {
   const dispatch = useAppDispatch();
-  const { screen, stack, activeMode, lastDeckId } = useAppSelector((state) => state.wiki);
+  const { screen, stack, lastDeckId } = useAppSelector((state) => state.wiki);
   const account = useAppSelector((state) => state.account.status);
   const { nextPart } = useProjectMap();
-  const { openCheck } = useOpenStudy();
-  const section = currentSection(screen, activeMode);
+  const section = currentSection(screen);
 
   function open(target: StudySection) {
-    if (target === 'map') dispatch(setScreen('map'));
-    else if (target === 'check') openCheck();
-    else dispatch(openDeck(lastDeckId ?? nextPart?.conceptId ?? 'entry-point'));
+    if (target === 'decks') dispatch(openDeck(lastDeckId ?? nextPart?.conceptId ?? 'entry-point'));
+    else dispatch(setScreen(target));
   }
 
   return (
