@@ -95,7 +95,8 @@ const progressSlice = createSlice({
         if (state.problem === 'load') state.problem = null;
       })
       .addCase(loadAccountProgress.fulfilled, (state, { meta, payload }) => {
-        if (state.owner === meta.arg) switchTo(state, meta.arg, payload);
+        // A rating can be saved while this loads, and this answer may be from before it.
+        if (state.owner === meta.arg) state.cards = mergeProgress(payload, state.cards);
       })
       .addCase(loadAccountProgress.rejected, (state, { meta }) => {
         if (state.owner === meta.arg) state.problem = 'load';

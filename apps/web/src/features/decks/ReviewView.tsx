@@ -48,8 +48,8 @@ export function ReviewView() {
     return <StudyFrame className="deck-view" label="Review">
       <div className="deck-stage">
         {heading}
-        <p className="page-lede" role="status">{note && `${note} `}{loading ? 'Gathering your cards…'
-          : `Nothing is due for review. ${nextDue ? `Your next card comes back ${whenDue(nextDue, new Date())}.` : 'Rate a few cards in a deck, and they come back here when it’s time.'}`}</p>
+        <p className="page-lede" role="status">{loading ? 'Gathering your cards…'
+          : `${finished ? 'That’s every card for now.' : 'Nothing is due for review.'} ${nextDue ? `Your next card comes back ${whenDue(nextDue, new Date())}.` : 'Rate a few cards in a deck, and they come back here when it’s time.'}`}</p>
         <div><button type="button" className="primary-button" onClick={() => dispatch(setScreen('map'))}>Back to the map</button></div>
       </div>
     </StudyFrame>;

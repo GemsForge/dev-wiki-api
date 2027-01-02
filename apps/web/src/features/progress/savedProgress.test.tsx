@@ -13,7 +13,7 @@ import { themeReducer } from '../theme/themeSlice';
 import { contentReducer } from '../wiki/contentSlice';
 import { openDeck, setScreen, wikiReducer } from '../wiki/wikiSlice';
 import { guestProgressKey, readGuestProgress } from './guestProgress';
-import { progressReducer, rateCard } from './progressSlice';
+import { loadAccountProgress, progressReducer, rateCard } from './progressSlice';
 import { mergeProgress, parseProgress, schedule, type CardProgress, type CardProgressMap, type CardRating } from './reviewSchedule';
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -154,6 +154,16 @@ describe('saved progress (#52)', () => {
     expect(app.getState().progress.unsaved).toEqual({});
   });
 
+  it('keeps a rating that was saved while older progress was still loading', async () => {
+    api.email = learner;
+    await load();
+    const pending = loadAccountProgress.pending('late', learner);
+    await act(async () => { app.dispatch(pending); });
+    await rate('request-1', 'got');
+    await act(async () => { app.dispatch(loadAccountProgress.fulfilled({}, 'late', learner)); });
+    expect(ratings()).toEqual({ 'request-1': 'got' });
+  });
+
   it('offers a retry when saved progress cannot load', async () => {
     api.email = learner; api.failing = 'GET';
     api.accounts[learner] = { 'data-1': rated('data-1', 'got', 1) };
@@ -197,7 +207,7 @@ describe('the review queue (#52)', () => {
     expect(document.activeElement).toBe(find('.card-front'));
     await press(find('.card-front'));
     await press(button('Almost'));
-    expect(container.textContent).toContain('Nothing is due for review. Your next card comes back tomorrow.');
+    expect(container.textContent).toContain('That’s every card for now. Your next card comes back tomorrow.');
     expect(document.activeElement).toBe(find('h1'));
     expect(dueLink()).toBeNull();
   });
