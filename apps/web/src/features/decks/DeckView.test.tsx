@@ -8,7 +8,7 @@ import { testStackGraph } from '../stack/stackGraph.fixture';
 import { stackGraphReducer } from '../stack/stackGraphSlice';
 import { contentReducer } from '../wiki/contentSlice';
 import type { CardRarity } from '../wiki/types';
-import { openDeck, setStack, wikiReducer } from '../wiki/wikiSlice';
+import { openDeck, setOnlyMyStack, setStack, wikiReducer } from '../wiki/wikiSlice';
 import { deckReducer, nextCardIndex } from './deckSlice';
 import { DeckView } from './DeckView';
 import css from './decks.css?raw';
@@ -115,6 +115,14 @@ describe('the Decks screen (#50)', () => {
     expect(find('.own-stack').textContent).toContain('C# / .NETYour stack');
     await act(async () => { app.dispatch(setStack(['Swift'])); });
     expect([...container.querySelectorAll('.own-stack')].map((item) => item.textContent)).toEqual([expect.stringContaining('SwiftYour stack')]);
+  });
+
+  it('leaves out other stacks when only the learner\'s stack is shown (#48)', async () => {
+    app.dispatch(setOnlyMyStack(true));
+    await open();
+    expect([...container.querySelectorAll('.card-places li')].map((item) => item.textContent)).toEqual([expect.stringContaining('C# / .NET')]);
+    await act(async () => { app.dispatch(setStack(['Redux'])); });
+    expect(find('.card-places').textContent).toContain('No Redux example yet.');
   });
 
   it('opens a card from the set', async () => {

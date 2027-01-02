@@ -8,6 +8,8 @@ interface WikiState {
   accountReturn: WikiScreen;
   projectType: string;
   stack: string[];
+  /** Leaves out Peek and other stacks' examples. Off by default (#48). */
+  onlyMyStack: boolean;
   dismissedSuggestions: string[];
   activeTopic: string;
   /** The concept whose deck was open last this visit. */
@@ -55,6 +57,7 @@ const initialState: WikiState = {
   accountReturn: 'map',
   projectType: 'api',
   stack: ['C#', '.NET'],
+  onlyMyStack: false,
   dismissedSuggestions: [],
   activeTopic: 'program-entry-point',
   lastDeckId: null,
@@ -96,6 +99,9 @@ const wikiSlice = createSlice({
     },
     setStack(state, action: PayloadAction<string[]>) {
       state.stack = [...new Set(action.payload)];
+    },
+    setOnlyMyStack(state, action: PayloadAction<boolean>) {
+      state.onlyMyStack = action.payload;
     },
     addToStack(state, action: PayloadAction<string[]>) {
       state.stack = [...new Set([...state.stack, ...action.payload])];
@@ -180,6 +186,7 @@ export const {
   toggleStack,
   clearStack,
   setStack,
+  setOnlyMyStack,
   addToStack,
   dismissSuggestion,
   setMode,

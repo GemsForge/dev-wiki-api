@@ -238,22 +238,7 @@ main h1:focus-visible { outline:3px solid var(--focus); outline-offset:6px; }
 .related-concepts { padding:14px var(--space-4); border-radius:var(--radius-card); background:var(--surface-2); }
 .related-concepts > div { display:flex; flex-wrap:wrap; gap:var(--space-2); }
 .concept-back { justify-self:start; }
-.translation-panel { border-radius:var(--radius-card); margin-top:14px; padding:14px var(--space-4); background:var(--surface-2); border:1px solid var(--line); }
-.translation-panel h2 { margin:0; font:800 var(--fs-h3) var(--font-heading); }
-.translation-context,.translation-message,.translation-config { color:var(--muted); font-size:var(--fs-small); line-height:1.6; }
-.translation-context { margin:var(--space-1) 0 var(--space-2); }
-.translation-context strong,.translation-config strong { color:var(--ink); font-weight:600; }
-.translation-picker { width:max-content; margin-bottom:var(--space-3); }
-.translation-message { margin:10px 0; }
-.translation-review { margin-top:14px; padding-top:var(--space-3); border-top:1px solid var(--line); }
-.translation-review-heading { margin:0 0 10px; font:800 var(--fs-h3) var(--font-heading); }
-.translation-review-heading:focus,.translation-message:focus,.learning-step-heading:focus { outline:3px solid var(--focus); outline-offset:3px; }
-.translation-scenario { margin:0 0 var(--space-3); color:var(--muted); font-size:var(--fs-small); }
-.translation-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--space-3); }
-.translation-columns h3 { margin:0; font:800 var(--fs-lead) var(--font-heading); }
-.translation-columns .code-sample { height:calc(100% - 21px); min-height:130px; margin-bottom:0; }
-.translation-config { margin:14px 0; }
-.translation-actions { display:flex; justify-content:flex-end; gap:var(--space-2); }
+.learning-step-heading:focus { outline:3px solid var(--focus); outline-offset:3px; }
 
 /* A window with room for both panes never scrolls as a page (#170): a long guide scrolls in its own pane, under the
    header and beside the rail. Short windows and phones keep a normal page. */
@@ -326,7 +311,6 @@ main h1:focus-visible { outline:3px solid var(--focus); outline-offset:6px; }
   .schematic-detail dl { grid-template-columns:minmax(0,1fr); }
   .learning-title { align-items:start; }
   .example-heading { align-items:flex-start; flex-direction:column; }
-  .translation-columns { grid-template-columns:1fr; }
   .learning-tabs { gap:var(--space-4); }
   .learning-tab { gap:5px; font-size:var(--fs-small); }
   .learning-tab span { font-size:var(--fs-small); }
@@ -351,3 +335,7 @@ main h1:focus-visible { outline:3px solid var(--focus); outline-offset:6px; }
 .quiz-review li { margin:var(--space-3) 0; }
 pre code { background:none; padding:0; border-radius:0; font-size:inherit; }
 .lesson-code pre:focus,.quiz-panel pre:focus,.practice-panel pre:focus { outline:3px solid var(--focus); outline-offset:2px; }
+.own-stack-setting { display:inline-flex; align-items:center; gap:var(--space-2); min-height:var(--control); font-size:var(--fs-small); font-weight:600; }
+.own-stack-setting input { width:16px; height:16px; margin:0; accent-color:var(--accent); }
+.own-stack-hint { font-size:var(--fs-small); }
+@media (pointer: coarse) { .own-stack-setting { min-height:var(--target-touch); } }

@@ -3,9 +3,9 @@ import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { StudyFrame } from '../frame/StudyFrame';
 import { fetchDeck, selectPart } from '../map/mapSlice';
 import { useLoadProjectMap, useProjectMap } from '../map/useProjectMap';
+import { useHidesOtherStacks, useOwnStackKeys } from '../stack/useOwnStackKeys';
 import { fetchStacks } from '../wiki/contentSlice';
 import { resolveConceptAction } from '../wiki/guideSelection';
-import { chosenStackKeys } from '../wiki/stackTranslation';
 import type { ConceptCard } from '../wiki/types';
 import { useOpenStudy } from '../wiki/useOpenStudy';
 import { setScreen } from '../wiki/wikiSlice';
@@ -45,15 +45,14 @@ export function DeckView() {
 function Deck({ conceptId, cards, partName }: { conceptId: string; cards: ConceptCard[]; partName: string }) {
   const dispatch = useAppDispatch();
   const ratings = useAppSelector((state) => state.decks.ratings);
-  const stack = useAppSelector((state) => state.wiki.stack);
   const { stacks, concepts } = useAppSelector((state) => state.content);
-  const { parts, coverageOf, partStack } = useProjectMap();
+  const { parts, partStack } = useProjectMap();
   const { openGuide } = useOpenStudy();
   const part = parts.find((item) => item.conceptId === conceptId);
   const concept = concepts.find((item) => item.id === conceptId);
   const hasGuide = concept && resolveConceptAction(concept, partStack(part?.id)).kind === 'guide';
-  // The learner's picks, and what those bring with them, as the map labels its parts.
-  const ownStackKeys = [...chosenStackKeys(stack), ...(coverageOf(part?.id)?.technologies.map((technology) => technology.key) ?? [])];
+  const ownStackKeys = useOwnStackKeys();
+  const ownStackOnly = useHidesOtherStacks();
   const [index, setIndex] = useState(() => nextCardIndex(cards, ratings) ?? 0);
   const [flipped, setFlipped] = useState(false);
   // Counts ratings. It is part of the card's key, so the next card starts face up instead of turning over its answer.
@@ -113,7 +112,7 @@ function Deck({ conceptId, cards, partName }: { conceptId: string; cards: Concep
       <div className="deck-stage" onKeyDown={flipOnSpace}>
         <div className="deck-heading"><h1 className="deck-title">{partName} deck</h1><span>Card {index + 1} of {cards.length}</span></div>
         <FlipCard key={`${card.id}:${turn}`} card={card} partName={partName} flipped={flipped} onFlip={flip} focusOnMount={focusCard}
-          stackLabel={(key) => stacks.find((option) => option.key === key)?.label ?? key} ownStackKeys={ownStackKeys} />
+          stackLabel={(key) => stacks.find((option) => option.key === key)?.label ?? key} ownStackKeys={ownStackKeys} ownStackOnly={ownStackOnly} />
         <div className="deck-rating">
           {flipped ? <div role="group" aria-label="How well did you know it?">
             {(Object.keys(ratingLabels) as CardRating[]).map((rating) => <button type="button" key={rating} className={rating === 'got' ? 'secondary-button rate-got' : 'secondary-button'} onClick={() => rate(rating)}>{ratingLabels[rating]}</button>)}

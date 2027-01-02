@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { translateStackSelection } from './stackTranslation';
+import { noExampleYet, stackName } from './stackTranslation';
 
-describe('stack configuration translation', () => {
-  it('replaces the source implementation while preserving other selected tools', () => {
-    expect(translateStackSelection(['C#', '.NET', 'SQLite', 'Dapper'], ['csharp-dotnet'], 'swift'))
-      .toEqual(['SQLite', 'Dapper', 'Swift']);
+describe('naming stacks', () => {
+  it('uses the names the learner picks from', () => {
+    expect(stackName('csharp-dotnet')).toBe('C# / .NET');
+    expect(stackName('unknown-stack')).toBe('unknown-stack');
   });
 
-  it('does not change a selection when the target mapping is unsupported', () => {
-    expect(translateStackSelection(['C#', '.NET', 'SQLite'], ['csharp-dotnet'], 'unknown-stack'))
-      .toBeNull();
+  it('says when a concept has no example for a stack', () => {
+    expect(noExampleYet(['swift'])).toBe('No Swift example yet');
+    expect(noExampleYet(['dapper', 'sqlite', 'csharp-dotnet'])).toBe('No Dapper, SQLite or C# / .NET example yet');
   });
 });

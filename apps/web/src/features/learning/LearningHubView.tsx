@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { StudyFrame } from '../frame/StudyFrame';
+import { useHidesOtherStacks, useOwnStackKeys } from '../stack/useOwnStackKeys';
 import { fetchConcept, fetchTopic } from '../wiki/contentSlice';
 import { InlineCodeText } from '../wiki/InlineCodeText';
 import type { PracticeExercise, QuizQuestion, WikiTopic } from '../wiki/types';
@@ -10,6 +11,8 @@ export function LearningHubView() {
   const dispatch = useAppDispatch();
   const { topic, status, error, concepts } = useAppSelector((state) => state.content);
   const wiki = useAppSelector((state) => state.wiki);
+  const ownStackKeys = useOwnStackKeys();
+  const hidesOtherStacks = useHidesOtherStacks();
   const stepHeadingRef = useRef<HTMLHeadingElement>(null);
   const previousMode = useRef(wiki.activeMode);
   const [copiedSection, setCopiedSection] = useState<string | null>(null);
@@ -67,10 +70,10 @@ export function LearningHubView() {
       {concept && <button className="aside-link" onClick={() => { dispatch(openConcept(concept.id)); dispatch(fetchConcept(concept.id)); }}>Read the {concept.title} overview ↗</button>}
       <div className="aside-divider" /><p className="eyebrow">OTHER LESSONS</p>
       <ul className="other-lessons">{[
-        ['program-entry-point', 'What belongs in Program.cs?'],
-        ['swift-api-entry-point', 'Starting a Swift API'],
+        ['program-entry-point', 'What belongs in Program.cs?', 'csharp-dotnet'],
+        ['swift-api-entry-point', 'Starting a Swift API', 'swift'],
         ['project-startup-shortcuts', 'Start projects from the terminal'],
-      ].filter(([slug]) => slug !== topic.slug).map(([slug, title]) => <li key={slug}><button className="aside-link" onClick={() => { dispatch(openTopic(slug)); dispatch(fetchTopic(slug)); }}>{title}</button></li>)}</ul>
+      ].filter(([slug, , stackKey]) => slug !== topic.slug && (!hidesOtherStacks || !stackKey || ownStackKeys.includes(stackKey))).map(([slug, title]) => <li key={slug}><button className="aside-link" onClick={() => { dispatch(openTopic(slug)); dispatch(fetchTopic(slug)); }}>{title}</button></li>)}</ul>
     </div>}>
     <div className="page-kicker"><span>DECKS</span><span className="kicker-line" /><span>{topLabel}</span></div>
     <div className="learning-title"><div><h1>{heading}</h1><p className="page-lede"><InlineCodeText text={topic.summary} /></p></div><span className="read-time">{topic.readTimeMinutes} min read</span></div>

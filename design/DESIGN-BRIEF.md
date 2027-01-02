@@ -176,9 +176,12 @@ Lively but meaningful, and never frantic.
 - **Check as built (implementation, #51):** `apps/web/src/features/check/` asks the API's checks on the map. Five things differ from the prototype's samples:
   - **Order:** questions skip along the map instead of following it, because a part's questions are usually answered with that part.
   - **Wrong answers:** the explanation is the check's own, or what the chosen part does. It never names the right part.
-  - **Match files:** the files already matched are listed under their part. A check whose jobs name no part shows a plain list of jobs instead of the map.
+  - **Match files:** the files already matched are listed under their part. A check whose jobs name no part shows a plain list of jobs instead of the map. Files from other stacks always show, also with "Only show my stack" on.
   - **Phone:** the question sits above the map and the explanation below it. Keyboard and screen reader order is the same everywhere.
   - **Guide questions:** a guide's own quiz stays inside the guide, under Decks.
+- **Peek as built (implementation, #48):** on a concept's page, Peek opens another stack beside the learner's own and never changes their stack.
+  - **Without code:** most concepts have no code example yet, so Peek shows the API's note on what changes in that stack and says "No Swift example yet".
+  - **"Only show my stack":** it sits with the stack choices on the setup screen. It hides Peek, other stacks on card backs and lessons for other stacks.
 - **Build stories:** #167 (frame), #170 (fit), #173 (shared sizes), #49 (map), #50 (decks), #51 (check).
 
 ## 7. Do / Never
