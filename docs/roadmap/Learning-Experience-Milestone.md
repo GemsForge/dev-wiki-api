@@ -76,6 +76,13 @@ As a learner, I want to look at another stack without changing my workspace.
 
 ## C. Learning screens
 
+**Approved layout (owner, 1 Jan 2027):** `design/prototype.html`, described in section 6 of `design/DESIGN-BRIEF.md`. Build order: C0, C1, then C2 and C3.
+
+### C0. Map, decks and check frame (#167)
+As a learner, I want Map, Decks and Check in the header so I always know where I am.
+- One header, one main object and a side rail on every screen; no sidebar.
+- Existing concept guides stay reachable.
+
 ### C1. "Here's your system" map (#49)
 As a learner, I want my whole system on one screen.
 - The map renders as the schematic from the design brief, labeled in the learner's stack, with the three layers beneath and alternative routes visible.
@@ -91,6 +98,7 @@ As a learner, I want to flip through a concept's cards and rate how well I knew 
 ### C3. Check views (#51)
 As a learner, I want to take a concept's checks and see why each answer is right or wrong.
 - Match and place-it exercises, fully keyboard accessible, with explanations.
+- Both are answered by choosing a part on the map.
 
 ## D. Progress, collection, and badges
 

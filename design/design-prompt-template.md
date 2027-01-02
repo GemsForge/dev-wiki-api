@@ -6,7 +6,7 @@ Copy everything inside the fence, fill in the brackets, and paste it to Claude C
 You are designing for devwiki. Before anything else, read design/DESIGN-BRIEF.md in full.
 It is the source of truth and overrides your usual layout habits. Then look at
 design/taste-picker-round2.html (P1 colors and T3 font are the chosen look) and
-design/devwiki-concept-map-redesign.html (the interactions to keep).
+design/prototype.html (the approved layout and its interactions).
 
 Screen or flow to design: [e.g. onboarding stack picker → "Here's your system" map]
 What the learner is trying to do here: [one sentence]

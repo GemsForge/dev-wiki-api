@@ -16,6 +16,7 @@ Only these are the owner's decisions:
 | Colors | **P1, forest at night** (P3 second); light theme page is **`#FAFCFB`** (option C: near-white with P1's cool green-gray), not linen or beige | "fresh and soft. Coding is already difficult." |
 | Cards | **C3, collectible trading cards** | "cards worth collecting, knowledge worth obtaining" |
 | Map | **M2, circuit schematic** | "several ways to implement a concept" |
+| Layout | **Map, decks and check**, with checks answered on the map (`design/prototype.html`) | 1 Jan 2027, [Dev Wiki project thread](https://claude.ai/code/project/chan_01TVU4kYLQeY8LKZXJmbsZKE?thread=cmsg_01TVU4kYLQeY8LKZXJmbsZKETLrAoMJDUjgBuVjopdNcNV): "I like it", then "Yes, record it and plan the build" |
 | Interview answers | Mood: map leads, then playful study, then dev-tool sharp. Density: focus + side rail. Motion: lively feedback. Never: hero + 3 cards, same-size grids, dashboard chrome, marketing pages, emoji/stock icons, code-first screens, fake metrics | (multiple choice) |
 
 Everything else in this brief is **proposed** and marked as such: colors P1 doesn't define (epic violet, common frame, dark-mode variants), spacing, radius and the type scale. Treat proposals as defaults that the owner may still change. Never describe them as the owner's choice.
@@ -145,6 +146,24 @@ Lively but meaningful, and never frantic.
 - Responsive: the schematic scrolls or pans on small screens instead of collapsing into a list. The side rail moves below.
 - Accessible: visible 3px focus ring, Space to flip, every part on the schematic is a real button with a pressed state.
 
+### The approved layout (owner, 1 Jan 2027)
+
+**Decided:** `design/prototype.html` is the approved layout. Open it in a browser; `#map`, `#deck` and `#check` open each screen.
+
+| Screen | Leads | Side rail |
+|---|---|---|
+| **Map** | The schematic, labeled in the learner's stack, with learned wiring lit | The selected part's next card, its set count, and a button to the deck |
+| **Decks** | One large collectible card to flip and rate, under a small strip of the schematic | The cards in this set, and buttons to the map and the check |
+| **Check** | The same schematic, now the answer sheet: the learner picks the part | The question or the files to match, and the explanation |
+
+- **Header:** Map, Decks and Check, then the stack and light or dark. There is no sidebar.
+- **During a check:** progress colors and file labels are hidden, so the map can't give the answer away.
+- **More than one right box:** where a part has several valid routes, each of its boxes counts as correct.
+- **Example:** for a request with an empty name, both `filter` and `service` are right, and the explanation names the other one.
+- **Samples only:** the cards, file names, progress and filter/service branch show the layout. Real content comes from the API, and the rule for collecting a card stays the one in #53 (across spaced reviews, not on the first "Got it").
+- **To do:** the owner still has to choose the colors and fonts for these screens. The prototype uses this brief's look; the app has followed the GemsForge Studio themes and Georgia headings since #99. Don't treat approval of the layout as that choice.
+- **Build stories:** #167 (frame), #49 (map), #50 (decks), #51 (check).
+
 ## 7. Do / Never
 
 ### Do
@@ -199,7 +218,8 @@ These are suggestions, not the owner's decisions:
 
 ### Existing work in this repo
 
-- `design/devwiki-concept-map-redesign.html`: the earlier direction the owner liked: the dark map, flip card and check games. Keep its interactions (walk the map, flip and rate, match file → idea, "reject here" with an explanation). Its straight-line map is superseded by the schematic, its hard-shadow card by the collectible card, Its mist background stays.
+- `design/prototype.html`: the **approved layout** (section 6). Where it differs from the older files below, it wins.
+- `design/devwiki-concept-map-redesign.html`: superseded as a layout by `design/prototype.html`. The earlier direction the owner liked: the dark map, flip card and check games. Keep its interactions (walk the map, flip and rate, match file → idea, "reject here" with an explanation). Its straight-line map is superseded by the schematic, its hard-shadow card by the collectible card, Its mist background stays.
 - `design/taste-picker.html` and `design/taste-picker-round2.html`: the options the owner chose from. Picked: T3, P1 (P3 second), C3, M2. Round 2 showed body and code fonts as "shared", which was a proposal; the owner later picked B5 Manrope and K1 IBM Plex Mono in `design/font-picker-body-code.html`.
 - `design/devwiki-redesign-concepts.html`: older exploration (Flashdeck, Trail, Lens).
 - `apps/web/src/styles.css`: the current app theme (Avenir, sage/gold). It predates this brief; follow the brief where they disagree.
