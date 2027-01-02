@@ -115,7 +115,7 @@ flowchart TB
 ## 7. Alternatives not taken further
 
 - **Social sign-in only (GitHub or Google):** out of scope for milestone 2, and it shuts out learners without those accounts. Identity can add it later.
-- **Hosted identity services (Auth0, Clerk and similar):** not compared. The story limits the choice to A and B, and they would add a vendor.
+- **Hosted services:** Auth0, Clerk and similar were not compared. The story limits the choice to A and B, and they would add a vendor.
 
 ## 8. Next steps
 
