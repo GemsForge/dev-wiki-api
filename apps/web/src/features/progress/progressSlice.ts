@@ -34,12 +34,15 @@ export const saveAccountProgress = createAsyncThunk<{ stored: CardProgressMap; s
   'progress/save',
   async (email, { getState, rejectWithValue }) => {
     const cards = Object.values(getState().progress.unsaved);
-    // Another tab can sign out or switch accounts. These ratings must never land in someone else's.
-    const session = await getSession();
-    if (!session.signedIn || session.email !== email) return rejectWithValue('signedOut');
-    const response = await sendChange('/v1/progress', { cards });
-    if (!response.ok) throw new Error('Progress could not be saved');
-    return { stored: parseProgress(await response.json()), sent: cards };
+    try {
+      const response = await sendChange('/v1/progress', { cards }, email);
+      if (!response.ok) throw new Error('Progress could not be saved');
+      return { stored: parseProgress(await response.json()), sent: cards };
+    } catch (error) {
+      // Another tab can sign out or switch accounts, and then trying again won't help.
+      if ((await getSession()).email !== email) return rejectWithValue('signedOut');
+      throw error;
+    }
   },
   { condition: (email, { getState }) => {
     const { owner, saving, unsaved } = getState().progress;

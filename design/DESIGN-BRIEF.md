@@ -168,10 +168,10 @@ Lively but meaningful, and never frantic.
 - **Map as built (implementation, #49):** `apps/web/src/features/map/` draws the parts, routes and layers the API returns. Three things differ from the prototype's samples:
   - **Routes:** the API has no filter and service boxes. Its other routes (a controller, or answering without storage) are dashed wires with a label.
   - **Layers:** the API's layer notes are full sentences, so each trace has a pad per part and the notes for the selected part sit below the map.
-  - **Progress:** a part lights once every card in its deck is rated "Got it" this visit (#50). Saved progress (#52) supplies that later, in `mapProgress.ts`.
+  - **Progress:** a part lights once every card in its deck is rated "Got it" (#50), and stays lit between visits (#52).
 - **Decks as built (implementation, #50):** `apps/web/src/features/decks/` shows one card at a time. Three things differ from the prototype's samples:
   - **Card names:** the API's cards have a question but no short name, so the set lists the questions.
-  - **Ratings, not collecting:** the set says how each card was rated this visit. Collecting a card is #53.
+  - **Ratings, not collecting:** the set says how each card was rated. Collecting a card is #53.
   - **Guides:** "Read the guide" or "Read the overview" in the rail keeps the written lessons one step from their deck.
 - **Check as built (implementation, #51):** `apps/web/src/features/check/` asks the API's checks on the map. Five things differ from the prototype's samples:
   - **Order:** questions skip along the map instead of following it, because a part's questions are usually answered with that part.
@@ -179,6 +179,10 @@ Lively but meaningful, and never frantic.
   - **Match files:** the files already matched are listed under their part. A check whose jobs name no part shows a plain list of jobs instead of the map. Files from other stacks always show, also with "Only show my stack" on.
   - **Phone:** the question sits above the map and the explanation below it. Keyboard and screen reader order is the same everywhere.
   - **Guide questions:** a guide's own quiz stays inside the guide, under Decks.
+- **Review as built (implementation, #52):** `apps/web/src/features/progress/` keeps the ratings and decides when a card comes back.
+  - **Count:** "3 due for review" sits after Check in the header, and only shows when something is due. It opens one queue across all decks, longest due first.
+  - **Ring:** each part on the map has a small ring for its share of cards rated "Got it". It is hidden during a check.
+  - **No loss:** a card that is due again keeps its "Got it" and its part stays lit until the learner rates it lower.
 - **Peek as built (implementation, #48):** on a concept's page, Peek opens another stack beside the learner's own and never changes their stack.
   - **Without code:** most concepts have no code example yet, so Peek shows the API's note on what changes in that stack and says "No Swift example yet".
   - **"Only show my stack":** it sits with the stack choices on the setup screen. It hides Peek, other stacks on card backs and lessons for other stacks.

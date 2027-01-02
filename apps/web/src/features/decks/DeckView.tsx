@@ -3,7 +3,7 @@ import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { StudyFrame } from '../frame/StudyFrame';
 import { fetchDeck, selectPart } from '../map/mapSlice';
 import { useLoadProjectMap, useProjectMap } from '../map/useProjectMap';
-import { rateCard } from '../progress/progressSlice';
+import { guest, rateCard } from '../progress/progressSlice';
 import { isDue, ratingLabels, schedule, whenDue, type CardRating } from '../progress/reviewSchedule';
 import { resolveConceptAction } from '../wiki/guideSelection';
 import type { ConceptCard } from '../wiki/types';
@@ -41,7 +41,7 @@ export function DeckView() {
 function Deck({ conceptId, cards, partName }: { conceptId: string; cards: ConceptCard[]; partName: string }) {
   const dispatch = useAppDispatch();
   const progress = useAppSelector((state) => state.progress.cards);
-  const signedIn = useAppSelector((state) => state.account.status === 'signedIn');
+  const inBrowser = useAppSelector((state) => state.progress.owner === guest);
   const concepts = useAppSelector((state) => state.content.concepts);
   const { parts, partStack } = useProjectMap();
   const { openGuide } = useOpenStudy();
@@ -91,7 +91,7 @@ function Deck({ conceptId, cards, partName }: { conceptId: string; cards: Concep
           <span><b>{item.question.replace(/`/g, '')}</b><small><span className="card-rarity">{item.rarity}</span>, {describe(item.id)}</small></span>
         </button>
       </li>)}</ol>
-      <p className="deck-count">{gotCount} of {cards.length} rated “Got it”. Ratings are kept in {signedIn ? 'your account' : 'this browser'}.</p>
+      <p className="deck-count">{gotCount} of {cards.length} rated “Got it”. Ratings are kept in {inBrowser ? 'this browser' : 'your account'}.</p>
       <button type="button" className="primary-button" onClick={() => { if (part) dispatch(selectPart(part.id)); dispatch(setScreen('map')); }}>See it on the map</button>
       <button type="button" className="secondary-button" onClick={() => dispatch(setScreen('check'))}>Check what you know</button>
       <button type="button" className="text-button" onClick={() => openGuide(conceptId, partStack(part?.id))}>{hasGuide ? 'Read the guide' : 'Read the overview'}</button>

@@ -4,7 +4,7 @@ import { apiBaseUrl } from '../wiki/contentSlice';
  * The oldest API this web app works with, as major.minor. Raise it in the same change that starts using
  * something the API added (README, "API version").
  */
-export const requiredApiVersion = '1.4';
+export const requiredApiVersion = '1.5';
 
 /** An API from before the version check (#61) sends no version. It serves everything 1.0 promises. */
 const unversionedApi = '1.0';

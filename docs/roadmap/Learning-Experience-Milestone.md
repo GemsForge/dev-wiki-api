@@ -107,6 +107,7 @@ As a learner, I want missed cards to come back so I keep learning.
 - Ratings schedule cards for review; a "due for review" count shows in the header.
 - Each map part shows a progress ring.
 - Guests store progress in the browser; signed-in learners store it in the account.
+- Built: the schedule and where progress is kept are in the README, "Saved progress".
 
 ### D2. Card collection (#53)
 As a learner, I want mastered cards to join my collection.

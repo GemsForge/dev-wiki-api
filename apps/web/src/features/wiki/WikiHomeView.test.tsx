@@ -64,8 +64,8 @@ describe('the system map (#49)', () => {
   it('lists the parts in order, labeled in the learner\'s stack, with every route and layer', async () => {
     await render();
     expect(parts().map((item) => item.getAttribute('aria-label'))).toEqual([
-      'Request, any client: next up', 'Entry point, Program.cs: not started', 'Routing, C# / .NET: not started',
-      'Logic, HabitService.cs: not started', 'Data, HabitRepository.cs: not started', 'Response, C# / .NET: not started',
+      'Request, any client: next up, 0 of 3 cards known', 'Entry point, Program.cs: not started, 0 of 3 cards known', 'Routing, C# / .NET: not started, 0 of 3 cards known',
+      'Logic, HabitService.cs: not started, 0 of 3 cards known', 'Data, HabitRepository.cs: not started, 0 of 3 cards known', 'Response, C# / .NET: not started, 0 of 3 cards known',
     ]);
     expect(container.querySelectorAll('.wire')).toHaveLength(7);
     expect(container.querySelectorAll('.wire-alternative')).toHaveLength(2);
@@ -77,8 +77,8 @@ describe('the system map (#49)', () => {
   it('relabels the same map when the stack changes, and says what is missing', async () => {
     const store = await render();
     await act(async () => { store.dispatch(setStack(['Swift'])); });
-    expect(part('Logic').getAttribute('aria-label')).toBe('Logic, Swift: not started');
-    expect(part('Data').getAttribute('aria-label')).toBe('Data, not chosen yet: not started');
+    expect(part('Logic').getAttribute('aria-label')).toBe('Logic, Swift: not started, 0 of 3 cards known');
+    expect(part('Data').getAttribute('aria-label')).toBe('Data, not chosen yet: not started, 0 of 3 cards known');
   });
 
   it('shows the selected part\'s next card, set count and layer notes, but never the answer', async () => {
@@ -119,7 +119,7 @@ describe('the system map (#49)', () => {
 
   it('lights a part\'s wiring once every card is "Got it", and moves "you are here" on', async () => {
     const store = await render();
-    expect(container.querySelector('.schematic-progress')?.textContent).toBe('0 of 6 parts studied this visit. Next up: Request.');
+    expect(container.querySelector('.schematic-progress')?.textContent).toBe('0 of 6 parts studied. Next up: Request.');
     await act(async () => { got('request-1', 'request-2').forEach(store.dispatch); });
     expect(container.querySelectorAll('.wire-lit')).toHaveLength(0);
     expect(container.querySelector('.next-card')?.textContent).toContain('request question 3?');
