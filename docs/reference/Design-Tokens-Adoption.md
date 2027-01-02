@@ -21,7 +21,7 @@ node scripts/sync-design-tokens.ts --from ../ui --check  # fail if stale
 
 Why: no new dependency in the product build, the generated header records the package version and the GemsForge/ui commit, and `--check` shows drift. When the package is published, point `--from` at `node_modules/@gemsforge/tokens` and keep the script.
 
-The Dev Wiki does the same with `Scripts/sync-design-tokens.mjs` (one file, `design/tokens.css`, the `devwiki` theme only).
+The Dev Wiki does the same with `Scripts/sync-design-tokens.mjs` (one file, `design/tokens.css`, the `devwiki` theme only). Its text, control and spacing sizes come from the same file (#173). `designTokens.test.ts` fails when a fixed size that equals a token comes back.
 
 The tax platform's script (`scripts/sync-design-tokens.ts`) writes three files:
 
