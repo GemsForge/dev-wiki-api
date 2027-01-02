@@ -1,6 +1,6 @@
 # Reference: sharing a piece built in one app
 
-**What this is:** how a feature built inside one GemsForge app becomes a package that any site can install, using the PDF writer (`@gemsforge/pdf`) as the worked example. Added 2026-12-31. The [platform decision](https://github.com/GemsForge/platform/pull/346) is awaiting merge into staging.
+**What this is:** how a feature built inside one GemsForge app becomes a package that any site can install, using the PDF writer (`@gemsforge/pdf`) as the worked example. Added 2026-12-31. It follows [platform decision 0019](https://github.com/GemsForge/platform/blob/staging/decisions/0019-build-once-then-share.md).
 
 ## 1. The steps
 
