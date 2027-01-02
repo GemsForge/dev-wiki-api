@@ -232,7 +232,7 @@ main h1:focus-visible { outline:3px solid var(--focus); outline-offset:6px; }
 .example-picker select:focus-visible { outline:3px solid var(--focus); outline-offset:2px; }
 .example-scenario { margin:var(--space-2) 0 var(--space-1); color:var(--muted); font-size:var(--fs-body); line-height:1.6; }
 .example-caption { display:flex; justify-content:space-between; gap:var(--space-3); margin:7px 0 0; color:var(--muted); font-size:var(--fs-small); }
-.example-caption span { color:var(--muted); font:700 var(--fs-small) var(--font-body); }
+.example-caption .example-language { color:var(--muted); font:700 var(--fs-small) var(--font-body); }
 .empty-state { margin:var(--space-6) 0; padding:var(--space-4); background:var(--surface-2); color:var(--muted); font-size:var(--fs-body); line-height:1.6; }
 .empty-state p { margin:5px 0 0; }
 .related-concepts { padding:14px var(--space-4); border-radius:var(--radius-card); background:var(--surface-2); }
@@ -323,7 +323,7 @@ main h1:focus-visible { outline:3px solid var(--focus); outline-offset:6px; }
 }
 @media (prefers-reduced-motion: reduce) { *,*::before,*::after { scroll-behavior:auto!important; transition:none!important; } }
 .lesson-code { min-width:0; }
-.lesson-code .code-sample { white-space:pre; overflow-x:auto; overflow-wrap:normal; }
+.lesson-code .code-sample, .stack-example .code-sample { white-space:pre; overflow-x:auto; overflow-wrap:normal; }
 .copy-code { margin-bottom:var(--space-2); }
 .other-lessons { list-style:none; padding:0; margin:0; }
 .other-lessons .aside-link { display:block; text-align:left; margin:0; }
