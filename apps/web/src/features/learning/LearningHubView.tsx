@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
-import { fetchTopic } from '../wiki/contentSlice';
+import { StudyFrame } from '../frame/StudyFrame';
+import { fetchConcept, fetchTopic } from '../wiki/contentSlice';
 import type { PracticeExercise, QuizQuestion, WikiTopic } from '../wiki/types';
-import { advanceQuiz, completeReflection, openTopic, recordQuizResult, revealHint, selectOption, setMode, updateReflection } from '../wiki/wikiSlice';
+import { advanceQuiz, completeReflection, openConcept, openTopic, recordQuizResult, revealHint, selectOption, setMode, updateReflection } from '../wiki/wikiSlice';
 
 function InlineCodeText({ text }: { text: string }) {
   return <>{text.split(/(`[^`]+`)/g).map((part, index) => part.startsWith('`') && part.endsWith('`') ? <code key={index}>{part.slice(1, -1)}</code> : part)}</>;
@@ -10,7 +11,7 @@ function InlineCodeText({ text }: { text: string }) {
 
 export function LearningHubView() {
   const dispatch = useAppDispatch();
-  const { topic, status, error } = useAppSelector((state) => state.content);
+  const { topic, status, error, concepts } = useAppSelector((state) => state.content);
   const wiki = useAppSelector((state) => state.wiki);
   const stepHeadingRef = useRef<HTMLHeadingElement>(null);
   const previousMode = useRef(wiki.activeMode);
@@ -41,10 +42,15 @@ export function LearningHubView() {
     }
   }, [wiki.activeMode]);
 
+  // The header tab this guide is open under (features/frame/sections.ts).
+  const section = wiki.activeMode === 'quiz' ? 'Check' : 'Decks';
+
   if (status !== 'succeeded' || topic?.slug !== wiki.activeTopic) {
-    return <main className="page-content learning-layout" tabIndex={0} aria-label="Learning hub"><p className="eyebrow">LEARNING HUB</p><h1>Getting your learning session ready</h1><p className="page-lede">Loading the guide and practice exercise.</p>{error && <div className="api-notice" role="alert">{error}<button className="text-button" onClick={() => dispatch(fetchTopic(wiki.activeTopic))}>Try again</button></div>}</main>;
+    return <StudyFrame label={section}><p className="eyebrow">{section.toUpperCase()}</p><h1>Getting your learning session ready</h1><p className="page-lede">Loading the guide and practice exercise.</p>{error && <div className="api-notice" role="alert">{error}<button className="text-button" onClick={() => dispatch(fetchTopic(wiki.activeTopic))}>Try again</button></div>}</StudyFrame>;
   }
 
+  // The map card opens this guide directly, so its concept overview is linked from here.
+  const concept = concepts.find((item) => item.guideAvailability?.some((guide) => guide.topicSlug === topic.slug));
   const swift = topic.stackKey === 'swift';
   const context = topic.context;
   const fileName = context?.fileName ?? (swift ? 'main.swift' : 'Program.cs');
@@ -55,15 +61,28 @@ export function LearningHubView() {
   const contextDescription = context?.description ?? <>This session is connected to the project map’s <strong>Entry point</strong> component.</>;
   const questions = topic.quizQuestions?.length ? topic.quizQuestions : [topic.quiz];
 
-  return <main className="page-content learning-layout" tabIndex={0} aria-label="Learning hub">
-    <div className="page-kicker"><span>LEARNING HUB</span><span className="kicker-line" /><span>{topLabel}</span></div>
+  return <StudyFrame label={section} railLabel="About this guide" rail={<div className="learning-aside">
+      <p className="eyebrow">YOUR PROJECT CONTEXT</p><h2>{context?.label ?? 'API startup'}</h2><p>{contextDescription}</p>
+      <div className="context-file"><span className="file-icon">{context?.icon ?? (swift ? 'SW' : 'CS')}</span><span><b>{fileName}</b><small>{languageLabel}</small></span></div>
+      <div className="aside-divider" /><p className="eyebrow">IN THIS SESSION</p>
+      <ol className="session-list"><li className={wiki.activeMode === 'read' ? 'current' : ''}>{topic.title}</li><li className={wiki.activeMode === 'quiz' ? 'current' : ''}>Check your understanding</li><li className={wiki.activeMode === 'practice' ? 'current' : ''}>{topic.exercise.title}</li></ol>
+      <button className="aside-link" onClick={() => dispatch(openTopic(topic.slug))}>Back to topic overview ↗</button>
+      {concept && <button className="aside-link" onClick={() => { dispatch(openConcept(concept.id)); dispatch(fetchConcept(concept.id)); }}>Read the {concept.title} overview ↗</button>}
+      <div className="aside-divider" /><p className="eyebrow">OTHER LESSONS</p>
+      <ul className="other-lessons">{[
+        ['program-entry-point', 'What belongs in Program.cs?'],
+        ['swift-api-entry-point', 'Starting a Swift API'],
+        ['project-startup-shortcuts', 'Start projects from the terminal'],
+      ].filter(([slug]) => slug !== topic.slug).map(([slug, title]) => <li key={slug}><button className="aside-link" onClick={() => { dispatch(openTopic(slug)); dispatch(fetchTopic(slug)); }}>{title}</button></li>)}</ul>
+    </div>}>
+    <div className="page-kicker"><span>{section.toUpperCase()}</span><span className="kicker-line" /><span>{topLabel}</span></div>
     <div className="learning-title"><div><p className="eyebrow">YOUR PATH · {topLabel}</p><h1>{heading}</h1><p className="page-lede"><InlineCodeText text={topic.summary} /></p></div><span className="read-time">{topic.readTimeMinutes} min read</span></div>
     <div className="learning-tabs" role="group" aria-label="Choose a learning activity">
       <button aria-pressed={wiki.activeMode === 'read'} className={wiki.activeMode === 'read' ? 'learning-tab active' : 'learning-tab'} onClick={() => dispatch(setMode('read'))}>01 <span>Learn</span></button>
       <button aria-pressed={wiki.activeMode === 'quiz'} className={wiki.activeMode === 'quiz' ? 'learning-tab active' : 'learning-tab'} onClick={() => dispatch(setMode('quiz'))}>02 <span>Check understanding</span></button>
       <button aria-pressed={wiki.activeMode === 'practice'} className={wiki.activeMode === 'practice' ? 'learning-tab active' : 'learning-tab'} onClick={() => dispatch(setMode('practice'))}>03 <span>Practice</span></button>
     </div>
-    <div className="learning-workspace"><section className="lesson-main">
+    <section className="lesson-main">
       {wiki.activeMode === 'read' && <Lesson topic={topic} lessonHeading={lessonHeading} headingRef={stepHeadingRef} onQuiz={() => dispatch(setMode('quiz'))} copiedSection={copiedSection} onCopy={async (sectionHeading, code) => {
         clearCopyTimeouts();
         const requestId = ++copyRequestId.current;
@@ -92,20 +111,8 @@ export function LearningHubView() {
       {wiki.activeMode === 'quiz' && <Quiz key={topic.slug} questions={questions} technology={languageLabel} headingRef={stepHeadingRef} index={wiki.quizIndex} selectedOption={wiki.selectedOption} quizSubmitted={wiki.quizSubmitted} results={wiki.quizResults} />}
       {wiki.activeMode === 'practice' && <Practice exercise={topic.exercise} fileName={context?.practiceFileName ?? (swift ? 'routes.swift' : fileName)} language={context?.language ?? (swift ? 'Swift' : 'C#')} headingRef={stepHeadingRef} />}
       {copyMessage && <span className="visually-hidden" role="status">{copyMessage}</span>}
-    </section><aside className="learning-aside">
-      <p className="eyebrow">YOUR PROJECT CONTEXT</p><h2>{context?.label ?? 'API startup'}</h2><p>{contextDescription}</p>
-      <div className="context-file"><span className="file-icon">{context?.icon ?? (swift ? 'SW' : 'CS')}</span><span><b>{fileName}</b><small>{languageLabel}</small></span></div>
-      <div className="aside-divider" /><p className="eyebrow">IN THIS SESSION</p>
-      <ol className="session-list"><li className={wiki.activeMode === 'read' ? 'current' : ''}>{topic.title}</li><li className={wiki.activeMode === 'quiz' ? 'current' : ''}>Check your understanding</li><li className={wiki.activeMode === 'practice' ? 'current' : ''}>{topic.exercise.title}</li></ol>
-      <button className="aside-link" onClick={() => dispatch(openTopic(topic.slug))}>Back to topic overview ↗</button>
-      <div className="aside-divider" /><p className="eyebrow">OTHER LESSONS</p>
-      <ul className="other-lessons">{[
-        ['program-entry-point', 'What belongs in Program.cs?'],
-        ['swift-api-entry-point', 'Starting a Swift API'],
-        ['project-startup-shortcuts', 'Start projects from the terminal'],
-      ].filter(([slug]) => slug !== topic.slug).map(([slug, title]) => <li key={slug}><button className="aside-link" onClick={() => { dispatch(openTopic(slug)); dispatch(fetchTopic(slug)); }}>{title}</button></li>)}</ul>
-    </aside></div>
-  </main>;
+    </section>
+  </StudyFrame>;
 }
 
 function Lesson({ topic, lessonHeading, onQuiz, headingRef, copiedSection, onCopy }: { topic: WikiTopic; lessonHeading: string; onQuiz: () => void; headingRef: RefObject<HTMLHeadingElement | null>; copiedSection: string | null; onCopy: (sectionHeading: string, code: string) => Promise<void> }) {

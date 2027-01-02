@@ -18,6 +18,6 @@ describe('main heading focus outline (#100)', () => {
   });
 
   it('keeps a visible indicator for keyboard users', () => {
-    expect(rules).toMatch(/main h1:focus-visible\s*\{[^}]*outline:\s*3px solid var\(--gold\)/);
+    expect(rules).toMatch(/main h1:focus-visible\s*\{[^}]*outline:\s*3px solid var\(--focus\)/);
   });
 });

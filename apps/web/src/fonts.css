@@ -1,0 +1,6 @@
+/* The design brief's three families (section 5), served by the app itself so no page calls a font host.
+   Latin subsets from Google Fonts; licenses (SIL OFL 1.1) are beside the files in fonts/. */
+@font-face { font-family:'Bricolage Grotesque'; font-weight:600 800; font-display:swap; src:url('./fonts/bricolage-grotesque-latin.woff2') format('woff2'); }
+@font-face { font-family:'Manrope'; font-weight:400 700; font-display:swap; src:url('./fonts/manrope-latin.woff2') format('woff2'); }
+@font-face { font-family:'IBM Plex Mono'; font-weight:400; font-display:swap; src:url('./fonts/ibm-plex-mono-400-latin.woff2') format('woff2'); }
+@font-face { font-family:'IBM Plex Mono'; font-weight:600; font-display:swap; src:url('./fonts/ibm-plex-mono-600-latin.woff2') format('woff2'); }

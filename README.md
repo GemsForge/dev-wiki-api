@@ -93,10 +93,10 @@ Roll back in Cloudflare → Workers → the Worker → Deployments.
 
 ## Theme
 
-The Dev Wiki uses the five GemsForge site themes (Forest, Ocean, Sunset, Amethyst and Midnight), each in light and dark.
-- **Theme:** follows the one the owner picks in GemsForge Studio → Settings. The Dev Wiki reads it from the portfolio's public, read-only `GET /api/public/site-theme`. Set `VITE_SITE_THEME_URL` to point somewhere else. If the portfolio can't be reached, the Dev Wiki keeps the last theme it read, or Forest.
+The Dev Wiki has its own look: the `devwiki` theme from `@gemsforge/tokens`, in light and dark. It no longer follows the theme picked in GemsForge Studio (owner decision, 1 Jan 2027, `design/DESIGN-BRIEF.md` section 6).
+- **Colors:** `design/tokens.css` is a generated copy. Don't edit it by hand. To update it, run `node Scripts/sync-design-tokens.mjs <path-to-GemsForge-ui>`; add `--check` to see whether it is out of date.
+- **Fonts:** Bricolage Grotesque, Manrope and IBM Plex Mono are in `apps/web/src/fonts/`, so no page calls a font host.
 - **Light or dark:** follows the device until a visitor picks Light or Dark.
-- **Colours:** `apps/web/src/site-themes.css` and `features/theme/siteThemes.ts` are generated from the portfolio's `lib/site-theme.ts`. Don't edit them by hand. Run `node --experimental-strip-types Scripts/sync-site-themes.mjs <path-to-professional-portfolio>` after the portfolio palette changes.
 
 ## API routes
 

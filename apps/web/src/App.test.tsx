@@ -1,0 +1,95 @@
+import { configureStore } from '@reduxjs/toolkit';
+import { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { Provider } from 'react-redux';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { App } from './App';
+import { stackGraphReducer } from './features/stack/stackGraphSlice';
+import { themeReducer } from './features/theme/themeSlice';
+import { contentReducer } from './features/wiki/contentSlice';
+import { openConcept, setMode, setScreen, wikiReducer } from './features/wiki/wikiSlice';
+
+(globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+const question = { prompt: 'Sample question?', context: '', options: [{ id: 'a', text: 'Yes' }, { id: 'b', text: 'No' }], correctOptionId: 'a', explanation: 'Sample.' };
+const topic = (slug: string) => ({
+  slug, stackKey: 'csharp-dotnet', title: `Guide ${slug}`, summary: 'Sample guide.', readTimeMinutes: 1,
+  sections: [{ heading: 'Idea', body: 'Sample.' }], quiz: question, quizQuestions: [question],
+  exercise: { title: 'Sample practice', prompt: 'Try it.', starterCode: '', reflection: 'What happened?', hint: 'Look again.' },
+});
+
+const entryPoint = { id: 'entry-point', title: 'Entry point', summary: 'Sample.', category: 'sample', order: 1, stackKeys: ['csharp-dotnet'], hasExamples: true, guideAvailability: [{ stackKey: 'csharp-dotnet', status: 'available', topicSlug: 'program-entry-point' }] };
+
+const store = () => configureStore({ reducer: { content: contentReducer, stackGraph: stackGraphReducer, theme: themeReducer, wiki: wikiReducer } });
+let root: Root; let container: HTMLDivElement; let fetchMock: ReturnType<typeof vi.fn>; let app: ReturnType<typeof store>;
+
+const tab = (name: string) => [...container.querySelectorAll<HTMLButtonElement>('.primary-nav button')].find((button) => button.textContent === name)!;
+const current = () => [...container.querySelectorAll('.primary-nav [aria-current="page"]')].map((button) => button.textContent);
+const press = async (button: HTMLButtonElement) => { await act(async () => { button.click(); }); };
+
+beforeEach(async () => {
+  fetchMock = vi.fn(async (url: string) => ({ ok: true, json: async () => url.includes('/topics/') ? topic(url.split('/').pop()!) : url.endsWith('/concepts') ? [entryPoint] : [] }));
+  vi.stubGlobal('fetch', fetchMock);
+  vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} }));
+  vi.stubGlobal('scrollTo', vi.fn());
+  app = store();
+  app.dispatch(setScreen('map'));
+  container = document.createElement('div'); document.body.append(container); root = createRoot(container);
+  await act(async () => { root.render(<Provider store={app}><App /></Provider>); });
+});
+
+afterEach(async () => {
+  await act(async () => root.unmount());
+  container.remove(); localStorage.clear(); vi.unstubAllGlobals();
+});
+
+describe('the Map, Decks and Check frame (#167)', () => {
+  it('names the three places and marks the current one', async () => {
+    expect([...container.querySelectorAll('.primary-nav button')].map((button) => button.textContent)).toEqual(['Map', 'Decks', 'Check']);
+    expect(current()).toEqual(['Map']);
+    await press(tab('Decks'));
+    expect(current()).toEqual(['Decks']);
+    expect(container.querySelector('.lesson-article')).toBeTruthy();
+    await press(tab('Check'));
+    expect(current()).toEqual(['Check']);
+    expect(container.querySelector('.quiz-panel')?.textContent).toContain('Sample question?');
+    await press(tab('Map'));
+    expect(current()).toEqual(['Map']);
+  });
+
+  it('opens Check straight from the map, and keeps a practice session when Decks is pressed', async () => {
+    await press(tab('Check'));
+    expect(container.querySelector('.quiz-panel')).toBeTruthy();
+    await act(async () => { app.dispatch(setMode('practice')); });
+    expect(current()).toEqual(['Decks']);
+    await press(tab('Map'));
+    await press(tab('Decks'));
+    expect(container.querySelector('.practice-panel')).toBeTruthy();
+  });
+
+  it('keeps concept guides under Map', async () => {
+    await act(async () => { app.dispatch(openConcept('routing')); });
+    expect(current()).toEqual(['Map']);
+  });
+
+  it('still reaches the overview of a concept whose card opens a guide', async () => {
+    await press(tab('Decks'));
+    await press([...container.querySelectorAll<HTMLButtonElement>('.study-rail button')].find((button) => button.textContent?.includes('Entry point overview'))!);
+    expect(app.getState().wiki).toMatchObject({ screen: 'concept', activeTopic: 'entry-point' });
+  });
+
+  it('has no sidebar or made-up progress, and puts the rail after the main object', () => {
+    expect(container.querySelector('.sidebar')).toBeNull();
+    expect(container.textContent).not.toMatch(/topics explored/);
+    expect(container.querySelector('.study-main + aside.study-rail')?.getAttribute('aria-label')).toBe('Where to go next');
+  });
+
+  it('switches light and dark, remembers it, and never asks the Studio for a theme', async () => {
+    const select = container.querySelector<HTMLSelectElement>('.theme-control select')!;
+    expect(document.documentElement.dataset.mode).toBe('light');
+    await act(async () => { select.value = 'dark'; select.dispatchEvent(new Event('change', { bubbles: true })); });
+    expect(document.documentElement.dataset.mode).toBe('dark');
+    expect(localStorage.getItem('dev-wiki-theme')).toBe('dark');
+    expect(fetchMock.mock.calls.some(([url]) => String(url).includes('site-theme'))).toBe(false);
+  });
+});
